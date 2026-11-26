@@ -1,0 +1,86 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\BookingStatus;
+use App\Models\Booking;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CustomerBookingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_index_lists_only_own_bookings(): void
+    {
+        $mine = Booking::factory()->create();
+        $other = Booking::factory()->create();
+
+        $this->actingAs($mine->user)->get(route('bookings.index'))
+            ->assertOk()
+            ->assertSee($mine->code)
+            ->assertDontSee($other->code);
+    }
+
+    public function test_cannot_open_someone_elses_booking(): void
+    {
+        $booking = Booking::factory()->create();
+
+        $this->actingAs(User::factory()->create())->get(route('bookings.show', $booking))->assertForbidden();
+    }
+
+    public function test_contact_is_hidden_until_confirmed(): void
+    {
+        $booking = Booking::factory()->create();
+
+        $this->actingAs($booking->user)->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Menunggu konfirmasi')
+            ->assertDontSee('0812 3000 4101');
+
+        $booking->update(['status' => BookingStatus::Dikonfirmasi]);
+
+        $this->get(route('bookings.show', $booking))
+            ->assertSee('0812 3000 4101')
+            ->assertSee('Jl. Kaliurang Km 9');
+    }
+
+    public function test_cancel_pending_booking(): void
+    {
+        $booking = Booking::factory()->create();
+
+        $this->actingAs($booking->user)
+            ->post(route('bookings.action', [$booking, 'batal']))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame(BookingStatus::Dibatalkan, $booking->fresh()->status);
+        $this->get(route('bookings.show', $booking))->assertSee('Rp260.000 (100%) dikembalikan');
+    }
+
+    public function test_handover_return_and_rate(): void
+    {
+        $booking = Booking::factory()->confirmed()->create();
+        $this->actingAs($booking->user);
+
+        $this->post(route('bookings.action', [$booking, 'serah-terima']));
+        $this->assertSame(BookingStatus::Berjalan, $booking->fresh()->status);
+        $this->get(route('bookings.show', $booking))->assertSee('Pelacakan GPS aktif');
+
+        $this->post(route('bookings.action', [$booking, 'kembali']));
+        $this->assertSame(BookingStatus::Selesai, $booking->fresh()->status);
+
+        $this->post(route('bookings.action', [$booking, 'nilai']), ['rating' => 5, 'review' => 'Mantap']);
+        $this->assertSame(5, $booking->fresh()->rating);
+    }
+
+    public function test_invalid_transition_shows_error(): void
+    {
+        $booking = Booking::factory()->create();
+
+        $this->actingAs($booking->user)
+            ->post(route('bookings.action', [$booking, 'kembali']))
+            ->assertSessionHas('error', 'Pesanan berstatus "Menunggu konfirmasi" tidak bisa diubah dengan cara ini.');
+    }
+}

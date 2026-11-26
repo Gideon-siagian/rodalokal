@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CompareController;
@@ -23,7 +24,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/pesan/{vehicle}', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/pesan/{vehicle}', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/kyc/{user}/{jenis}', KycFileController::class)->whereIn('jenis', ['ktp', 'selfie'])->name('kyc.file');
-    Route::get('/dashboard', fn () => redirect()->route('home'))->name('dashboard');
+    Route::get('/dashboard', fn () => redirect()->route('bookings.index'))->name('dashboard');
+    Route::get('/pesanan', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/pesanan/{booking:code}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::post('/pesanan/{booking:code}/{aksi}', [BookingController::class, 'action'])
+        ->whereIn('aksi', ['batal', 'serah-terima', 'kembali', 'nilai'])
+        ->name('bookings.action');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -44,8 +50,6 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
 });
 
 // SEMENTARA (Task 10): dihapus bertahap di Task 11–19.
-Route::get('/pesanan/{booking:code}', fn () => abort(404))->name('bookings.show');
-Route::get('/pesanan', fn () => abort(404))->name('bookings.index');
 Route::prefix('mitra')->name('mitra.')->middleware('auth:partner')->group(function () {
     Route::get('/armada', fn () => abort(404))->name('vehicles.index');
     Route::get('/chat', fn () => abort(404))->name('chat.index');
