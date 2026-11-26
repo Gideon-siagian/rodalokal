@@ -11,6 +11,7 @@ use App\Models\TrackingAlert;
 use App\Models\Vehicle;
 use App\Services\TrackingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class TrackingServiceTest extends TestCase
@@ -114,6 +115,39 @@ class TrackingServiceTest extends TestCase
         ]);
 
         $this->assertSame(0, $this->tracking->detectSignalLoss());
+    }
+
+    public function test_resolved_signal_loss_does_not_realert_until_signal_returns(): void
+    {
+        $booking = Booking::factory()->active()->create(['handed_over_at' => now()->subMinutes(30)]);
+        GpsPosition::create([
+            'vehicle_id' => $booking->vehicle_id, 'booking_id' => $booking->id,
+            'lat' => -7.79, 'lng' => 110.36, 'speed_kmh' => 20, 'recorded_at' => now()->subMinutes(12),
+        ]);
+
+        try {
+            $this->assertSame(1, $this->tracking->detectSignalLoss());
+            $this->tracking->resolve(TrackingAlert::first());
+            $this->assertSame(0, $this->tracking->detectSignalLoss());
+
+            Carbon::setTestNow(now()->addMinutes(5));
+            GpsPosition::create([
+                'vehicle_id' => $booking->vehicle_id, 'booking_id' => $booking->id,
+                'lat' => -7.79, 'lng' => 110.36, 'speed_kmh' => 20, 'recorded_at' => now(),
+            ]);
+
+            Carbon::setTestNow(now()->addMinutes(15));
+            $this->assertSame(1, $this->tracking->detectSignalLoss());
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_signal_loss_without_any_position_uses_handover_time(): void
+    {
+        Booking::factory()->active()->create(['handed_over_at' => now()->subMinutes(30)]);
+
+        $this->assertSame(1, $this->tracking->detectSignalLoss());
     }
 
     public function test_resolve_and_reveal_contact(): void

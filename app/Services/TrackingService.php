@@ -85,6 +85,11 @@ class TrackingService
                     return;
                 }
 
+                // Sudah ditandai aman dan belum ada posisi baru: jangan buat peringatan berulang.
+                if ($booking->alerts()->where('type', AlertType::SinyalHilang)->where('status', 'resolved')->where('resolved_at', '>=', $lastSeen)->exists()) {
+                    return;
+                }
+
                 TrackingAlert::create([
                     'vehicle_id' => $booking->vehicle_id,
                     'booking_id' => $booking->id,
