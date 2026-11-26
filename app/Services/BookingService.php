@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\BookingStatus;
+use App\Exceptions\BookingNotAllowed;
+use App\Exceptions\InvalidBookingTransition;
+use App\Models\Booking;
+use App\Models\User;
+use App\Models\Vehicle;
+use DateTimeInterface;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class BookingService
+{
+    public function __construct(private PricingService $pricing) {}
+
+    /**
+     * @param  array{start_date:string,end_date:string,deliver:bool,delivery_address:?string,note:?string,payment_method:string,gps_consent:bool}  $data
+     */
+    public function create(User $user, Vehicle $vehicle, array $data): Booking
+    {
+        if (! $vehicle->is_available) {
+            throw new BookingNotAllowed('Kendaraan ini sedang tidak tersedia.');
+        }
+        if (! $user->isKycVerified()) {
+            throw new BookingNotAllowed('Verifikasi identitas (foto KTP dan selfie) dulu sebelum memesan.');
+        }
+        if (empty($data['gps_consent'])) {
+            throw new BookingNotAllowed('Setujui pelacakan GPS selama masa sewa untuk melanjutkan.');
+        }
+
+        $start = Carbon::parse($data['start_date'])->startOfDay();
+        $end = Carbon::parse($data['end_date'])->startOfDay();
+        $deliver = (bool) ($data['deliver'] ?? false) && $vehicle->delivery_fee !== null;
+
+        return DB::transaction(function () use ($user, $vehicle, $data, $start, $end, $deliver) {
+            if ($vehicle->isBookedBetween($start, $end)) {
+                throw new BookingNotAllowed('Kendaraan sudah dipesan di tanggal itu. Pilih tanggal lain.');
+            }
+
+            $quote = $this->pricing->quote($vehicle, $start, $end, $deliver);
+
+            return Booking::create([
+                'code' => Booking::newCode(),
+                'user_id' => $user->id,
+                'vehicle_id' => $vehicle->id,
+                'partner_id' => $vehicle->partner_id,
+                'start_date' => $start,
+                'end_date' => $end,
+                'deliver' => $deliver,
+                'delivery_address' => $deliver ? ($data['delivery_address'] ?? null) : null,
+                'note' => $data['note'] ?? null,
+                ...$quote->toBookingAttributes(),
+                'status' => BookingStatus::MenungguKonfirmasi,
+                'payment_method' => $data['payment_method'],
+                'paid_at' => now(),
+                'confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes')),
+                'gps_consent_at' => now(),
+            ]);
+        });
+    }
+
+    public function accept(Booking $booking): void
+    {
+        $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
+        if ($booking->confirm_deadline->isPast()) {
+            throw new InvalidBookingTransition('Batas waktu konfirmasi sudah lewat. Pesanan akan kedaluwarsa otomatis.');
+        }
+        $booking->update(['status' => BookingStatus::Dikonfirmasi, 'confirmed_at' => now()]);
+    }
+
+    public function reject(Booking $booking): void
+    {
+        $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
+        $this->closeWithRefund($booking, BookingStatus::Ditolak, 100);
+    }
+
+    public function expire(Booking $booking): void
+    {
+        $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
+        $this->closeWithRefund($booking, BookingStatus::Kedaluwarsa, 100);
+    }
+
+    public function cancelByCustomer(Booking $booking): void
+    {
+        $this->guard($booking, [BookingStatus::MenungguKonfirmasi, BookingStatus::Dikonfirmasi]);
+        $percent = $booking->status === BookingStatus::MenungguKonfirmasi ? 100 : $this->refundPercent($booking, now());
+        $this->closeWithRefund($booking, BookingStatus::Dibatalkan, $percent);
+    }
+
+    public function handOver(Booking $booking): void
+    {
+        $this->guard($booking, [BookingStatus::Dikonfirmasi]);
+        $booking->update(['status' => BookingStatus::Berjalan, 'handed_over_at' => now()]);
+    }
+
+    public function complete(Booking $booking): void
+    {
+        $this->guard($booking, [BookingStatus::Berjalan]);
+        $booking->update(['status' => BookingStatus::Selesai, 'returned_at' => now(), 'payout_status' => 'released']);
+    }
+
+    public function rate(Booking $booking, int $rating, ?string $review): void
+    {
+        $this->guard($booking, [BookingStatus::Selesai]);
+        if ($booking->rating !== null) {
+            throw new InvalidBookingTransition('Pesanan ini sudah diberi nilai.');
+        }
+        $booking->update(['rating' => $rating, 'review' => $review]);
+    }
+
+    /** 100% bila > 48 jam sebelum ambil (09.00), 50% bila > 24 jam, selain itu 0%. */
+    public function refundPercent(Booking $booking, DateTimeInterface $now): int
+    {
+        $pickup = $booking->start_date->copy()->setTime(9, 0);
+        $hours = Carbon::instance($now)->diffInHours($pickup, false);
+
+        return $hours > 48 ? 100 : ($hours > 24 ? 50 : 0);
+    }
+
+    public function expireOverdue(): int
+    {
+        $overdue = Booking::where('status', BookingStatus::MenungguKonfirmasi)
+            ->where('confirm_deadline', '<', now())
+            ->get();
+
+        $overdue->each(fn (Booking $b) => $this->expire($b));
+
+        return $overdue->count();
+    }
+
+    /** @param  BookingStatus[]  $allowed */
+    private function guard(Booking $booking, array $allowed): void
+    {
+        if (! in_array($booking->status, $allowed, true)) {
+            throw new InvalidBookingTransition("Pesanan berstatus \"{$booking->status->label()}\" tidak bisa diubah dengan cara ini.");
+        }
+    }
+
+    private function closeWithRefund(Booking $booking, BookingStatus $status, int $percent): void
+    {
+        $booking->update([
+            'status' => $status,
+            'cancelled_at' => now(),
+            'refund_percent' => $percent,
+            'refund_amount' => (int) round($booking->total * $percent / 100),
+        ]);
+    }
+}
