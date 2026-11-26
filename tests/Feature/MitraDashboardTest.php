@@ -78,7 +78,7 @@ class MitraDashboardTest extends TestCase
 
         $this->post("/mitra/pesanan/{$booking->id}/kembali")
             ->assertRedirect('/mitra')
-            ->assertSessionHas('success', 'Pengembalian dikonfirmasi. Dana dicairkan 1×24 jam.');
+            ->assertSessionHas('success', 'Pengembalian dikonfirmasi. Dana dicairkan 1Ã—24 jam.');
 
         $fresh = $booking->fresh();
         $this->assertSame(BookingStatus::Selesai, $fresh->status);

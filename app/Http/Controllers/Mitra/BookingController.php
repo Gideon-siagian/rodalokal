@@ -12,7 +12,7 @@ class BookingController extends MitraController
     private const MESSAGES = [
         'terima' => 'Pesanan diterima. Kontak dan alamatmu kini terlihat oleh penyewa.',
         'tolak' => 'Pesanan ditolak. Penyewa mendapat uang kembali 100%.',
-        'kembali' => 'Pengembalian dikonfirmasi. Dana dicairkan 1×24 jam.',
+        'kembali' => 'Pengembalian dikonfirmasi. Dana dicairkan 1Ã—24 jam.',
     ];
 
     public function update(Booking $booking, string $aksi, BookingService $service): RedirectResponse
