@@ -3,7 +3,8 @@
     $vehicle = $booking->vehicle;
     $partner = $booking->partner;
     $order = [BookingStatus::MenungguKonfirmasi, BookingStatus::Dikonfirmasi, BookingStatus::Berjalan, BookingStatus::Selesai];
-    $index = array_search($booking->status, $order, true);
+    // Status menunggu konfirmasi pengembalian = langkah "sewa berjalan" sudah lewat, langkah "Selesai" sedang berjalan.
+    $index = $booking->status === BookingStatus::MenungguKonfirmasiKembali ? 2 : array_search($booking->status, $order, true);
     $ended = $index === false;
     $steps = [
         ['Pembayaran diterima', rupiah($booking->total).' ditahan aman oleh payment gateway ('.$booking->paymentLabel().').'],
@@ -77,6 +78,13 @@
                         <div class="flex gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm"><x-icon name="gps" class="mt-0.5 text-emerald-700" /> <span><b>Pelacakan GPS aktif.</b> Rental bisa melihat posisi kendaraan selama masa sewa untuk keamanan. Pelacakan berhenti otomatis saat kendaraan dikembalikan.</span></div>
                         <p class="text-sm">Kontak rental: <b class="tabular-nums">{{ $partner->phone }}</b> · {{ $partner->address }}</p>
                         <form method="POST" action="{{ route('bookings.action', [$booking, 'kembali']) }}">@csrf<button class="btn">Kendaraan sudah saya kembalikan</button></form>
+                        @break
+
+                    @case (BookingStatus::MenungguKonfirmasiKembali)
+                        <div class="flex gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm"><x-icon name="refund" class="mt-0.5 text-amber-700" />
+                            <span><b>Menunggu rental mengonfirmasi pengembalian.</b> Dikonfirmasi otomatis paling lambat {{ $booking->return_requested_at->copy()->addHours((int) config('rodalokal.return_auto_confirm_hours'))->translatedFormat('j M H.i') }} bila rental tidak merespons. Dana sewa{{ $booking->deposit ? ' dan deposit' : '' }} diproses setelah dikonfirmasi.</span>
+                        </div>
+                        <p class="text-sm">Kontak rental: <b class="tabular-nums">{{ $partner->phone }}</b> · {{ $partner->address }}</p>
                         @break
 
                     @case (BookingStatus::Selesai)

@@ -121,4 +121,23 @@ class CustomerBookingTest extends TestCase
             ->assertSee('Jl. Kaliurang Km 9')
             ->assertDontSee('Petunjuk arah');
     }
+
+    public function test_waiting_return_page_shows_auto_confirm_deadline(): void
+    {
+        Carbon::setTestNow('2026-12-01 10:00:00');
+
+        try {
+            $booking = Booking::factory()->returnRequested()->create(['return_requested_at' => '2026-12-01 08:00:00']);
+
+            $this->actingAs($booking->user)->get(route('bookings.show', $booking))
+                ->assertOk()
+                ->assertSee('Menunggu rental mengonfirmasi pengembalian')
+                ->assertSee('2 Des 08.00')
+                ->assertSee('0812 3000 4101')
+                ->assertDontSee('Kendaraan sudah saya kembalikan')
+                ->assertDontSee('Pesanan dibatalkan');
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
 }
