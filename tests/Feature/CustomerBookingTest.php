@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class CustomerBookingTest extends TestCase
@@ -61,7 +62,7 @@ class CustomerBookingTest extends TestCase
 
     public function test_handover_return_and_rate(): void
     {
-        $booking = Booking::factory()->confirmed()->create();
+        $booking = Booking::factory()->confirmed()->create(['start_date' => today(), 'end_date' => today()->addDays(2)]);
         $this->actingAs($booking->user);
 
         $this->post(route('bookings.action', [$booking, 'serah-terima']));
@@ -82,5 +83,17 @@ class CustomerBookingTest extends TestCase
         $this->actingAs($booking->user)
             ->post(route('bookings.action', [$booking, 'kembali']))
             ->assertSessionHas('error', 'Pesanan berstatus "Menunggu konfirmasi" tidak bisa diubah dengan cara ini.');
+    }
+
+    public function test_late_cancel_shows_no_refund_text(): void
+    {
+        Carbon::setTestNow('2026-12-01 10:00:00');
+
+        $booking = Booking::factory()->confirmed()->create(['start_date' => '2026-12-02', 'end_date' => '2026-12-04']);
+
+        $this->actingAs($booking->user)->post(route('bookings.action', [$booking, 'batal']));
+        $this->get(route('bookings.show', $booking))->assertSee('Tidak ada pengembalian dana');
+
+        Carbon::setTestNow();
     }
 }

@@ -93,6 +93,11 @@ class BookingService
     public function handOver(Booking $booking): void
     {
         $this->guard($booking, [BookingStatus::Dikonfirmasi]);
+
+        if ($booking->start_date->isAfter(today())) {
+            throw new InvalidBookingTransition('Belum waktunya serah terima. Kendaraan bisa diserahkan mulai '.$booking->start_date->translatedFormat('j M Y').'.');
+        }
+
         $booking->update(['status' => BookingStatus::Berjalan, 'handed_over_at' => now()]);
     }
 

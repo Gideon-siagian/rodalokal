@@ -112,9 +112,17 @@ class BookingServiceTest extends TestCase
         $this->service->create(User::factory()->kycVerified()->create(), Vehicle::factory()->create(), $this->input(['gps_consent' => false]));
     }
 
+    public function test_hand_over_before_start_date_is_refused(): void
+    {
+        $booking = Booking::factory()->confirmed()->create(['start_date' => today()->addDays(3)]);
+
+        $this->expectException(InvalidBookingTransition::class);
+        $this->service->handOver($booking);
+    }
+
     public function test_full_happy_path(): void
     {
-        $booking = Booking::factory()->create();
+        $booking = Booking::factory()->create(['start_date' => today(), 'end_date' => today()->addDays(2)]);
 
         $this->service->accept($booking);
         $this->assertSame(BookingStatus::Dikonfirmasi, $booking->fresh()->status);

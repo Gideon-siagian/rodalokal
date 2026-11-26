@@ -58,7 +58,7 @@
                             <b>Kontak rental sudah dibuka</b>
                             <span>{{ $partner->name }} · {{ $partner->address }}</span>
                             <span class="tabular-nums">WhatsApp/telepon: <b>{{ $partner->phone }}</b>
-                                <button type="button" class="btn-ghost btn-sm ml-1" @click="navigator.clipboard.writeText(@js($partner->phone)).then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
+                                <button type="button" class="btn-ghost btn-sm ml-1" @click="navigator.clipboard?.writeText(@js($partner->phone))?.then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
                             </span>
                         </div>
                         <div x-data="areaMap(@js(['lat' => $partner->lat, 'lng' => $partner->lng, 'exact' => true, 'label' => $partner->name]))">
@@ -101,7 +101,12 @@
                     @default
                         <div class="flex gap-3 rounded-xl bg-brand-soft px-4 py-3 text-sm"><x-icon name="refund" class="mt-0.5 text-brand" />
                             <span>{{ $booking->status === BookingStatus::Ditolak ? 'Rental tidak bisa melayani tanggal ini.' : ($booking->status === BookingStatus::Kedaluwarsa ? 'Rental tidak menjawab dalam 60 menit.' : 'Pesanan dibatalkan.') }}
-                                {{ rupiah($booking->refund_amount) }} ({{ $booking->refund_percent }}%) dikembalikan ke metode pembayaranmu dalam 1×24 jam.</span>
+                                @if ($booking->refund_amount > 0)
+                                    {{ rupiah($booking->refund_amount) }} ({{ $booking->refund_percent }}%) dikembalikan ke metode pembayaranmu dalam 1×24 jam.
+                                @else
+                                    Tidak ada pengembalian dana sesuai kebijakan pembatalan.
+                                @endif
+                            </span>
                         </div>
                         <a class="btn w-fit" href="{{ route('home') }}">Cari kendaraan lain</a>
                 @endswitch

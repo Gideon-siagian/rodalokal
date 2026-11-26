@@ -52,7 +52,12 @@ class BookingController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('bookings.show', $booking)->with('success', self::MESSAGES[$aksi]);
+        $message = self::MESSAGES[$aksi];
+        if ($aksi === 'batal' && $booking->fresh()->refund_percent === 0) {
+            $message = 'Pesanan dibatalkan. Tidak ada pengembalian dana sesuai kebijakan pembatalan.';
+        }
+
+        return redirect()->route('bookings.show', $booking)->with('success', $message);
     }
 
     /** @return array{0:int,1:?string} */
