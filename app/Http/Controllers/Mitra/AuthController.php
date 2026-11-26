@@ -9,6 +9,8 @@ use App\Models\Partner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -25,13 +27,26 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $key = Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
+
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $s = RateLimiter::availableIn($key);
+
+            return back()->withErrors(['email' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$s} detik."])->onlyInput('email');
+        }
+
         if (! Auth::guard('partner')->attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::hit($key);
+
             return back()->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
         }
 
+        RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('mitra.dashboard'));
+        $intended = $request->session()->pull('url.intended');
+
+        return redirect()->to($intended && str_starts_with(parse_url($intended, PHP_URL_PATH) ?? '', '/mitra') ? $intended : route('mitra.dashboard'));
     }
 
     public function showRegister(): View

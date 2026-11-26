@@ -51,6 +51,43 @@ class MitraAuthTest extends TestCase
         $this->assertAuthenticatedAs($partner, 'partner');
     }
 
+    public function test_login_is_throttled_after_five_failures(): void
+    {
+        Partner::factory()->create(['email' => 'mitra@rodalokal.test']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'salah']);
+        }
+
+        $response = $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'password']);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertStringContainsString('Terlalu banyak percobaan', session('errors')->first('email'));
+        $this->assertGuest('partner');
+    }
+
+    public function test_customer_intended_url_is_ignored_for_partner_login(): void
+    {
+        Partner::factory()->create(['email' => 'mitra@rodalokal.test']);
+
+        $this->withSession(['url.intended' => url('/profile')])
+            ->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'password'])
+            ->assertRedirect(route('mitra.dashboard'));
+    }
+
+    public function test_register_lowercases_email(): void
+    {
+        $city = City::factory()->create();
+
+        $this->post('/mitra/register', [
+            'name' => 'Rental Baru', 'email' => 'Baru@Rodalokal.Test', 'phone' => '081200001111',
+            'address' => 'Jl. Magelang Km 5', 'area' => 'Mlati, Sleman', 'city_id' => $city->id,
+            'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
+        ])->assertRedirect(route('mitra.dashboard'));
+
+        $this->assertDatabaseHas('partners', ['email' => 'baru@rodalokal.test']);
+    }
+
     public function test_logout(): void
     {
         $partner = Partner::factory()->create();
