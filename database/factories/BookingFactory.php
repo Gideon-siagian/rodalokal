@@ -54,6 +54,14 @@ class BookingFactory extends Factory
         ]);
     }
 
+    public function returnRequested(): static
+    {
+        return $this->active()->state(fn () => [
+            'status' => BookingStatus::MenungguKonfirmasiKembali,
+            'return_requested_at' => now()->subHours(2),
+        ]);
+    }
+
     public function completed(): static
     {
         return $this->state(fn () => [

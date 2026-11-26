@@ -15,7 +15,7 @@ class BookingController extends Controller
     private const MESSAGES = [
         'batal' => 'Pesanan dibatalkan. Refund diproses ke metode pembayaranmu dalam 1×24 jam.',
         'serah-terima' => 'Serah terima tercatat. Selamat jalan! GPS aktif selama masa sewa.',
-        'kembali' => 'Sewa selesai. Terima kasih! Pelacakan GPS berhenti.',
+        'kembali' => 'Pengembalian dicatat. Menunggu rental mengonfirmasi.',
         'nilai' => 'Terima kasih atas ulasanmu.',
     ];
 
@@ -45,7 +45,7 @@ class BookingController extends Controller
             match ($aksi) {
                 'batal' => $service->cancelByCustomer($booking),
                 'serah-terima' => $service->handOver($booking),
-                'kembali' => $service->complete($booking),
+                'kembali' => $service->requestReturn($booking),
                 'nilai' => $service->rate($booking, ...$this->ratingInput($request)),
             };
         } catch (InvalidBookingTransition $e) {

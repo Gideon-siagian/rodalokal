@@ -130,12 +130,16 @@ class BookingServiceTest extends TestCase
         $this->service->handOver($booking);
         $this->assertSame(BookingStatus::Berjalan, $booking->fresh()->status);
 
-        $this->service->complete($booking);
+        $this->service->requestReturn($booking);
+        $this->assertSame(BookingStatus::MenungguKonfirmasiKembali, $booking->fresh()->status);
+        $this->assertSame('held', $booking->fresh()->payout_status);
+
+        $this->service->confirmReturn($booking->fresh(), 'mitra');
         $fresh = $booking->fresh();
         $this->assertSame(BookingStatus::Selesai, $fresh->status);
         $this->assertSame('released', $fresh->payout_status);
 
-        $this->service->rate($booking, 5, 'Motor bersih');
+        $this->service->rate($booking->fresh(), 5, 'Motor bersih');
         $this->assertSame(5, $booking->fresh()->rating);
     }
 
@@ -152,7 +156,7 @@ class BookingServiceTest extends TestCase
         $booking = Booking::factory()->create();
 
         $this->expectException(InvalidBookingTransition::class);
-        $this->service->complete($booking);
+        $this->service->confirmReturn($booking, 'mitra');
     }
 
     public function test_accept_after_deadline_throws(): void
@@ -223,8 +227,51 @@ class BookingServiceTest extends TestCase
             'type' => 'keluar_zona', 'lat' => -7.4, 'lng' => 110.36,
         ]);
 
-        $this->service->complete($booking);
+        $this->service->confirmReturn($booking, 'mitra');
 
         $this->assertSame('resolved', $alert->fresh()->status);
+    }
+
+    public function test_request_return_only_from_running_rental(): void
+    {
+        $booking = Booking::factory()->confirmed()->create();
+
+        $this->expectException(InvalidBookingTransition::class);
+        $this->service->requestReturn($booking);
+    }
+
+    public function test_partner_can_confirm_return_directly_from_running(): void
+    {
+        $booking = Booking::factory()->active()->create();
+
+        $this->service->confirmReturn($booking, 'mitra');
+
+        $fresh = $booking->fresh();
+        $this->assertSame(BookingStatus::Selesai, $fresh->status);
+        $this->assertSame('mitra', $fresh->return_confirmed_by);
+        $this->assertSame('released', $fresh->payout_status);
+        $this->assertNotNull($fresh->returned_at);
+    }
+
+    public function test_auto_confirm_returns_only_after_threshold(): void
+    {
+        $late = Booking::factory()->returnRequested()->create(['return_requested_at' => now()->subHours(25)]);
+        $recent = Booking::factory()->returnRequested()->create(['return_requested_at' => now()->subHours(2)]);
+        $running = Booking::factory()->active()->create();
+
+        $this->assertSame(1, $this->service->autoConfirmReturns());
+
+        $this->assertSame(BookingStatus::Selesai, $late->fresh()->status);
+        $this->assertSame('otomatis', $late->fresh()->return_confirmed_by);
+        $this->assertSame(BookingStatus::MenungguKonfirmasiKembali, $recent->fresh()->status);
+        $this->assertSame(BookingStatus::Berjalan, $running->fresh()->status);
+    }
+
+    public function test_waiting_return_still_blocks_dates_and_unlocks_contact(): void
+    {
+        $booking = Booking::factory()->returnRequested()->create();
+
+        $this->assertTrue($booking->vehicle->isBookedBetween($booking->start_date, $booking->end_date));
+        $this->assertTrue($booking->contactUnlocked());
     }
 }

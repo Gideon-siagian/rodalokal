@@ -69,7 +69,11 @@ class CustomerBookingTest extends TestCase
         $this->assertSame(BookingStatus::Berjalan, $booking->fresh()->status);
         $this->get(route('bookings.show', $booking))->assertSee('Pelacakan GPS aktif');
 
-        $this->post(route('bookings.action', [$booking, 'kembali']));
+        $this->post(route('bookings.action', [$booking, 'kembali']))
+            ->assertSessionHas('success', 'Pengembalian dicatat. Menunggu rental mengonfirmasi.');
+        $this->assertSame(BookingStatus::MenungguKonfirmasiKembali, $booking->fresh()->status);
+
+        app(\App\Services\BookingService::class)->confirmReturn($booking->fresh(), 'mitra');
         $this->assertSame(BookingStatus::Selesai, $booking->fresh()->status);
 
         $this->post(route('bookings.action', [$booking, 'nilai']), ['rating' => 5, 'review' => 'Mantap']);

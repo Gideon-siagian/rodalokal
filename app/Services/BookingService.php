@@ -101,11 +101,52 @@ class BookingService
         $booking->update(['status' => BookingStatus::Berjalan, 'handed_over_at' => now()]);
     }
 
-    public function complete(Booking $booking): void
+    /** Pelanggan menandai kendaraan sudah dikembalikan. Dana tetap ditahan sampai mitra mengonfirmasi. */
+    public function requestReturn(Booking $booking): void
     {
         $this->guard($booking, [BookingStatus::Berjalan]);
-        $booking->update(['status' => BookingStatus::Selesai, 'returned_at' => now(), 'payout_status' => 'released']);
+        $booking->update(['status' => BookingStatus::MenungguKonfirmasiKembali, 'return_requested_at' => now()]);
+    }
+
+    /** @param  'mitra'|'otomatis'  $by */
+    public function confirmReturn(Booking $booking, string $by): void
+    {
+        if (! in_array($by, ['mitra', 'otomatis'], true)) {
+            throw new \InvalidArgumentException("Nilai return_confirmed_by tidak dikenal: {$by}");
+        }
+
+        $this->guard($booking, BookingStatus::inRental());
+        $booking->update([
+            'status' => BookingStatus::Selesai,
+            'returned_at' => now(),
+            'payout_status' => 'released',
+            'return_confirmed_by' => $by,
+        ]);
         $booking->alerts()->open()->update(['status' => 'resolved', 'resolved_at' => now()]);
+    }
+
+    public function autoConfirmReturns(): int
+    {
+        $confirmed = 0;
+
+        Booking::where('status', BookingStatus::MenungguKonfirmasiKembali)
+            ->where('return_requested_at', '<=', now()->subHours((int) config('rodalokal.return_auto_confirm_hours')))
+            ->get()
+            ->each(function (Booking $b) use (&$confirmed) {
+                $b->refresh();
+                if ($b->status !== BookingStatus::MenungguKonfirmasiKembali) {
+                    return;
+                }
+
+                try {
+                    $this->confirmReturn($b, 'otomatis');
+                    $confirmed++;
+                } catch (InvalidBookingTransition) {
+                    // dikonfirmasi mitra bersamaan; lewati
+                }
+            });
+
+        return $confirmed;
     }
 
     public function rate(Booking $booking, int $rating, ?string $review): void
