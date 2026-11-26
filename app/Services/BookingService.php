@@ -128,13 +128,26 @@ class BookingService
 
     public function expireOverdue(): int
     {
-        $overdue = Booking::where('status', BookingStatus::MenungguKonfirmasi)
+        $expired = 0;
+
+        Booking::where('status', BookingStatus::MenungguKonfirmasi)
             ->where('confirm_deadline', '<', now())
-            ->get();
+            ->get()
+            ->each(function (Booking $b) use (&$expired) {
+                $b->refresh();
+                if ($b->status !== BookingStatus::MenungguKonfirmasi) {
+                    return;
+                }
 
-        $overdue->each(fn (Booking $b) => $this->expire($b));
+                try {
+                    $this->expire($b);
+                    $expired++;
+                } catch (InvalidBookingTransition) {
+                    // diterima/dibatalkan bersamaan; lewati
+                }
+            });
 
-        return $overdue->count();
+        return $expired;
     }
 
     /** @param  BookingStatus[]  $allowed */

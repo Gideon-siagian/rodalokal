@@ -59,4 +59,13 @@ class ScheduledCommandsTest extends TestCase
 
         $this->assertSame(0, GpsPosition::count());
     }
+
+    public function test_unknown_code_warns(): void
+    {
+        Booking::factory()->active()->create();
+
+        $this->artisan('gps:simulate', ['--sekali' => true, '--putus' => 'RL-TIDAKADA'])
+            ->expectsOutputToContain('tidak ada sewa berjalan dengan kode RL-TIDAKADA')
+            ->assertSuccessful();
+    }
 }

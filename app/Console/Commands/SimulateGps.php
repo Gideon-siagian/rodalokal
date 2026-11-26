@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\BookingStatus;
+use App\Exceptions\NoActiveRental;
 use App\Models\Booking;
 use App\Services\TrackingService;
 use Illuminate\Console\Command;
@@ -28,6 +29,15 @@ class SimulateGps extends Command
                 return self::SUCCESS;
             }
 
+            if ($step === 0) {
+                foreach (['keluar-zona', 'putus'] as $opt) {
+                    $code = $this->option($opt);
+                    if ($code && ! $bookings->contains('code', $code)) {
+                        $this->warn("--{$opt}: tidak ada sewa berjalan dengan kode {$code}.");
+                    }
+                }
+            }
+
             foreach ($bookings as $booking) {
                 if ($this->option('putus') === $booking->code) {
                     continue;
@@ -37,7 +47,13 @@ class SimulateGps extends Command
                     ? $this->escapePoint($booking)
                     : $this->routePoint($booking, $step);
 
-                $tracking->ingest($booking->vehicle, $lat, $lng, $speed, now());
+                try {
+                    $tracking->ingest($booking->vehicle, $lat, $lng, $speed, now());
+                } catch (NoActiveRental) {
+                    $this->warn("{$booking->code}: sewa sudah tidak berjalan, dilewati.");
+
+                    continue;
+                }
                 $this->line(sprintf('%s  %s  %.5f, %.5f  %d km/j', $booking->code, $booking->vehicle->maskedPlate(), $lat, $lng, $speed));
             }
 
@@ -66,13 +82,13 @@ class SimulateGps extends Command
     {
         $city = $booking->vehicle->city;
         $last = $booking->positions()->latest('recorded_at')->latest('id')->first();
-        $lat = ($last?->lat ?? $city->center_lat) + 0.04;
+        $lat = (float) ($last?->lat ?? $city->center_lat) + 0.04;
         $limit = $city->zone_max_lat + 0.05;
 
         if ($lat >= $limit) {
-            return [$limit, $last?->lng ?? $city->center_lng, 0];
+            return [$limit, (float) ($last?->lng ?? $city->center_lng), 0];
         }
 
-        return [$lat, $last?->lng ?? $city->center_lng, random_int(55, 75)];
+        return [$lat, (float) ($last?->lng ?? $city->center_lng), random_int(55, 75)];
     }
 }
