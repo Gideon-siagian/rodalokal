@@ -2,9 +2,12 @@
 
 use App\Http\Controllers\Mitra\AuthController as MitraAuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/', [SearchController::class, 'home'])->name('home');
+Route::get('/cari', [SearchController::class, 'go'])->name('search.go');
+Route::get('/sewa/{city:slug}', [SearchController::class, 'index'])->name('search');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn () => redirect()->route('home'))->name('dashboard');
@@ -28,6 +31,9 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
 });
 
 // SEMENTARA (Task 10): dihapus bertahap di Task 11–19.
+Route::get('/kendaraan/{vehicle}', fn () => abort(404))->name('vehicles.show');
+Route::post('/bandingkan/{vehicle}', fn () => abort(404))->name('compare.add');
+Route::delete('/bandingkan/{vehicle}', fn () => abort(404))->name('compare.remove');
 Route::get('/bandingkan', fn () => abort(404))->name('compare.index');
 Route::get('/pesanan', fn () => abort(404))->name('bookings.index');
 Route::prefix('mitra')->name('mitra.')->middleware('auth:partner')->group(function () {
