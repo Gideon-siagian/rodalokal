@@ -96,4 +96,29 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_user_with_bookings_cannot_delete_account(): void
+    {
+        $booking = \App\Models\Booking::factory()->create();
+        $user = $booking->user;
+
+        $this->actingAs($user)
+            ->from('/profile')
+            ->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasErrorsIn('userDeletion', 'password')
+            ->assertRedirect('/profile');
+
+        $this->assertNotNull($user->fresh());
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_customer_sees_logout_button_in_site_layout(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('bookings.index'))
+            ->assertOk()
+            ->assertSee('Keluar')
+            ->assertSee('action="'.route('logout').'"', false);
+    }
 }

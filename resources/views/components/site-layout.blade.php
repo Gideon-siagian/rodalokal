@@ -26,6 +26,7 @@
                 @auth
                     <x-nav-pill :href="route('bookings.index')" :active="request()->routeIs('bookings.*')">Pesanan saya</x-nav-pill>
                     <x-nav-pill :href="route('profile.edit')" :active="request()->routeIs('profile.*')">{{ Str::before(auth()->user()->name, ' ') }}</x-nav-pill>
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button class="rounded-lg px-3 py-2 font-medium text-muted hover:bg-slate-100">Keluar</button></form>
                 @else
                     <x-nav-pill :href="route('login')">Masuk</x-nav-pill>
                 @endauth

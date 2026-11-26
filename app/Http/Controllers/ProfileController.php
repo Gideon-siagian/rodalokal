@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -48,7 +49,13 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($user->bookings()->exists()) {
+            return back()->withErrors(['password' => 'Akun yang punya riwayat pesanan belum bisa dihapus. Hubungi kami.'], 'userDeletion');
+        }
+
         Auth::logout();
+
+        Storage::disk('local')->deleteDirectory("kyc/{$user->id}");
 
         $user->delete();
 
