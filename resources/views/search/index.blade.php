@@ -40,17 +40,17 @@
         <div class="flex flex-wrap items-center gap-2 pb-2 pt-5">
             <div class="inline-flex rounded-xl bg-slate-100 p-1">
                 @foreach (['semua' => 'Semua', 'motor' => 'Motor', 'mobil' => 'Mobil'] as $value => $label)
-                    <a href="{{ $filters->url($city, ['jenis' => $value]) }}" @class([
+                    <a href="{{ $filters->url($city, ['jenis' => $value]) }}" @if ($filters->type === $value) aria-current="true" @endif @class([
                         'rounded-lg px-3.5 py-1.5 text-sm',
                         'bg-white font-semibold shadow-soft' => $filters->type === $value,
                         'text-muted' => $filters->type !== $value,
                     ])>{{ $label }}</a>
                 @endforeach
             </div>
-            <a href="{{ $filters->url($city, ['antar' => $filters->antar ? null : 1]) }}" @class(['tog', 'tog-on' => $filters->antar])>Bisa diantar</a>
-            <a href="{{ $filters->url($city, ['tanpa_deposit' => $filters->tanpaDeposit ? null : 1]) }}" @class(['tog', 'tog-on' => $filters->tanpaDeposit])>Tanpa deposit</a>
-            <a href="{{ $filters->url($city, ['sopir' => $filters->sopir === 'lepas' ? null : 'lepas']) }}" @class(['tog', 'tog-on' => $filters->sopir === 'lepas'])>Lepas kunci</a>
-            <a href="{{ $filters->url($city, ['sopir' => $filters->sopir === 'sopir' ? null : 'sopir']) }}" @class(['tog', 'tog-on' => $filters->sopir === 'sopir'])>Dengan sopir</a>
+            <a href="{{ $filters->url($city, ['antar' => $filters->antar ? null : 1]) }}" @if ($filters->antar) aria-current="true" @endif @class(['tog', 'tog-on' => $filters->antar])>Bisa diantar</a>
+            <a href="{{ $filters->url($city, ['tanpa_deposit' => $filters->tanpaDeposit ? null : 1]) }}" @if ($filters->tanpaDeposit) aria-current="true" @endif @class(['tog', 'tog-on' => $filters->tanpaDeposit])>Tanpa deposit</a>
+            <a href="{{ $filters->url($city, ['sopir' => $filters->sopir === 'lepas' ? null : 'lepas']) }}" @if ($filters->sopir === 'lepas') aria-current="true" @endif @class(['tog', 'tog-on' => $filters->sopir === 'lepas'])>Lepas kunci</a>
+            <a href="{{ $filters->url($city, ['sopir' => $filters->sopir === 'sopir' ? null : 'sopir']) }}" @if ($filters->sopir === 'sopir') aria-current="true" @endif @class(['tog', 'tog-on' => $filters->sopir === 'sopir'])>Dengan sopir</a>
             <form method="GET" action="{{ route('search', $city) }}" class="ml-auto">
                 @foreach (Arr::except($filters->query(), ['urut']) as $key => $value)
                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">

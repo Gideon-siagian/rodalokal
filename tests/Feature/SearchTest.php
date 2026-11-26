@@ -80,4 +80,11 @@ class SearchTest extends TestCase
             ->assertOk()
             ->assertSessionHas('tanggal', ['mulai' => today()->addDay()->toDateString(), 'selesai' => today()->addDays(4)->toDateString()]);
     }
+
+    public function test_overflow_date_is_rejected(): void
+    {
+        $this->get('/sewa/yogyakarta?mulai='.(today()->year + 1).'-02-31')
+            ->assertOk()
+            ->assertSessionHas('tanggal', fn ($t) => $t['mulai'] === today()->addDay()->toDateString());
+    }
 }

@@ -60,7 +60,9 @@ final class SearchFilters
         }
 
         try {
-            return Carbon::createFromFormat('Y-m-d', $value)->startOfDay();
+            $d = Carbon::createFromFormat('!Y-m-d', $value);
+
+            return $d && $d->format('Y-m-d') === $value ? $d->startOfDay() : null;
         } catch (\Throwable) {
             return null;
         }
