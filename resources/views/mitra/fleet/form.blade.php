@@ -1,0 +1,63 @@
+@php
+    $editing = $vehicle->exists;
+    $deliveryMode = old('delivery_mode', $vehicle->delivery_fee === null ? 'tidak' : ($vehicle->delivery_fee === 0 ? 'gratis' : 'bayar'));
+@endphp
+<x-mitra-layout :title="$editing ? 'Ubah kendaraan' : 'Tambah kendaraan'">
+    <a href="{{ route('mitra.vehicles.index') }}" class="link text-sm">← Armada</a>
+    <h1 class="mb-5 mt-2 text-2xl">{{ $editing ? 'Ubah '.$vehicle->model : 'Tambah kendaraan' }}</h1>
+
+    <form method="POST" action="{{ $editing ? route('mitra.vehicles.update', $vehicle) : route('mitra.vehicles.store') }}"
+        class="panel grid max-w-3xl gap-4 sm:grid-cols-2"
+        x-data="{ type: @js(old('type', $vehicle->type)), delivery: @js($deliveryMode) }">
+        @csrf
+        @if ($editing) @method('PUT') @endif
+
+        <fieldset class="sm:col-span-2">
+            <legend class="field-label">Jenis kendaraan</legend>
+            <div class="flex gap-2">
+                @foreach (['motor' => 'Motor', 'mobil' => 'Mobil'] as $value => $label)
+                    <label class="tog cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:text-brand">
+                        <input type="radio" name="type" value="{{ $value }}" x-model="type" class="sr-only"> {{ $label }}
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+
+        <label><span class="field-label">Model</span><input name="model" class="input" value="{{ old('model', $vehicle->model) }}" placeholder="Honda Vario 125" required><x-input-error :messages="$errors->get('model')" class="mt-1" /></label>
+        <label><span class="field-label">Tahun</span><input name="year" type="number" class="input" value="{{ old('year', $vehicle->year) }}" required><x-input-error :messages="$errors->get('year')" class="mt-1" /></label>
+        <label><span class="field-label">Transmisi</span>
+            <select name="transmission" class="input">
+                @foreach (['Matic', 'Manual'] as $t)<option @selected(old('transmission', $vehicle->transmission) === $t)>{{ $t }}</option>@endforeach
+            </select>
+        </label>
+        <label><span class="field-label">Kapasitas</span><input name="capacity_label" class="input" value="{{ old('capacity_label', $vehicle->capacity_label) }}" placeholder="2 orang / 7 kursi" required><x-input-error :messages="$errors->get('capacity_label')" class="mt-1" /></label>
+        <label><span class="field-label">Plat nomor</span><input name="plate" class="input uppercase" value="{{ old('plate', $vehicle->plate) }}" placeholder="AB 1234 CD" required><x-input-error :messages="$errors->get('plate')" class="mt-1" /></label>
+        <label><span class="field-label">Harga per hari (Rp)</span><input name="price_per_day" type="number" min="10000" step="1000" class="input" value="{{ old('price_per_day', $vehicle->price_per_day) }}" required><x-input-error :messages="$errors->get('price_per_day')" class="mt-1" /></label>
+        <label><span class="field-label">Deposit (Rp, kosongkan bila tanpa deposit)</span><input name="deposit" type="number" min="0" step="50000" class="input" value="{{ old('deposit', $vehicle->deposit ?: '') }}"><x-input-error :messages="$errors->get('deposit')" class="mt-1" /></label>
+
+        <fieldset class="sm:col-span-2">
+            <legend class="field-label">Antar-jemput</legend>
+            <div class="flex flex-wrap gap-2">
+                @foreach (['tidak' => 'Tidak antar', 'gratis' => 'Gratis', 'bayar' => 'Berbayar'] as $value => $label)
+                    <label class="tog cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:text-brand">
+                        <input type="radio" name="delivery_mode" value="{{ $value }}" x-model="delivery" class="sr-only"> {{ $label }}
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+        <label x-show="delivery === 'bayar'" x-cloak><span class="field-label">Biaya antar (Rp)</span><input name="delivery_fee" type="number" min="1000" step="1000" class="input" value="{{ old('delivery_fee', $vehicle->delivery_fee ?: '') }}"></label>
+        <x-input-error :messages="$errors->get('delivery_fee')" class="sm:col-span-2" />
+
+        <label class="flex items-center gap-2 text-sm sm:col-span-2" x-show="type === 'mobil'" x-cloak>
+            <input type="hidden" name="with_driver" value="0">
+            <input type="checkbox" name="with_driver" value="1" @checked(old('with_driver', $vehicle->with_driver)) class="rounded border-slate-300 text-brand focus:ring-brand"> Disewakan dengan sopir
+        </label>
+
+        <label class="sm:col-span-2"><span class="field-label">Perlengkapan (pisahkan dengan koma)</span><input name="features" class="input" value="{{ old('features', implode(', ', $vehicle->features ?? [])) }}" placeholder="2 helm, Jas hujan, Holder HP"></label>
+
+        <div class="flex gap-2 sm:col-span-2">
+            <button class="btn">{{ $editing ? 'Simpan perubahan' : 'Tambah kendaraan' }}</button>
+            <a class="btn-ghost" href="{{ route('mitra.vehicles.index') }}">Batal</a>
+        </div>
+    </form>
+</x-mitra-layout>
