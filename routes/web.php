@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\CompareController;
 use App\Http\Controllers\Mitra\AuthController as MitraAuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
@@ -11,6 +12,9 @@ Route::get('/', [SearchController::class, 'home'])->name('home');
 Route::get('/cari', [SearchController::class, 'go'])->name('search.go');
 Route::get('/sewa/{city:slug}', [SearchController::class, 'index'])->name('search');
 Route::get('/kendaraan/{vehicle}', [VehicleController::class, 'show'])->name('vehicles.show');
+Route::get('/bandingkan', [CompareController::class, 'index'])->name('compare.index');
+Route::post('/bandingkan/{vehicle}', [CompareController::class, 'store'])->name('compare.add');
+Route::delete('/bandingkan/{vehicle}', [CompareController::class, 'destroy'])->name('compare.remove');
 
 Route::middleware('auth')->group(function () {
     Route::post('/kendaraan/{vehicle}/chat', [ChatController::class, 'store'])->name('chat.store');
@@ -36,9 +40,6 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
 
 // SEMENTARA (Task 10): dihapus bertahap di Task 11–19.
 Route::get('/pesan/{vehicle}', fn () => abort(404))->name('checkout.create');
-Route::post('/bandingkan/{vehicle}', fn () => abort(404))->name('compare.add');
-Route::delete('/bandingkan/{vehicle}', fn () => abort(404))->name('compare.remove');
-Route::get('/bandingkan', fn () => abort(404))->name('compare.index');
 Route::get('/pesanan', fn () => abort(404))->name('bookings.index');
 Route::prefix('mitra')->name('mitra.')->middleware('auth:partner')->group(function () {
     Route::get('/armada', fn () => abort(404))->name('vehicles.index');
