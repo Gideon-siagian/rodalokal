@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CompareController;
+use App\Http\Controllers\KycFileController;
 use App\Http\Controllers\Mitra\AuthController as MitraAuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
@@ -18,6 +20,9 @@ Route::delete('/bandingkan/{vehicle}', [CompareController::class, 'destroy'])->n
 
 Route::middleware('auth')->group(function () {
     Route::post('/kendaraan/{vehicle}/chat', [ChatController::class, 'store'])->name('chat.store');
+    Route::get('/pesan/{vehicle}', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/pesan/{vehicle}', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/kyc/{user}/{jenis}', KycFileController::class)->whereIn('jenis', ['ktp', 'selfie'])->name('kyc.file');
     Route::get('/dashboard', fn () => redirect()->route('home'))->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -39,7 +44,7 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
 });
 
 // SEMENTARA (Task 10): dihapus bertahap di Task 11–19.
-Route::get('/pesan/{vehicle}', fn () => abort(404))->name('checkout.create');
+Route::get('/pesanan/{booking:code}', fn () => abort(404))->name('bookings.show');
 Route::get('/pesanan', fn () => abort(404))->name('bookings.index');
 Route::prefix('mitra')->name('mitra.')->middleware('auth:partner')->group(function () {
     Route::get('/armada', fn () => abort(404))->name('vehicles.index');
