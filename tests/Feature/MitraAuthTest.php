@@ -1,0 +1,61 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\City;
+use App\Models\Partner;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MitraAuthTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_is_redirected_to_mitra_login(): void
+    {
+        $this->get('/mitra')->assertRedirect(route('mitra.login'));
+    }
+
+    public function test_partner_can_log_in_with_partner_guard(): void
+    {
+        $partner = Partner::factory()->create(['email' => 'mitra@rodalokal.test']);
+
+        $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'password'])
+            ->assertRedirect(route('mitra.dashboard'));
+
+        $this->assertAuthenticatedAs($partner, 'partner');
+        $this->assertGuest('web');
+    }
+
+    public function test_wrong_password_shows_indonesian_error(): void
+    {
+        Partner::factory()->create(['email' => 'mitra@rodalokal.test']);
+
+        $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'salah'])
+            ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+    }
+
+    public function test_register_creates_partner_at_city_center(): void
+    {
+        $city = City::factory()->create();
+
+        $this->post('/mitra/register', [
+            'name' => 'Rental Baru', 'email' => 'baru@rodalokal.test', 'phone' => '081200001111',
+            'address' => 'Jl. Magelang Km 5', 'area' => 'Mlati, Sleman', 'city_id' => $city->id,
+            'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
+        ])->assertRedirect(route('mitra.dashboard'));
+
+        $partner = Partner::where('email', 'baru@rodalokal.test')->firstOrFail();
+        $this->assertSame($city->center_lat, $partner->lat);
+        $this->assertSame((int) now()->year, $partner->since_year);
+        $this->assertAuthenticatedAs($partner, 'partner');
+    }
+
+    public function test_logout(): void
+    {
+        $partner = Partner::factory()->create();
+
+        $this->actingAs($partner, 'partner')->post('/mitra/logout')->assertRedirect(route('mitra.login'));
+        $this->assertGuest('partner');
+    }
+}
