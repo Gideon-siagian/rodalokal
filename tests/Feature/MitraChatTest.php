@@ -33,6 +33,29 @@ class MitraChatTest extends TestCase
         $this->assertSame('Boleh kak, •••• saya ••••', $reply->body);
     }
 
+    public function test_partner_cannot_start_unsolicited_chat(): void
+    {
+        $vehicle = Vehicle::factory()->create();
+        $user = User::factory()->create();
+
+        $this->actingAs($vehicle->partner, 'partner')
+            ->post("/mitra/chat/{$vehicle->id}/{$user->id}", ['body' => 'Halo'])
+            ->assertForbidden();
+
+        $this->assertSame(0, Message::count());
+    }
+
+    public function test_partner_cannot_open_thread_with_user_who_never_wrote(): void
+    {
+        $vehicle = Vehicle::factory()->create();
+        $user = User::factory()->create(['name' => 'Rahasia Pengguna']);
+
+        $this->actingAs($vehicle->partner, 'partner')
+            ->get("/mitra/chat?v={$vehicle->id}&u={$user->id}")
+            ->assertNotFound()
+            ->assertDontSee('Rahasia Pengguna');
+    }
+
     public function test_other_partner_is_forbidden(): void
     {
         $vehicle = Vehicle::factory()->create();

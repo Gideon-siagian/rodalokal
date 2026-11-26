@@ -35,8 +35,12 @@ class ChatController extends MitraController
         $messages = collect();
         if ($vehicleId) {
             abort_unless($vehicleIds->contains($vehicleId), 403);
-            $current = ['vehicle' => Vehicle::findOrFail($vehicleId), 'user' => User::findOrFail($userId)];
             $messages = Message::where('vehicle_id', $vehicleId)->where('user_id', $userId)->oldest()->get();
+            abort_if($messages->isEmpty(), 404);
+            $current = [
+                'vehicle' => $vehicles[$vehicleId] ?? Vehicle::findOrFail($vehicleId),
+                'user' => $users[$userId] ?? User::findOrFail($userId),
+            ];
         }
 
         return view('mitra.chat.index', compact('threads', 'vehicles', 'users', 'current', 'messages'));
@@ -45,6 +49,7 @@ class ChatController extends MitraController
     public function store(Request $request, Vehicle $vehicle, User $user, ContactMasker $masker): RedirectResponse
     {
         $this->ensureOwns($vehicle->partner_id);
+        abort_unless(Message::where('vehicle_id', $vehicle->id)->where('user_id', $user->id)->exists(), 403);
         $data = $request->validate(['body' => ['required', 'string', 'max:500']]);
 
         $message = Message::post($vehicle, $user, 'partner', $data['body'], $masker);
