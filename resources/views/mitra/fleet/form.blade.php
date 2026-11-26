@@ -53,7 +53,7 @@
             <input type="checkbox" name="with_driver" value="1" @checked(old('with_driver', $vehicle->with_driver)) class="rounded border-slate-300 text-brand focus:ring-brand"> Disewakan dengan sopir
         </label>
 
-        <label class="sm:col-span-2"><span class="field-label">Perlengkapan (pisahkan dengan koma)</span><input name="features" class="input" value="{{ old('features', implode(', ', $vehicle->features ?? [])) }}" placeholder="2 helm, Jas hujan, Holder HP"></label>
+        <label class="sm:col-span-2"><span class="field-label">Perlengkapan (pisahkan dengan koma)</span><input name="features" class="input" value="{{ old('features', implode(', ', $vehicle->features ?? [])) }}" placeholder="2 helm, Jas hujan, Holder HP"><x-input-error :messages="$errors->get('features')" class="mt-1" /></label>
 
         <div class="flex gap-2 sm:col-span-2">
             <button class="btn">{{ $editing ? 'Simpan perubahan' : 'Tambah kendaraan' }}</button>

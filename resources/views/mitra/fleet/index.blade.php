@@ -16,6 +16,8 @@
         </div>
     @endif
 
+    <x-input-error :messages="$errors->get('gps_device_id')" class="mb-3" />
+
     <div class="grid gap-3">
         @forelse ($vehicles as $vehicle)
             <div class="grid gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft md:grid-cols-[1fr_auto] md:items-center">
@@ -49,6 +51,5 @@
         @empty
             <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-muted">Belum ada kendaraan. Tambahkan kendaraan pertamamu.</div>
         @endforelse
-        <x-input-error :messages="$errors->get('gps_device_id')" />
     </div>
 </x-mitra-layout>
