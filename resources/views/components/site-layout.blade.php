@@ -12,12 +12,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <header class="sticky top-0 z-[1100] border-b border-line bg-white">
+    <header class="sm:sticky sm:top-0 z-[1100] border-b border-line bg-white">
         <div class="wrap flex min-h-16 flex-wrap items-center gap-x-5 gap-y-2 py-2">
             <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-bold tracking-tight">
                 <x-logo class="text-brand" /> Rodalokal
             </a>
-            <nav class="ml-auto flex flex-wrap gap-1 text-sm" aria-label="Menu utama">
+            <nav class="-mx-4 flex w-full gap-1 overflow-x-auto whitespace-nowrap px-4 text-sm sm:mx-0 sm:ml-auto sm:w-auto sm:flex-wrap sm:px-0" aria-label="Menu utama">
                 <x-nav-pill :href="route('home')" :active="request()->routeIs('search', 'vehicles.show', 'checkout.*')">Cari kendaraan</x-nav-pill>
                 <x-nav-pill :href="route('compare.index')" :active="request()->routeIs('compare.*')">
                     <x-icon name="cols" /> Bandingkan

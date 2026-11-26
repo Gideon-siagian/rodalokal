@@ -12,12 +12,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <header class="sticky top-0 z-[1100] border-b border-line bg-white">
+    <header class="sm:sticky sm:top-0 z-[1100] border-b border-line bg-white">
         <div class="wrap flex min-h-16 flex-wrap items-center gap-x-5 gap-y-2 py-2">
             <a href="{{ route('mitra.dashboard') }}" class="flex items-center gap-2 text-lg font-bold tracking-tight">
                 <x-logo class="text-brand" /> Rodalokal <span class="chip chip-brand">Mitra</span>
             </a>
-            <nav class="ml-auto flex flex-wrap items-center gap-1 text-sm" aria-label="Menu mitra">
+            <nav class="-mx-4 flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap px-4 text-sm sm:mx-0 sm:ml-auto sm:w-auto sm:flex-wrap sm:px-0" aria-label="Menu mitra">
                 <x-nav-pill :href="route('mitra.dashboard')" :active="request()->routeIs('mitra.dashboard')">Pesanan</x-nav-pill>
                 <x-nav-pill :href="route('mitra.vehicles.index')" :active="request()->routeIs('mitra.vehicles.*')">Armada</x-nav-pill>
                 <x-nav-pill :href="route('mitra.chat.index')" :active="request()->routeIs('mitra.chat.*')">Chat</x-nav-pill>
