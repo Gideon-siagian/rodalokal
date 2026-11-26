@@ -8,6 +8,7 @@ use App\Services\PricingService;
 use App\Support\SearchFilters;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CompareController extends Controller
@@ -28,9 +29,13 @@ class CompareController extends Controller
         $best = null;
         $mapConfig = null;
         if ($items->count() >= 2) {
+            $bestRating = $items->sortByDesc(fn ($x) => (float) ($x['vehicle']->partner->rating_avg ?? 0))->keys()->first();
+            if ((float) ($items[$bestRating]['vehicle']->partner->rating_avg ?? 0) <= 0) {
+                $bestRating = null;
+            }
             $best = [
                 'cheap' => $items->sortBy(fn ($x) => $x['quote']->total)->keys()->first(),
-                'rating' => $items->sortByDesc(fn ($x) => (float) ($x['vehicle']->partner->rating_avg ?? 0))->keys()->first(),
+                'rating' => $bestRating,
                 'near' => $items->sortBy('km')->keys()->first(),
             ];
 
@@ -40,8 +45,9 @@ class CompareController extends Controller
                 'pins' => $items->map(function ($x) use (&$seen) {
                     $partnerId = $x['vehicle']->partner_id;
                     $offset = $seen[$partnerId] = ($seen[$partnerId] ?? -1) + 1;
+                    [$lat, $lng] = $x['vehicle']->partner->approxPoint();
 
-                    return ['letter' => $x['letter'], 'name' => $x['vehicle']->partner->name, 'lat' => $x['vehicle']->partner->lat, 'lng' => $x['vehicle']->partner->lng, 'offset' => $offset];
+                    return ['letter' => $x['letter'], 'name' => $x['vehicle']->partner->name, 'lat' => $lat, 'lng' => $lng, 'offset' => $offset];
                 })->values(),
             ];
         }
@@ -69,6 +75,11 @@ class CompareController extends Controller
 
     private function back(Vehicle $vehicle): RedirectResponse
     {
-        return redirect()->to(url()->previous().'#kendaraan-'.$vehicle->id);
+        $prev = url()->previous();
+        if (parse_url($prev, PHP_URL_HOST) !== request()->getHost()) {
+            $prev = route('home');
+        }
+
+        return redirect()->to(Str::before($prev, '#').'#kendaraan-'.$vehicle->id);
     }
 }

@@ -33,11 +33,13 @@ class SearchController extends Controller
             /** @var Vehicle $first */
             $first = $group->first();
 
+            [$lat, $lng] = $first->partner->approxPoint();
+
             return [
                 'partnerId' => $first->partner->id,
                 'name' => $first->partner->name,
-                'lat' => $first->partner->lat,
-                'lng' => $first->partner->lng,
+                'lat' => $lat,
+                'lng' => $lng,
                 'label' => ($group->count() > 1 ? 'mulai ' : '').rupiah_singkat($group->min('price_per_day')),
                 'count' => $group->count(),
                 'distance' => km($first->distance_km),

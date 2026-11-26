@@ -52,4 +52,31 @@ class CompareTest extends TestCase
 
         $this->post(route('compare.add', $vehicles[3]))->assertSessionHas('error', 'Maksimal 3 kendaraan. Hapus salah satu dulu.');
     }
+
+    public function test_compare_map_does_not_expose_exact_location(): void
+    {
+        $first = Partner::factory()->create(['lat' => -7.7081234, 'lng' => 110.4132345]);
+        $second = Partner::factory()->create(['city_id' => $first->city_id, 'lat' => -7.8186321, 'lng' => 110.3684123]);
+        $a = Vehicle::factory()->for($first)->create();
+        $b = Vehicle::factory()->for($second)->create();
+        $this->post(route('compare.add', $a));
+        $this->post(route('compare.add', $b));
+
+        $this->get('/bandingkan')->assertOk()
+            ->assertDontSee('-7.7081234', false)
+            ->assertDontSee('110.4132345', false)
+            ->assertDontSee('-7.8186321', false);
+    }
+
+    public function test_no_top_rating_claim_when_all_unrated(): void
+    {
+        $first = Partner::factory()->create();
+        $second = Partner::factory()->create(['city_id' => $first->city_id]);
+        $this->post(route('compare.add', Vehicle::factory()->for($first)->create()));
+        $this->post(route('compare.add', Vehicle::factory()->for($second)->create()));
+
+        $this->get('/bandingkan')->assertOk()
+            ->assertDontSee('rating tertinggi')
+            ->assertDontSee('Rating tertinggi');
+    }
 }

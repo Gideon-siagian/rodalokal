@@ -10,7 +10,7 @@
             @php
                 $city = $items->first()['vehicle']->city;
                 $cheap = $items[$best['cheap']];
-                $top = $items[$best['rating']];
+                $top = $best['rating'] !== null ? $items[$best['rating']] : null;
                 $near = $items[$best['near']];
                 $cell = fn (int $i, string $key) => $best[$key] === $i ? 'bg-emerald-50' : '';
             @endphp
@@ -27,7 +27,9 @@
                     <h2 class="text-lg">Ringkasan</h2>
                     <ul class="list-disc space-y-1 pl-5">
                         <li><b>{{ $cheap['letter'] }}. {{ $cheap['vehicle']->model }}</b> ({{ $cheap['vehicle']->partner->name }}) paling hemat: {{ rupiah($cheap['quote']->total) }} untuk {{ $filters->days() }} hari.</li>
+                        @if ($top)
                         <li><b>{{ $top['letter'] }}. {{ $top['vehicle']->partner->name }}</b> punya rating tertinggi: {{ $top['vehicle']->partner->ratingLabel() }} dari {{ $top['vehicle']->partner->trips_count }} sewa.</li>
+                        @endif
                         <li><b>{{ $near['letter'] }}. {{ $near['vehicle']->partner->name }}</b> paling dekat ke {{ $city->center_label }}: {{ km($near['km']) }}.</li>
                     </ul>
                     <p class="text-sm text-muted">Kolom berwarna hijau adalah nilai terbaik di baris itu.</p>
@@ -39,11 +41,12 @@
 
             <div class="overflow-x-auto rounded-2xl border border-line bg-white shadow-soft">
                 <table class="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
+                    <caption class="sr-only">Perbandingan {{ $items->count() }} kendaraan</caption>
                     <thead>
                         <tr>
-                            <th class="w-44"></th>
+                            <th scope="col" class="w-44"><span class="sr-only">Kriteria</span></th>
                             @foreach ($items as $item)
-                                <th class="border-b border-line p-4 text-left align-bottom">
+                                <th scope="col" class="border-b border-line p-4 text-left align-bottom">
                                     <div class="grid gap-2">
                                         <div class="relative grid aspect-[16/8] place-items-center rounded-xl bg-brand-soft/60 text-brand">
                                             <x-vehicle-icon :vehicle="$item['vehicle']" class="w-2/5" />
@@ -55,7 +58,7 @@
                                         </div>
                                         <form method="POST" action="{{ route('compare.remove', $item['vehicle']) }}">
                                             @csrf @method('DELETE')
-                                            <button class="btn-ghost btn-sm">Hapus</button>
+                                            <button class="btn-ghost btn-sm" aria-label="Hapus {{ $item['vehicle']->model }} dari perbandingan">Hapus</button>
                                         </form>
                                     </div>
                                 </th>

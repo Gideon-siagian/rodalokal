@@ -87,4 +87,14 @@ class SearchTest extends TestCase
             ->assertOk()
             ->assertSessionHas('tanggal', fn ($t) => $t['mulai'] === today()->addDay()->toDateString());
     }
+
+    public function test_search_map_does_not_expose_exact_location(): void
+    {
+        $partner = Partner::factory()->for($this->city)->create(['lat' => -7.7081234, 'lng' => 110.4132345]);
+        Vehicle::factory()->for($partner)->create();
+
+        $this->get('/sewa/yogyakarta')->assertOk()
+            ->assertDontSee('-7.7081234', false)
+            ->assertDontSee('110.4132345', false);
+    }
 }
