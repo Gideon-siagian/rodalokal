@@ -124,7 +124,7 @@ class DemoSeeder extends Seeder
         }
 
         // Pesanan milik akun pelanggan demo.
-        $this->booking($budi, $vehicles['AB 6618 PW'], today()->subDays(12), today()->subDays(10), BookingStatus::Selesai, [
+        $this->booking($budi, $vehicles['AB 6618 PW'], today()->subDays(30), today()->subDays(28), BookingStatus::Selesai, [
             'rating' => 5, 'review' => 'Motor bersih, serah terima cepat.',
         ]);
 
