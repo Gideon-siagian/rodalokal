@@ -30,7 +30,13 @@
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'terima']) }}">@csrf<button class="btn btn-sm">Terima pesanan</button></form>
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'tolak']) }}" onsubmit="return confirm('Tolak pesanan ini? Penyewa mendapat uang kembali 100%.')">@csrf<button class="btn-danger btn-sm">Tolak</button></form>
         </div>
-    @elseif ($booking->status === BookingStatus::Berjalan)
-        <a class="btn-ghost btn-sm w-fit" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
+    @elseif (in_array($booking->status, BookingStatus::inRental(), true))
+        @if ($booking->status === BookingStatus::MenungguKonfirmasiKembali)
+            <p class="text-sm">Penyewa menandai sudah dikembalikan {{ $booking->return_requested_at->diffForHumans() }}. Bila tidak kamu konfirmasi, sistem mengonfirmasi otomatis {{ $booking->return_requested_at->copy()->addHours((int) config('rodalokal.return_auto_confirm_hours'))->translatedFormat('j M H.i') }}.</p>
+        @endif
+        <div class="flex flex-wrap gap-2">
+            <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'kembali']) }}" onsubmit="return confirm('Konfirmasi kendaraan sudah kembali dalam kondisi baik? Dana sewa akan dicairkan dan deposit dikembalikan.')">@csrf<button class="btn btn-sm">Konfirmasi kendaraan kembali</button></form>
+            <a class="btn-ghost btn-sm" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
+        </div>
     @endif
 </div>

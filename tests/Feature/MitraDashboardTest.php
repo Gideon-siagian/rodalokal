@@ -65,4 +65,42 @@ class MitraDashboardTest extends TestCase
             ->post("/mitra/pesanan/{$booking->id}/terima")
             ->assertForbidden();
     }
+
+    public function test_partner_confirms_return_from_dashboard(): void
+    {
+        $partner = Partner::factory()->create();
+        $booking = Booking::factory()->for(Vehicle::factory()->for($partner))->returnRequested()->create();
+
+        $this->actingAs($partner, 'partner')->get('/mitra')
+            ->assertOk()
+            ->assertSee('Menunggu konfirmasi pengembalian')
+            ->assertSee('Konfirmasi kendaraan kembali');
+
+        $this->post("/mitra/pesanan/{$booking->id}/kembali")
+            ->assertRedirect('/mitra')
+            ->assertSessionHas('success', 'Pengembalian dikonfirmasi. Dana dicairkan 1×24 jam.');
+
+        $fresh = $booking->fresh();
+        $this->assertSame(BookingStatus::Selesai, $fresh->status);
+        $this->assertSame('mitra', $fresh->return_confirmed_by);
+    }
+
+    public function test_partner_can_confirm_running_rental_returned_without_customer_button(): void
+    {
+        $partner = Partner::factory()->create();
+        $booking = Booking::factory()->for(Vehicle::factory()->for($partner))->active()->create();
+
+        $this->actingAs($partner, 'partner')->post("/mitra/pesanan/{$booking->id}/kembali");
+
+        $this->assertSame(BookingStatus::Selesai, $booking->fresh()->status);
+    }
+
+    public function test_other_partner_cannot_confirm_return(): void
+    {
+        $booking = Booking::factory()->returnRequested()->create();
+
+        $this->actingAs(Partner::factory()->create(), 'partner')
+            ->post("/mitra/pesanan/{$booking->id}/kembali")
+            ->assertForbidden();
+    }
 }

@@ -15,16 +15,19 @@ class DashboardController extends MitraController
         $bookings = $partner->bookings()->with(['vehicle', 'user'])->latest()->get();
 
         $pending = $bookings->where('status', BookingStatus::MenungguKonfirmasi)->sortBy('confirm_deadline');
+        $returning = $bookings->where('status', BookingStatus::MenungguKonfirmasiKembali)->sortBy('return_requested_at');
         $running = $bookings->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan]);
-        $history = $bookings->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan, BookingStatus::Selesai]);
+        $history = $bookings->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan, BookingStatus::MenungguKonfirmasiKembali, BookingStatus::Selesai]);
         $thisMonth = $history->filter(fn (Booking $b) => $b->created_at->isCurrentMonth());
 
-        $decided = $bookings->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan, BookingStatus::Selesai, BookingStatus::Ditolak, BookingStatus::Kedaluwarsa]);
-        $accepted = $decided->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan, BookingStatus::Selesai])->count();
+        $acceptedStatuses = [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan, BookingStatus::MenungguKonfirmasiKembali, BookingStatus::Selesai];
+        $decided = $bookings->whereIn('status', [...$acceptedStatuses, BookingStatus::Ditolak, BookingStatus::Kedaluwarsa]);
+        $accepted = $decided->whereIn('status', $acceptedStatuses)->count();
 
         return view('mitra.dashboard', [
             'partner' => $partner,
             'pending' => $pending,
+            'returning' => $returning,
             'running' => $running,
             'history' => $history,
             'stats' => [

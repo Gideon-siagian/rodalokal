@@ -30,6 +30,13 @@
                 </div>
             @endforelse
 
+            @if ($returning->isNotEmpty())
+                <h2 class="mt-3 text-lg">Menunggu konfirmasi pengembalian <span class="font-medium text-muted">({{ $returning->count() }})</span></h2>
+                @foreach ($returning as $booking)
+                    @include('mitra.partials.order-card', ['booking' => $booking])
+                @endforeach
+            @endif
+
             <h2 class="mt-3 text-lg">Sedang berjalan</h2>
             @forelse ($running as $booking)
                 @include('mitra.partials.order-card', ['booking' => $booking])

@@ -54,7 +54,7 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::middleware('auth:partner')->group(function () {
         Route::post('/logout', [MitraAuthController::class, 'logout'])->name('logout');
         Route::get('/', [MitraDashboardController::class, 'index'])->name('dashboard');
-        Route::post('/pesanan/{booking}/{aksi}', [MitraBookingController::class, 'update'])->whereIn('aksi', ['terima', 'tolak'])->name('bookings.update');
+        Route::post('/pesanan/{booking}/{aksi}', [MitraBookingController::class, 'update'])->whereIn('aksi', ['terima', 'tolak', 'kembali'])->name('bookings.update');
 
         Route::get('/armada', [MitraVehicleController::class, 'index'])->name('vehicles.index');
         Route::get('/armada/baru', [MitraVehicleController::class, 'create'])->name('vehicles.create');
