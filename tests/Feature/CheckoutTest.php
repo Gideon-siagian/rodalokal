@@ -98,7 +98,31 @@ class CheckoutTest extends TestCase
         Storage::fake('local');
         $owner = User::factory()->kycVerified()->create(['ktp_path' => UploadedFile::fake()->image('ktp.jpg')->store('kyc/1', 'local')]);
 
-        $this->actingAs($owner)->get(route('kyc.file', [$owner, 'ktp']))->assertOk();
+        $this->actingAs($owner)->get(route('kyc.file', [$owner, 'ktp']))->assertOk()->assertHeader('Cache-Control');
+        $this->assertStringContainsString('no-store', $this->actingAs($owner)->get(route('kyc.file', [$owner, 'ktp']))->headers->get('Cache-Control'));
         $this->actingAs(User::factory()->create())->get(route('kyc.file', [$owner, 'ktp']))->assertForbidden();
+    }
+
+    public function test_verified_user_kyc_is_not_overwritten(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->kycVerified()->create(['ktp_path' => 'kyc/old/ktp.jpg']);
+
+        $this->actingAs($user)->post(route('checkout.store', Vehicle::factory()->create()), $this->payload([
+            'ktp' => UploadedFile::fake()->image('ktp.jpg'),
+            'selfie' => UploadedFile::fake()->image('selfie.jpg'),
+        ]));
+
+        $this->assertSame('kyc/old/ktp.jpg', $user->fresh()->ktp_path);
+    }
+
+    public function test_rental_longer_than_30_days_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->kycVerified()->create())
+            ->post(route('checkout.store', Vehicle::factory()->create()), $this->payload([
+                'start_date' => today()->addDays(3)->toDateString(),
+                'end_date' => today()->addDays(40)->toDateString(),
+            ]))
+            ->assertSessionHasErrors(['end_date' => 'Lama sewa maksimal 30 hari.']);
     }
 }

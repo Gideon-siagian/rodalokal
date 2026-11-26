@@ -16,6 +16,6 @@ class KycFileController extends Controller
         $path = $jenis === 'ktp' ? $user->ktp_path : $user->selfie_path;
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($path);
+        return Storage::disk('local')->response($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

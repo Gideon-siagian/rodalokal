@@ -34,7 +34,7 @@ class CheckoutController extends Controller
         $user = $request->user();
         $user->fill(['name' => $request->input('name'), 'phone' => $request->input('phone')]);
 
-        if ($request->hasFile('ktp') && $request->hasFile('selfie')) {
+        if (! $user->isKycVerified() && $request->hasFile('ktp') && $request->hasFile('selfie')) {
             $user->fill([
                 'ktp_path' => $request->file('ktp')->store("kyc/{$user->id}", 'local'),
                 'selfie_path' => $request->file('selfie')->store("kyc/{$user->id}", 'local'),
