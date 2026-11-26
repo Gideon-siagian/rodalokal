@@ -27,4 +27,13 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     });
 });
 
+// SEMENTARA (Task 10): dihapus bertahap di Task 11–19.
+Route::get('/bandingkan', fn () => abort(404))->name('compare.index');
+Route::get('/pesanan', fn () => abort(404))->name('bookings.index');
+Route::prefix('mitra')->name('mitra.')->middleware('auth:partner')->group(function () {
+    Route::get('/armada', fn () => abort(404))->name('vehicles.index');
+    Route::get('/chat', fn () => abort(404))->name('chat.index');
+    Route::get('/lacak', fn () => abort(404))->name('tracking.index');
+});
+
 require __DIR__.'/auth.php';
