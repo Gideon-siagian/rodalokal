@@ -66,6 +66,16 @@ class MitraAuthTest extends TestCase
         $this->assertGuest('partner');
     }
 
+    public function test_login_email_is_case_insensitive(): void
+    {
+        $partner = Partner::factory()->create(['email' => 'mitra@rodalokal.test']);
+
+        $this->post('/mitra/login', ['email' => 'Mitra@Rodalokal.Test', 'password' => 'password'])
+            ->assertRedirect(route('mitra.dashboard'));
+
+        $this->assertAuthenticatedAs($partner, 'partner');
+    }
+
     public function test_customer_intended_url_is_ignored_for_partner_login(): void
     {
         Partner::factory()->create(['email' => 'mitra@rodalokal.test']);

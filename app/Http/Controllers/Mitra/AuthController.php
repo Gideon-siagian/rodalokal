@@ -27,7 +27,9 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $key = Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
+        $credentials['email'] = Str::lower($credentials['email']);
+
+        $key = Str::transliterate($credentials['email'].'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $s = RateLimiter::availableIn($key);
