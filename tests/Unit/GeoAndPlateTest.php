@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\Vehicle;
 use App\Support\Geo;
 use Tests\TestCase;
 
@@ -31,5 +32,18 @@ class GeoAndPlateTest extends TestCase
         $d = Geo::distanceKm(-7.7926, 110.3658, -7.7080, 110.4130);
 
         $this->assertEqualsWithDelta(10.7, $d, 0.3);
+    }
+
+    public function test_plate_is_masked_on_last_two_digits(): void
+    {
+        $this->assertSame('AB 48•• KJ', (new Vehicle(['plate' => 'AB 4821 KJ']))->maskedPlate());
+        $this->assertSame('N 77•• BT', (new Vehicle(['plate' => 'N 7730 BT']))->maskedPlate());
+    }
+
+    public function test_rent_label(): void
+    {
+        $this->assertSame('Motor', (new Vehicle(['type' => 'motor']))->rentLabel());
+        $this->assertSame('Mobil + sopir', (new Vehicle(['type' => 'mobil', 'with_driver' => true]))->rentLabel());
+        $this->assertSame('Mobil lepas kunci', (new Vehicle(['type' => 'mobil', 'with_driver' => false]))->rentLabel());
     }
 }
