@@ -5,12 +5,19 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\KycFileController;
+use App\Http\Controllers\Mitra\AlertController as MitraAlertController;
 use App\Http\Controllers\Mitra\AuthController as MitraAuthController;
+use App\Http\Controllers\Mitra\BookingController as MitraBookingController;
+use App\Http\Controllers\Mitra\ChatController as MitraChatController;
+use App\Http\Controllers\Mitra\DashboardController as MitraDashboardController;
+use App\Http\Controllers\Mitra\TrackingController as MitraTrackingController;
+use App\Http\Controllers\Mitra\VehicleController as MitraVehicleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 
+// Pelanggan & tamu
 Route::get('/', [SearchController::class, 'home'])->name('home');
 Route::get('/cari', [SearchController::class, 'go'])->name('search.go');
 Route::get('/sewa/{city:slug}', [SearchController::class, 'index'])->name('search');
@@ -20,40 +27,50 @@ Route::post('/bandingkan/{vehicle}', [CompareController::class, 'store'])->name(
 Route::delete('/bandingkan/{vehicle}', [CompareController::class, 'destroy'])->name('compare.remove');
 
 Route::middleware('auth')->group(function () {
-    Route::post('/kendaraan/{vehicle}/chat', [ChatController::class, 'store'])->name('chat.store');
+    Route::get('/dashboard', fn () => redirect()->route('bookings.index'))->name('dashboard');
+    Route::post('/kendaraan/{vehicle}/chat', [ChatController::class, 'store'])->middleware('throttle:20,1')->name('chat.store');
     Route::get('/pesan/{vehicle}', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/pesan/{vehicle}', [CheckoutController::class, 'store'])->name('checkout.store');
-    Route::get('/kyc/{user}/{jenis}', KycFileController::class)->whereIn('jenis', ['ktp', 'selfie'])->name('kyc.file');
-    Route::get('/dashboard', fn () => redirect()->route('bookings.index'))->name('dashboard');
     Route::get('/pesanan', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/pesanan/{booking:code}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('/pesanan/{booking:code}/{aksi}', [BookingController::class, 'action'])
         ->whereIn('aksi', ['batal', 'serah-terima', 'kembali', 'nilai'])
         ->name('bookings.action');
+    Route::get('/kyc/{user}/{jenis}', KycFileController::class)->whereIn('jenis', ['ktp', 'selfie'])->name('kyc.file');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Mitra rental
 Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::middleware('guest:partner')->group(function () {
         Route::get('/login', [MitraAuthController::class, 'showLogin'])->name('login');
-        Route::post('/login', [MitraAuthController::class, 'login']);
+        Route::post('/login', [MitraAuthController::class, 'login'])->name('login.attempt');
         Route::get('/register', [MitraAuthController::class, 'showRegister'])->name('register');
-        Route::post('/register', [MitraAuthController::class, 'register']);
+        Route::post('/register', [MitraAuthController::class, 'register'])->name('register.attempt');
     });
 
     Route::middleware('auth:partner')->group(function () {
         Route::post('/logout', [MitraAuthController::class, 'logout'])->name('logout');
-        Route::get('/', fn () => 'Dashboard mitra')->name('dashboard');
-    });
-});
+        Route::get('/', [MitraDashboardController::class, 'index'])->name('dashboard');
+        Route::post('/pesanan/{booking}/{aksi}', [MitraBookingController::class, 'update'])->whereIn('aksi', ['terima', 'tolak'])->name('bookings.update');
 
-// SEMENTARA (Task 10): dihapus bertahap di Task 11–19.
-Route::prefix('mitra')->name('mitra.')->middleware('auth:partner')->group(function () {
-    Route::get('/armada', fn () => abort(404))->name('vehicles.index');
-    Route::get('/chat', fn () => abort(404))->name('chat.index');
-    Route::get('/lacak', fn () => abort(404))->name('tracking.index');
+        Route::get('/armada', [MitraVehicleController::class, 'index'])->name('vehicles.index');
+        Route::get('/armada/baru', [MitraVehicleController::class, 'create'])->name('vehicles.create');
+        Route::post('/armada', [MitraVehicleController::class, 'store'])->name('vehicles.store');
+        Route::get('/armada/{vehicle}/ubah', [MitraVehicleController::class, 'edit'])->name('vehicles.edit');
+        Route::put('/armada/{vehicle}', [MitraVehicleController::class, 'update'])->name('vehicles.update');
+        Route::patch('/armada/{vehicle}/tersedia', [MitraVehicleController::class, 'toggle'])->name('vehicles.toggle');
+        Route::post('/armada/{vehicle}/gps', [MitraVehicleController::class, 'issueGpsToken'])->name('vehicles.gps');
+
+        Route::get('/chat', [MitraChatController::class, 'index'])->name('chat.index');
+        Route::post('/chat/{vehicle}/{user}', [MitraChatController::class, 'store'])->middleware('throttle:20,1')->name('chat.store');
+
+        Route::get('/lacak', [MitraTrackingController::class, 'index'])->name('tracking.index');
+        Route::get('/lacak/data', [MitraTrackingController::class, 'data'])->name('tracking.data');
+        Route::post('/peringatan/{alert}/{aksi}', [MitraAlertController::class, 'update'])->whereIn('aksi', ['hubungi', 'kunci', 'aman'])->name('alerts.update');
+    });
 });
 
 require __DIR__.'/auth.php';

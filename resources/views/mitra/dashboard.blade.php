@@ -1,0 +1,75 @@
+<x-mitra-layout title="Pesanan">
+    <div class="mb-5 grid gap-1">
+        <span class="text-sm text-muted">Dashboard mitra</span>
+        <h1 class="text-2xl">{{ $partner->name }}</h1>
+        <p class="text-sm text-muted">{{ $partner->area }} · mitra sejak {{ $partner->since_year }} · komisi platform 12% dari nilai sewa</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        @foreach ([
+            'Pesanan bulan ini' => $stats['count'],
+            'Nilai sewa (GMV)' => rupiah($stats['gmv']),
+            'Pendapatan bersih' => rupiah($stats['net']),
+            'Rating · tingkat terima' => $stats['rating'].' · '.$stats['acceptance'],
+        ] as $label => $value)
+            <div class="panel grid gap-0.5 p-4">
+                <span class="text-xs font-medium text-muted">{{ $label }}</span>
+                <span class="text-xl font-bold tabular-nums">{{ $value }}</span>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <section class="grid content-start gap-3">
+            <h2 class="text-lg">Pesanan masuk <span class="font-medium text-muted">({{ $pending->count() }})</span></h2>
+            @forelse ($pending as $booking)
+                @include('mitra.partials.order-card', ['booking' => $booking])
+            @empty
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-muted">
+                    Tidak ada pesanan yang menunggu. Pesanan baru muncul di sini dan harus dijawab dalam 60 menit.
+                </div>
+            @endforelse
+
+            <h2 class="mt-3 text-lg">Sedang berjalan</h2>
+            @forelse ($running as $booking)
+                @include('mitra.partials.order-card', ['booking' => $booking])
+            @empty
+                <p class="text-sm text-muted">Belum ada sewa yang berjalan.</p>
+            @endforelse
+        </section>
+
+        <section class="grid content-start gap-3">
+            <h2 class="text-lg">Riwayat &amp; pencairan</h2>
+            <div class="overflow-x-auto rounded-2xl border border-line bg-white shadow-soft">
+                <table class="w-full text-sm tabular-nums">
+                    <thead class="text-left text-xs text-muted">
+                        <tr class="[&_th]:px-3 [&_th]:py-2.5">
+                            <th>Kode</th><th>Unit</th><th class="text-right">Nilai sewa</th><th class="text-right">Komisi</th><th class="text-right">Diterima</th><th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="[&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-line [&_td]:px-3 [&_td]:py-2.5">
+                        @forelse ($history as $booking)
+                            <tr>
+                                <td>{{ $booking->code }}</td>
+                                <td>{{ $booking->vehicle->model }}</td>
+                                <td class="text-right">{{ rupiah($booking->subtotal + $booking->delivery_fee) }}</td>
+                                <td class="text-right">−{{ rupiah($booking->commission_amount) }}</td>
+                                <td class="text-right font-semibold">{{ rupiah($booking->partner_payout) }}</td>
+                                <td>
+                                    @if ($booking->payout_status === 'released')
+                                        <span class="chip chip-ok">Dicairkan</span>
+                                    @else
+                                        <span class="chip chip-warn">Ditahan</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="text-muted">Belum ada transaksi.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-xs text-muted">Biaya layanan pelanggan (Rp5.000 motor / Rp15.000 mobil) masuk ke platform dan tidak mengurangi pendapatanmu. Dana dicairkan 1×24 jam setelah sewa selesai.</p>
+        </section>
+    </div>
+</x-mitra-layout>
