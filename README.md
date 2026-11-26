@@ -18,6 +18,8 @@ php artisan migrate --seed
 npm run build
 ```
 
+Di Windows, jalankan perintah di atas lewat Git Bash. Di PowerShell/cmd, pakai `copy .env.example .env` dan lewati `touch` (`php artisan migrate` akan menawarkan membuat file SQLite).
+
 `.env.example` sudah mengatur `SESSION_ENCRYPT=true` dan `APP_LOCALE=id`.
 
 Lalu jalankan di tiga terminal terpisah:
@@ -44,6 +46,7 @@ Login mitra ada di `/mitra/login`. Semua nama rental, orang, dan nomor telepon d
 - `php artisan gps:simulate --keluar-zona=KODE` membuat satu kendaraan keluar zona. Kode pesanan terlihat di dashboard mitra.
 - `php artisan gps:simulate --putus=KODE` menghentikan sinyal satu pesanan. Peringatan "sinyal hilang" muncul setelah 10 menit (ubah lewat `RODALOKAL_SIGNAL_LOSS_MINUTES` di `.env`).
 - Tanpa simulator, kedua sewa berjalan akan memicu peringatan "sinyal hilang" 10 menit setelah seeding. Itu perilaku yang benar.
+- Pesanan "menunggu konfirmasi" dari seeder kedaluwarsa ±46 menit setelah seeding bila `schedule:work` berjalan. Jalankan `php artisan migrate:fresh --seed` untuk mengulang data demo.
 
 ### Mengirim posisi dari alat GPS / Traccar
 
