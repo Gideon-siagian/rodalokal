@@ -57,4 +57,27 @@ class GpsApiTest extends TestCase
 
         $this->send($token, ['lat' => 200])->assertStatus(422)->assertJsonValidationErrors('lat');
     }
+
+    public function test_missing_token_is_unauthorized(): void
+    {
+        $this->postJson('/api/gps/posisi', ['lat' => -7.79, 'lng' => 110.36, 'speed' => 25])->assertStatus(401);
+    }
+
+    public function test_invalid_payload_without_accept_header_still_gets_json_422(): void
+    {
+        $booking = Booking::factory()->active()->create();
+        $token = $booking->vehicle->issueGpsToken('GT06-0005');
+
+        $this->post('/api/gps/posisi', ['lat' => 200, 'lng' => 110.36, 'speed' => 25], ['X-Device-Token' => $token])
+            ->assertStatus(422)->assertJsonValidationErrors('lat');
+    }
+
+    public function test_future_recorded_at_is_clamped_to_now(): void
+    {
+        $booking = Booking::factory()->active()->create();
+        $token = $booking->vehicle->issueGpsToken('GT06-0006');
+
+        $this->send($token, ['recorded_at' => now()->addDay()->toIso8601String()])->assertCreated();
+        $this->assertTrue(GpsPosition::first()->recorded_at->lessThanOrEqualTo(now()->addSecond()));
+    }
 }

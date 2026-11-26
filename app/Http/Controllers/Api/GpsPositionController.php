@@ -22,8 +22,14 @@ class GpsPositionController extends Controller
             'lat' => ['required', 'numeric', 'between:-90,90'],
             'lng' => ['required', 'numeric', 'between:-180,180'],
             'speed' => ['required', 'integer', 'between:0,300'],
-            'recorded_at' => ['nullable', 'date'],
+            'recorded_at' => ['nullable', 'date', 'after:-1 day'],
         ]);
+
+        // Waktu dari masa depan (jam perangkat melenceng/penyalahgunaan) dipotong ke sekarang.
+        $at = isset($data['recorded_at']) ? Carbon::parse($data['recorded_at']) : now();
+        if ($at->isFuture()) {
+            $at = now();
+        }
 
         try {
             $position = $tracking->ingest(
@@ -31,7 +37,7 @@ class GpsPositionController extends Controller
                 (float) $data['lat'],
                 (float) $data['lng'],
                 (int) $data['speed'],
-                isset($data['recorded_at']) ? Carbon::parse($data['recorded_at']) : now(),
+                $at,
             );
         } catch (NoActiveRental $e) {
             return response()->json(['message' => $e->getMessage()], 422);
