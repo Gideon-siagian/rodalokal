@@ -18,6 +18,11 @@ class ContactMaskerTest extends TestCase
             'kata whatsapp' => ['chat whatsapp aja', 'chat •••• aja'],
             'kata IG' => ['Kirim ke IG saya', 'Kirim ke •••• saya'],
             'transfer langsung' => ['bisa transfer langsung?', 'bisa ••••?'],
+            'nomor dalam kurung' => ['nomor (0812) 3456 7890', 'nomor (••••'],
+            'nomor +62 dengan kurung' => ['+62 (812) 3456-7890', '••••'],
+            'nomor dengan titik' => ['hubungi 0812.3456.7890', 'hubungi ••••'],
+            'tautan wa.me' => ['wa.me/6281234567890', '••••.me/••••'],
+            'kata instagram' => ['kontak di instagram', 'kontak di ••••'],
         ];
     }
 
@@ -37,6 +42,9 @@ class ContactMaskerTest extends TestCase
             'jam' => ['jam ambil 09.00 sampai 17.00'],
             'kata yang mengandung wa' => ['wajib bawa helm dan jas hujan'],
             'tahun' => ['motornya keluaran 2024 kan?'],
+            'rentang jam' => ['jam buka 08.00-17.00'],
+            'jam dengan titik dua' => ['ambil 08:30 ya'],
+            'kata admin' => ['tanya admin dulu'],
         ];
     }
 

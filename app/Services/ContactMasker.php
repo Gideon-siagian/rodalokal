@@ -6,9 +6,10 @@ class ContactMasker
 {
     private const MASK = '••••';
 
-    // Nomor diawali 0 / 62 / +62, minimal 8 karakter angka/pemisah lagi, tidak didahului angka atau titik
-    // (supaya nominal seperti 1.500.000 tidak ikut tersensor).
-    private const PHONE = '/(?<![\d.])(?:\+?62|0)[\d\s.\-]{7,}\d/u';
+    // Nomor diawali 0 / 62 / +62, minimal 8 karakter angka/pemisah lagi (spasi, titik, strip, kurung),
+    // tidak didahului angka atau titik (supaya nominal seperti 1.500.000 tidak ikut tersensor).
+    // Jam seperti 08.00 / 08:00 dilewati, dan tanda kurung diperbolehkan, mis. (0812) 3456 7890.
+    private const PHONE = '/(?<![\d.])(?:\+?62|0)(?!\d{1,2}[.:]\d{2}(?!\d))[\d\s.\-()]{7,}\d/u';
 
     private const WORDS = [
         'transfer langsung', 'tf langsung', 'alamat lengkap',
