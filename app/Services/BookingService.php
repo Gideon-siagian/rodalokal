@@ -105,6 +105,7 @@ class BookingService
     {
         $this->guard($booking, [BookingStatus::Berjalan]);
         $booking->update(['status' => BookingStatus::Selesai, 'returned_at' => now(), 'payout_status' => 'released']);
+        $booking->alerts()->open()->update(['status' => 'resolved', 'resolved_at' => now()]);
     }
 
     public function rate(Booking $booking, int $rating, ?string $review): void

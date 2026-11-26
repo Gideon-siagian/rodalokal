@@ -25,7 +25,7 @@ class TrackingBoard
             ->sortBy(fn (Booking $b) => $b->status === BookingStatus::Berjalan ? 1 : 0)
             ->keyBy('vehicle_id');
 
-        $alerts = TrackingAlert::open()->whereIn('vehicle_id', $ids)->with(['vehicle', 'booking.user'])->latest()->get();
+        $alerts = TrackingAlert::open()->whereIn('vehicle_id', $ids)->with(['vehicle', 'booking.user'])->latest()->latest('id')->get();
         $count = $vehicles->count();
 
         $list = $vehicles->values()->map(function (Vehicle $vehicle, int $i) use ($partner, $bookings, $alerts, $count) {

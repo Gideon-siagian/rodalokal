@@ -18,6 +18,7 @@ class AlertController extends MitraController
     public function update(TrackingAlert $alert, string $aksi, TrackingService $tracking): RedirectResponse
     {
         $this->ensureOwns($alert->vehicle->partner_id);
+        abort_unless($alert->status === 'open', 404);
 
         try {
             match ($aksi) {

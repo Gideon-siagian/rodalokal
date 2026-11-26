@@ -214,4 +214,17 @@ class BookingServiceTest extends TestCase
         $this->assertSame(BookingStatus::MenungguKonfirmasi, $fresh->fresh()->status);
         $this->assertSame(BookingStatus::Dikonfirmasi, $confirmed->fresh()->status);
     }
+
+    public function test_completing_rental_resolves_open_alerts(): void
+    {
+        $booking = Booking::factory()->active()->create();
+        $alert = \App\Models\TrackingAlert::create([
+            'vehicle_id' => $booking->vehicle_id, 'booking_id' => $booking->id,
+            'type' => 'keluar_zona', 'lat' => -7.4, 'lng' => 110.36,
+        ]);
+
+        $this->service->complete($booking);
+
+        $this->assertSame('resolved', $alert->fresh()->status);
+    }
 }

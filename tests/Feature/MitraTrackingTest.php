@@ -78,4 +78,14 @@ class MitraTrackingTest extends TestCase
         $this->actingAs($other, 'partner')->getJson('/mitra/lacak/data')->assertJsonCount(0, 'vehicles');
         $this->post("/mitra/peringatan/{$alert->id}/aman")->assertForbidden();
     }
+
+    public function test_resolved_alert_cannot_be_acted_on(): void
+    {
+        $booking = $this->activeBooking();
+        app(TrackingService::class)->ingest($booking->vehicle, -7.40, 110.36, 70, now());
+        $alert = TrackingAlert::firstOrFail();
+        app(TrackingService::class)->resolve($alert);
+
+        $this->actingAs($booking->partner, 'partner')->post("/mitra/peringatan/{$alert->id}/hubungi")->assertNotFound();
+    }
 }
