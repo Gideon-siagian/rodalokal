@@ -92,7 +92,10 @@ class CustomerBookingTest extends TestCase
         $booking = Booking::factory()->confirmed()->create(['start_date' => '2026-12-02', 'end_date' => '2026-12-04']);
 
         $this->actingAs($booking->user)->post(route('bookings.action', [$booking, 'batal']));
-        $this->get(route('bookings.show', $booking))->assertSee('Tidak ada pengembalian dana');
+        $this->get(route('bookings.show', $booking));
+        $this->get(route('bookings.show', $booking))
+            ->assertSee('Tidak ada pengembalian dana')
+            ->assertDontSee('Rp0 (0%)');
 
         Carbon::setTestNow();
     }
