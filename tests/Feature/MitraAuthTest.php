@@ -105,4 +105,14 @@ class MitraAuthTest extends TestCase
         $this->actingAs($partner, 'partner')->post('/mitra/logout')->assertRedirect(route('mitra.login'));
         $this->assertGuest('partner');
     }
+
+    public function test_suspended_partner_cannot_log_in(): void
+    {
+        Partner::factory()->create(['email' => 'mitra@rodalokal.test', 'status' => 'suspended']);
+
+        $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+
+        $this->assertGuest('partner');
+    }
 }

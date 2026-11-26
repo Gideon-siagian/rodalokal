@@ -97,4 +97,16 @@ class SearchTest extends TestCase
             ->assertDontSee('-7.7081234', false)
             ->assertDontSee('110.4132345', false);
     }
+
+    public function test_suspended_partner_vehicles_are_hidden(): void
+    {
+        Vehicle::factory()->for($this->partner)->create(['model' => 'Honda Scoopy']);
+        $suspended = Partner::factory()->for($this->city)->create(['status' => 'suspended']);
+        Vehicle::factory()->for($suspended)->create(['model' => 'Yamaha NMAX']);
+
+        $this->get('/sewa/yogyakarta')
+            ->assertOk()
+            ->assertSee('Honda Scoopy')
+            ->assertDontSee('Yamaha NMAX');
+    }
 }

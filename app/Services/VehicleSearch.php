@@ -16,6 +16,7 @@ class VehicleSearch
     {
         $vehicles = Vehicle::query()
             ->where('city_id', $city->id)
+            ->whereHas('partner', fn ($q) => $q->where('status', 'active'))
             ->with(['city', 'partner' => fn ($q) => $q->withRatingStats()])
             ->when($f->type !== 'semua', fn ($q) => $q->where('type', $f->type))
             ->when($f->antar, fn ($q) => $q->whereNotNull('delivery_fee'))

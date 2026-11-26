@@ -29,7 +29,7 @@ class BookingController extends Controller
     public function show(Request $request, Booking $booking, BookingService $service): View
     {
         $this->ensureOwner($request, $booking);
-        $booking->load(['vehicle.city', 'partner']);
+        $booking->load(['vehicle.city', 'partner.city', 'user']);
 
         return view('bookings.show', [
             'booking' => $booking,

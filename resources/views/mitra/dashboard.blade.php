@@ -2,7 +2,7 @@
     <div class="mb-5 grid gap-1">
         <span class="text-sm text-muted">Dashboard mitra</span>
         <h1 class="text-2xl">{{ $partner->name }}</h1>
-        <p class="text-sm text-muted">{{ $partner->area }} · mitra sejak {{ $partner->since_year }} · komisi platform 12% dari nilai sewa</p>
+        <p class="text-sm text-muted">{{ $partner->area }} · mitra sejak {{ $partner->since_year }} · komisi platform {{ (int) round(config('rodalokal.commission_rate') * 100) }}% dari nilai sewa</p>
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">

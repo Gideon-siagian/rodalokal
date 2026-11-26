@@ -61,6 +61,13 @@ class Partner extends Authenticatable
         return $avg ? number_format((float) $avg, 1, ',', '.') : 'Baru';
     }
 
+    /** False bila lokasi masih titik pusat kota bawaan pendaftaran (belum ada lokasi asli). */
+    public function hasPreciseLocation(): bool
+    {
+        return ! (abs($this->lat - $this->city->center_lat) < 0.0001
+            && abs($this->lng - $this->city->center_lng) < 0.0001);
+    }
+
     /** Titik perkiraan (± 400 m dari lokasi asli) agar alamat persis tidak terbaca sebelum bayar. */
     public function approxPoint(): array
     {

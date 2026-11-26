@@ -61,10 +61,12 @@
                                 <button type="button" class="btn-ghost btn-sm ml-1" @click="navigator.clipboard?.writeText(@js($partner->phone))?.then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
                             </span>
                         </div>
+                        @if ($partner->hasPreciseLocation())
                         <div x-data="areaMap(@js(['lat' => $partner->lat, 'lng' => $partner->lng, 'exact' => true, 'label' => $partner->name]))">
                             <div x-ref="map" class="h-64 rounded-xl" role="region" aria-label="Lokasi {{ $partner->name }}"></div>
                         </div>
                         <a class="link inline-flex items-center gap-1.5 text-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ $partner->lat }},{{ $partner->lng }}"><x-icon name="ext" /> Petunjuk arah di Google Maps</a>
+                        @endif
                         <div class="flex flex-wrap gap-2">
                             <form method="POST" action="{{ route('bookings.action', [$booking, 'serah-terima']) }}">@csrf<button class="btn">Kendaraan sudah saya terima</button></form>
                             <form method="POST" action="{{ route('bookings.action', [$booking, 'batal']) }}" onsubmit="return confirm('Batalkan pesanan ini? Uang kembali {{ $refundIfCancel }}%.')">@csrf<button class="btn-danger">Batalkan (kembali {{ $refundIfCancel }}%)</button></form>

@@ -1,6 +1,6 @@
 <x-guest-layout>
     <h1 class="mb-1 text-xl font-bold">Daftar mitra rental</h1>
-    <p class="mb-5 text-sm text-gray-600">Komisi 12% dari nilai sewa, hanya saat ada pesanan.</p>
+    <p class="mb-5 text-sm text-gray-600">Komisi {{ (int) round(config('rodalokal.commission_rate') * 100) }}% dari nilai sewa, hanya saat ada pesanan.</p>
 
     <form method="POST" action="{{ route('mitra.register') }}" class="grid gap-4">
         @csrf

@@ -22,7 +22,7 @@
         <p class="text-sm">Catatan: {{ $booking->note }}</p>
     @endif
     <p class="text-sm tabular-nums">
-        Nilai sewa {{ rupiah($booking->subtotal + $booking->delivery_fee) }} · Komisi 12% −{{ rupiah($booking->commission_amount) }} ·
+        Nilai sewa {{ rupiah($booking->subtotal + $booking->delivery_fee) }} · Komisi {{ (int) round(config('rodalokal.commission_rate') * 100) }}% −{{ rupiah($booking->commission_amount) }} ·
         <b>Kamu terima {{ rupiah($booking->partner_payout) }}</b>
     </p>
     @if ($booking->status === BookingStatus::MenungguKonfirmasi)

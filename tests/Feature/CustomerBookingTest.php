@@ -99,4 +99,22 @@ class CustomerBookingTest extends TestCase
 
         Carbon::setTestNow();
     }
+
+    public function test_confirmed_booking_hides_directions_when_partner_has_no_precise_location(): void
+    {
+        $city = \App\Models\City::factory()->create();
+        $partner = \App\Models\Partner::factory()->for($city)->create([
+            'lat' => $city->center_lat,
+            'lng' => $city->center_lng,
+        ]);
+        $booking = Booking::factory()->create([
+            'vehicle_id' => \App\Models\Vehicle::factory()->for($partner)->create()->id,
+            'status' => BookingStatus::Dikonfirmasi,
+        ]);
+
+        $this->actingAs($booking->user)->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Jl. Kaliurang Km 9')
+            ->assertDontSee('Petunjuk arah');
+    }
 }

@@ -37,7 +37,7 @@ class AuthController extends Controller
             return back()->withErrors(['email' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$s} detik."])->onlyInput('email');
         }
 
-        if (! Auth::guard('partner')->attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::guard('partner')->attempt([...$credentials, 'status' => 'active'], $request->boolean('remember'))) {
             RateLimiter::hit($key);
 
             return back()->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
