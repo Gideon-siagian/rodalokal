@@ -14,7 +14,7 @@
         @if ($items->count() >= 2)
             <a href="{{ route('compare.index') }}" class="btn">Bandingkan sekarang</a>
         @else
-            <span class="btn pointer-events-none opacity-50">Pilih 1 lagi</span>
+            <span class="btn pointer-events-none opacity-50" aria-disabled="true">Pilih 1 lagi</span>
         @endif
     </div>
 </div>

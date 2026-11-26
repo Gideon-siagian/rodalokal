@@ -71,4 +71,17 @@ class CompareListTest extends TestCase
         $list->remove($b->id);
         $this->assertSame([$a->id], $list->ids());
     }
+
+    public function test_deleted_vehicle_is_pruned_without_reset_message(): void
+    {
+        $a = Vehicle::factory()->create();
+        $b = Vehicle::factory()->for(Partner::factory()->for(City::factory()->create(['name' => 'Bali'])))->create();
+        $list = $this->list();
+
+        $list->add($a);
+        $a->delete();
+
+        $this->assertSame(['added' => true, 'message' => null], $list->add($b));
+        $this->assertSame([$b->id], $list->ids());
+    }
 }

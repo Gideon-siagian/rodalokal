@@ -26,38 +26,42 @@ function centerMarker(map, center) {
 
 export function registerMaps(Alpine) {
     // Halaman cari: label harga per rental, klik untuk menyorot kartu.
-    Alpine.data('searchMap', (cfg) => ({
-        map: null,
-        markers: {},
+    Alpine.data('searchMap', (cfg) => {
+        // Objek Leaflet disimpan di luar state reaktif Alpine (proxy merusak Leaflet).
+        let map = null;
+        const markers = {};
+
+        return {
         selected: null,
         init() {
-            this.map = baseMap(this.$refs.map, cfg.center.lat, cfg.center.lng, 12);
-            centerMarker(this.map, cfg.center);
+            map = baseMap(this.$refs.map, cfg.center.lat, cfg.center.lng, 12);
+            centerMarker(map, cfg.center);
             const points = [[cfg.center.lat, cfg.center.lng]];
             cfg.pins.forEach((pin) => {
-                const marker = L.marker([pin.lat, pin.lng], { icon: this.pinIcon(pin, false), title: pin.name }).addTo(this.map);
+                const marker = L.marker([pin.lat, pin.lng], { icon: this.pinIcon(pin, false), title: pin.name }).addTo(map);
                 marker.on('click', () => this.select(pin.partnerId));
-                this.markers[pin.partnerId] = { marker, pin };
+                markers[pin.partnerId] = { marker, pin };
                 points.push([pin.lat, pin.lng]);
             });
-            if (points.length > 1) this.map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
+            if (points.length > 1) map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
         },
         pinIcon(pin, active) {
             return htmlIcon(`<span class="map-pill${active ? ' is-active' : ''}">${escapeHtml(pin.label)}</span>`);
         },
         select(id) {
             this.selected = this.selected === id ? null : id;
-            Object.values(this.markers).forEach(({ marker, pin }) => marker.setIcon(this.pinIcon(pin, pin.partnerId === this.selected)));
+            Object.values(markers).forEach(({ marker, pin }) => marker.setIcon(this.pinIcon(pin, pin.partnerId === this.selected)));
             this.$dispatch('rental-selected', { id: this.selected });
         },
         selectedText() {
-            const m = this.markers[this.selected];
+            const m = markers[this.selected];
             return m ? `${m.pin.name} · ${m.pin.count} kendaraan · ${m.pin.distance} dari ${cfg.center.label}` : '';
         },
         resize() {
-            this.$nextTick(() => this.map.invalidateSize());
+            this.$nextTick(() => map.invalidateSize());
         },
-    }));
+        };
+    });
 
     // Halaman detail & pesanan: lingkaran perkiraan area, atau pin persis setelah dikonfirmasi.
     Alpine.data('areaMap', (cfg) => ({
@@ -79,7 +83,7 @@ export function registerMaps(Alpine) {
             centerMarker(map, cfg.center);
             const points = [[cfg.center.lat, cfg.center.lng]];
             cfg.pins.forEach((p) => {
-                const html = `<span class="map-letter" style="margin-left:${p.offset * 28}px">${escapeHtml(p.letter)}</span>`;
+                const html = `<span class="map-letter" style="margin-left:${(Number(p.offset) || 0) * 28}px">${escapeHtml(p.letter)}</span>`;
                 L.marker([p.lat, p.lng], { icon: htmlIcon(html), title: p.name }).addTo(map);
                 points.push([p.lat, p.lng]);
             });
@@ -88,25 +92,28 @@ export function registerMaps(Alpine) {
     }));
 
     // Dashboard mitra: posisi armada, diperbarui tiap 5 detik.
-    Alpine.data('trackMap', (cfg) => ({
-        map: null,
-        layers: {},
+    Alpine.data('trackMap', (cfg) => {
+        // Objek Leaflet dan timer di luar state reaktif Alpine.
+        let map = null;
+        const layers = {};
+        let timer = null;
+
+        return {
         vehicles: {},
-        timer: null,
         init() {
-            this.map = baseMap(this.$refs.map, cfg.garage.lat, cfg.garage.lng, 12);
+            map = baseMap(this.$refs.map, cfg.garage.lat, cfg.garage.lng, 12);
             L.rectangle(cfg.zone, { color: BRAND, weight: 1.5, dashArray: '6 5', fill: false })
-                .addTo(this.map)
+                .addTo(map)
                 .bindTooltip(escapeHtml(cfg.zoneLabel));
-            L.marker([cfg.garage.lat, cfg.garage.lng], { icon: htmlIcon('<span class="map-garage">G</span>'), title: 'Garasi' }).addTo(this.map);
+            L.marker([cfg.garage.lat, cfg.garage.lng], { icon: htmlIcon('<span class="map-garage">G</span>'), title: 'Garasi' }).addTo(map);
             this.apply(cfg.initial.vehicles);
             const points = cfg.initial.vehicles.map((v) => [v.lat, v.lng]);
             points.push([cfg.garage.lat, cfg.garage.lng]);
-            this.map.fitBounds(points, { padding: [50, 50], maxZoom: 14 });
-            this.timer = setInterval(() => this.refresh(), 5000);
+            map.fitBounds(points, { padding: [50, 50], maxZoom: 14 });
+            timer = setInterval(() => this.refresh(), 5000);
         },
         destroy() {
-            clearInterval(this.timer);
+            clearInterval(timer);
         },
         async refresh() {
             try {
@@ -115,7 +122,16 @@ export function registerMaps(Alpine) {
                 const data = await res.json();
                 // Daftar peringatan dirender server; muat ulang bila ada yang berubah.
                 if (data.alertsSignature !== cfg.initial.alertsSignature) {
-                    window.location.reload();
+                    const k = 'rl-reload-' + cfg.dataUrl;
+                    let allowed = true;
+                    try {
+                        const last = Number(sessionStorage.getItem(k)) || 0;
+                        if (Date.now() - last > 15000) sessionStorage.setItem(k, String(Date.now()));
+                        else allowed = false;
+                    } catch (e) {
+                        // Storage tidak tersedia: tetap muat ulang.
+                    }
+                    if (allowed) window.location.reload();
                     return;
                 }
                 this.apply(data.vehicles);
@@ -127,12 +143,12 @@ export function registerMaps(Alpine) {
             list.forEach((v) => {
                 this.vehicles[v.id] = v;
                 const label = v.moving ? `<b>${escapeHtml(v.plate)}</b>` : '';
-                const icon = htmlIcon(`<span class="map-veh is-${v.state}">${label}</span>`);
-                const layer = this.layers[v.id];
+                const icon = htmlIcon(`<span class="map-veh is-${escapeHtml(v.state)}">${label}</span>`);
+                const layer = layers[v.id];
                 if (!layer) {
-                    this.layers[v.id] = {
-                        marker: L.marker([v.lat, v.lng], { icon, title: `${v.model} ${v.plate}` }).addTo(this.map),
-                        trail: L.polyline(v.trail, { color: BRAND, weight: 2, opacity: 0.5, dashArray: '2 4' }).addTo(this.map),
+                    layers[v.id] = {
+                        marker: L.marker([v.lat, v.lng], { icon, title: `${v.model} ${v.plate}` }).addTo(map),
+                        trail: L.polyline(v.trail, { color: BRAND, weight: 2, opacity: 0.5, dashArray: '2 4' }).addTo(map),
                     };
                 } else {
                     layer.marker.setLatLng([v.lat, v.lng]);
@@ -148,5 +164,6 @@ export function registerMaps(Alpine) {
             if (!v.moving) return v.updated;
             return `${v.speed > 0 ? v.speed + ' km/j' : 'Berhenti'} · ${v.updated}`;
         },
-    }));
+            };
+    });
 }

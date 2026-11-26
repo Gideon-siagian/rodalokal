@@ -31,10 +31,14 @@ class CompareList
             return ['added' => true, 'message' => null];
         }
 
+        // Buang id kendaraan yang sudah tidak ada, urutan tetap.
+        $existing = Vehicle::whereIn('id', $ids)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $ids = array_values(array_filter($ids, fn ($id) => in_array($id, $existing, true)));
+
         $message = null;
         if ($ids !== []) {
             $first = Vehicle::find($ids[0]);
-            if (! $first || $first->city_id !== $vehicle->city_id) {
+            if ($first->city_id !== $vehicle->city_id) {
                 $ids = [];
                 $message = 'Perbandingan diulang karena kendaraan dari kota yang berbeda.';
             }
