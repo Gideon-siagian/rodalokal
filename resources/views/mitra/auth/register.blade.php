@@ -17,14 +17,21 @@
                 <x-input-error :messages="$errors->get($field)" class="mt-2" />
             </div>
         @endforeach
-        <div>
+        <div x-data="{ centers: @js($cities->mapWithKeys(fn ($c) => [$c->id => ['lat' => $c->center_lat, 'lng' => $c->center_lng]])) }">
             <x-input-label for="city_id" value="Kota" />
-            <select id="city_id" name="city_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand" required>
+            <select id="city_id" name="city_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand" required
+                @change="$dispatch('city-changed', centers[$event.target.value])">
                 @foreach ($cities as $city)
                     <option value="{{ $city->id }}" @selected(old('city_id') == $city->id)>{{ $city->name }}</option>
                 @endforeach
             </select>
             <x-input-error :messages="$errors->get('city_id')" class="mt-2" />
+        </div>
+        @php($startCity = $cities->firstWhere('id', (int) old('city_id')) ?? $cities->first())
+        <div>
+            <x-input-label value="Titik lokasi rental" />
+            <x-location-picker class="mt-1" :lat="old('lat', $startCity?->center_lat)" :lng="old('lng', $startCity?->center_lng)" />
+            <x-input-error :messages="$errors->get('lat')" class="mt-2" />
         </div>
         <div>
             <x-input-label for="password" value="Kata sandi (min. 8 karakter)" />

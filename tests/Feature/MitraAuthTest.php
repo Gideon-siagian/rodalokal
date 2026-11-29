@@ -35,20 +35,43 @@ class MitraAuthTest extends TestCase
             ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
     }
 
-    public function test_register_creates_partner_at_city_center(): void
+    public function test_register_saves_chosen_location(): void
     {
         $city = City::factory()->create();
 
         $this->post('/mitra/register', [
             'name' => 'Rental Baru', 'email' => 'baru@rodalokal.test', 'phone' => '081200001111',
             'address' => 'Jl. Magelang Km 5', 'area' => 'Mlati, Sleman', 'city_id' => $city->id,
+            'lat' => -7.7512, 'lng' => 110.3421,
             'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
         ])->assertRedirect(route('mitra.dashboard'));
 
         $partner = Partner::where('email', 'baru@rodalokal.test')->firstOrFail();
-        $this->assertSame($city->center_lat, $partner->lat);
+        $this->assertEqualsWithDelta(-7.7512, $partner->lat, 0.000001);
+        $this->assertEqualsWithDelta(110.3421, $partner->lng, 0.000001);
         $this->assertSame((int) now()->year, $partner->since_year);
         $this->assertAuthenticatedAs($partner, 'partner');
+    }
+
+    public function test_register_rejects_point_outside_city_zone(): void
+    {
+        $city = City::factory()->create(['name' => 'Yogyakarta']);
+
+        $this->post('/mitra/register', [
+            'name' => 'Rental Jauh', 'email' => 'jauh@rodalokal.test', 'phone' => '081200001112',
+            'address' => 'Jl. Sudirman', 'area' => 'Jakarta', 'city_id' => $city->id,
+            'lat' => -6.2000, 'lng' => 106.8166,
+            'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
+        ])->assertSessionHasErrors(['lat' => 'Titik lokasi harus di dalam wilayah Yogyakarta.']);
+
+        $this->assertSame(0, Partner::count());
+    }
+
+    public function test_register_page_has_location_picker(): void
+    {
+        City::factory()->create();
+
+        $this->get('/mitra/register')->assertOk()->assertSee('Pakai lokasi saya');
     }
 
     public function test_login_is_throttled_after_five_failures(): void
@@ -92,6 +115,7 @@ class MitraAuthTest extends TestCase
         $this->post('/mitra/register', [
             'name' => 'Rental Baru', 'email' => 'Baru@Rodalokal.Test', 'phone' => '081200001111',
             'address' => 'Jl. Magelang Km 5', 'area' => 'Mlati, Sleman', 'city_id' => $city->id,
+            'lat' => -7.7512, 'lng' => 110.3421,
             'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
         ])->assertRedirect(route('mitra.dashboard'));
 

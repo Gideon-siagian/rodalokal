@@ -58,12 +58,8 @@ class AuthController extends Controller
 
     public function register(RegisterPartnerRequest $request): RedirectResponse
     {
-        $city = City::findOrFail($request->integer('city_id'));
-
         $partner = Partner::create([
             ...$request->validated(),
-            'lat' => $city->center_lat,
-            'lng' => $city->center_lng,
             'since_year' => now()->year,
         ]);
 

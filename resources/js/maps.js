@@ -166,4 +166,54 @@ export function registerMaps(Alpine) {
             },
         };
     });
+
+    // Form mitra: pilih titik lokasi rental dengan menggeser pin, klik peta, atau GPS perangkat.
+    Alpine.data('locationPicker', (cfg) => {
+        let map = null;
+        let marker = null;
+
+        return {
+            lat: Number(cfg.lat),
+            lng: Number(cfg.lng),
+            error: '',
+            init() {
+                map = baseMap(this.$refs.map, this.lat, this.lng, cfg.zoom || 14);
+                marker = L.marker([this.lat, this.lng], {
+                    draggable: true,
+                    icon: htmlIcon('<span class="map-letter">R</span>'),
+                    title: 'Lokasi rental',
+                }).addTo(map);
+                marker.on('dragend', () => {
+                    const p = marker.getLatLng();
+                    this.set(p.lat, p.lng);
+                });
+                map.on('click', (e) => this.set(e.latlng.lat, e.latlng.lng));
+            },
+            set(lat, lng) {
+                this.lat = Math.round(lat * 1e6) / 1e6;
+                this.lng = Math.round(lng * 1e6) / 1e6;
+                marker.setLatLng([this.lat, this.lng]);
+                this.error = '';
+            },
+            recenter(lat, lng) {
+                this.set(Number(lat), Number(lng));
+                map.setView([this.lat, this.lng], 13);
+            },
+            useMyLocation() {
+                const fail = () => { this.error = 'Lokasi tidak bisa dibaca. Geser pin secara manual.'; };
+                if (!navigator.geolocation) {
+                    fail();
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        this.set(pos.coords.latitude, pos.coords.longitude);
+                        map.setView([this.lat, this.lng], 16);
+                    },
+                    fail,
+                    { enableHighAccuracy: true, timeout: 10000 },
+                );
+            },
+        };
+    });
 }
