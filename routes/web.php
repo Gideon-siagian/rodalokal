@@ -10,6 +10,7 @@ use App\Http\Controllers\Mitra\AuthController as MitraAuthController;
 use App\Http\Controllers\Mitra\BookingController as MitraBookingController;
 use App\Http\Controllers\Mitra\ChatController as MitraChatController;
 use App\Http\Controllers\Mitra\DashboardController as MitraDashboardController;
+use App\Http\Controllers\Mitra\ProfileController as MitraProfileController;
 use App\Http\Controllers\Mitra\TrackingController as MitraTrackingController;
 use App\Http\Controllers\Mitra\VehicleController as MitraVehicleController;
 use App\Http\Controllers\ProfileController;
@@ -55,6 +56,8 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
         Route::post('/logout', [MitraAuthController::class, 'logout'])->name('logout');
         Route::get('/', [MitraDashboardController::class, 'index'])->name('dashboard');
         Route::post('/pesanan/{booking}/{aksi}', [MitraBookingController::class, 'update'])->whereIn('aksi', ['terima', 'tolak', 'kembali'])->name('bookings.update');
+        Route::get('/profil', [MitraProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profil', [MitraProfileController::class, 'update'])->name('profile.update');
 
         Route::get('/armada', [MitraVehicleController::class, 'index'])->name('vehicles.index');
         Route::get('/armada/baru', [MitraVehicleController::class, 'create'])->name('vehicles.create');

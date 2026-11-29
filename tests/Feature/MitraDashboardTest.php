@@ -103,4 +103,14 @@ class MitraDashboardTest extends TestCase
             ->post("/mitra/pesanan/{$booking->id}/kembali")
             ->assertForbidden();
     }
+
+    public function test_location_banner_only_when_location_not_set(): void
+    {
+        $atCenter = Partner::factory()->create();
+        $atCenter->update(['lat' => $atCenter->city->center_lat, 'lng' => $atCenter->city->center_lng]);
+        $precise = Partner::factory()->create();
+
+        $this->actingAs($atCenter, 'partner')->get('/mitra')->assertSee('Lokasi rentalmu belum diatur');
+        $this->actingAs($precise, 'partner')->get('/mitra')->assertDontSee('Lokasi rentalmu belum diatur');
+    }
 }

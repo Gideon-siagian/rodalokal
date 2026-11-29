@@ -25,6 +25,7 @@
                     <x-icon name="gps" /> Lacak armada
                     @if ($openAlertCount)<span class="count count-bad">{{ $openAlertCount }}</span>@endif
                 </x-nav-pill>
+                <x-nav-pill :href="route('mitra.profile.edit')" :active="request()->routeIs('mitra.profile.*')">Profil</x-nav-pill>
                 <form method="POST" action="{{ route('mitra.logout') }}">
                     @csrf
                     <button class="rounded-lg px-3 py-2 font-medium text-muted hover:bg-slate-100">Keluar</button>

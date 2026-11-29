@@ -5,6 +5,13 @@
         <p class="text-sm text-muted">{{ $partner->area }} · mitra sejak {{ $partner->since_year }} · komisi platform {{ (int) round(config('rodalokal.commission_rate') * 100) }}% dari nilai sewa</p>
     </div>
 
+    @unless ($partner->hasPreciseLocation())
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm" role="status">
+            <span><b>Lokasi rentalmu belum diatur.</b> Pelanggan belum bisa melihat petunjuk arah ke tempatmu.</span>
+            <a class="btn btn-sm" href="{{ route('mitra.profile.edit') }}">Atur lokasi</a>
+        </div>
+    @endunless
+
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach ([
             'Pesanan bulan ini' => $stats['count'],
