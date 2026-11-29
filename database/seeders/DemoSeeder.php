@@ -147,6 +147,15 @@ class DemoSeeder extends Seeder
                 'lat' => -7.7500 - $i * 0.02, 'lng' => 110.3900 + $i * 0.01, 'speed_kmh' => 28, 'recorded_at' => now(),
             ]);
         }
+
+        // Kaliurang Motor: 1 menunggu konfirmasi pengembalian (alur tahap 2A).
+        $returning = $this->booking($others[0], $vehicles['AB 2934 TY'], today()->subDays(3), today(), BookingStatus::MenungguKonfirmasiKembali, [
+            'confirmed_at' => now()->subDays(4), 'handed_over_at' => now()->subDays(3), 'return_requested_at' => now()->subHours(2),
+        ]);
+        GpsPosition::create([
+            'vehicle_id' => $returning->vehicle_id, 'booking_id' => $returning->id,
+            'lat' => -7.7085, 'lng' => 110.4128, 'speed_kmh' => 0, 'recorded_at' => now()->subMinutes(5),
+        ]);
     }
 
     private function booking(User $user, Vehicle $vehicle, Carbon $start, Carbon $end, BookingStatus $status, array $extra = []): Booking

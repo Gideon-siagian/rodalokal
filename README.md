@@ -26,7 +26,7 @@ Lalu jalankan di tiga terminal terpisah:
 
 ```bash
 php artisan serve              # http://127.0.0.1:8000
-php artisan schedule:work      # pesanan kedaluwarsa & deteksi sinyal hilang tiap menit
+php artisan schedule:work      # pesanan kedaluwarsa, deteksi sinyal hilang, konfirmasi pengembalian otomatis — tiap menit
 php artisan gps:simulate       # posisi GPS palsu untuk sewa berjalan (opsional)
 ```
 
@@ -46,7 +46,7 @@ Login mitra ada di `/mitra/login`. Semua nama rental, orang, dan nomor telepon d
 - `php artisan gps:simulate --keluar-zona=KODE` membuat satu kendaraan keluar zona. Kode pesanan terlihat di dashboard mitra.
 - `php artisan gps:simulate --putus=KODE` menghentikan sinyal satu pesanan. Peringatan "sinyal hilang" muncul setelah 10 menit (ubah lewat `RODALOKAL_SIGNAL_LOSS_MINUTES` di `.env`).
 - Tanpa simulator, kedua sewa berjalan akan memicu peringatan "sinyal hilang" 10 menit setelah seeding. Itu perilaku yang benar.
-- Pesanan "menunggu konfirmasi" dari seeder kedaluwarsa �46 menit setelah seeding bila `schedule:work` berjalan. Jalankan `php artisan migrate:fresh --seed` untuk mengulang data demo.
+- Pesanan "menunggu konfirmasi" dari seeder kedaluwarsa ±46 menit setelah seeding bila `schedule:work` berjalan. Jalankan `php artisan migrate:fresh --seed` untuk mengulang data demo.
 
 ### Mengirim posisi dari alat GPS / Traccar
 
@@ -63,6 +63,18 @@ curl -X POST http://127.0.0.1:8000/api/gps/posisi \
 
 Token untuk kendaraan lain dibuat mitra di menu Armada → Pasang GPS.
 
+## Mencoba alur pengembalian
+
+- Pelanggan menekan **Kendaraan sudah saya kembalikan**. Status menjadi "Menunggu konfirmasi pengembalian", dan dana serta deposit belum dicairkan.
+- Mitra mengonfirmasi lewat tombol **Konfirmasi kendaraan kembali** di dashboard. Tombol yang sama juga tersedia untuk sewa yang masih berjalan bila pelanggan lupa menekan tombolnya.
+- Bila mitra tidak merespons dalam 24 jam, `schedule:work` mengonfirmasi otomatis. Batas jam bisa diubah lewat `RODALOKAL_RETURN_AUTO_CONFIRM_HOURS` di `.env`.
+- Data demo sudah berisi satu pesanan Kaliurang Motor (Yamaha Fazzio) yang menunggu konfirmasi pengembalian.
+- GPS tetap melacak sampai pengembalian dikonfirmasi. Simulator memarkir kendaraan itu di garasi.
+
+## Profil rental
+
+Mitra mengatur nama, kontak, waktu balas, dan **titik lokasi** (geser pin atau "Pakai lokasi saya") di menu **Profil** (`/mitra/profil`). Titik wajib berada di dalam wilayah kota rental. Form daftar mitra juga memakai pemilih lokasi yang sama.
+
 ## Keamanan & privasi (sudah diterapkan)
 
 - Peta publik hanya menampilkan lokasi perkiraan (±400 m). Alamat, telepon, dan titik persis rental baru terbuka setelah pesanan dikonfirmasi.
@@ -71,6 +83,7 @@ Token untuk kendaraan lain dibuat mitra di menu Armada → Pasang GPS.
 - Posisi GPS hanya disimpan selama sewa berjalan; timestamp dari alat yang di masa depan dipotong ke waktu server.
 - Login mitra dibatasi 5 percobaan gagal; chat dibatasi 20 pesan/menit.
 - Mitra hanya bisa membalas percakapan yang dimulai pelanggan.
+- Checkout mengunci kendaraan selama pesanan dibuat, jadi dua orang tidak bisa memesan tanggal yang sama di detik yang sama.
 
 ## Pengujian
 
@@ -87,7 +100,6 @@ php artisan test
 
 - Midtrans Sandbox untuk pembayaran sungguhan.
 - Panel admin: verifikasi KYC dan mitra (sekarang otomatis/simulasi).
-- Pengembalian kendaraan sebaiknya dikonfirmasi mitra sebelum dana dicairkan (sekarang pelanggan yang menandai "sudah dikembalikan" dan dana langsung cair).
-- Kunci baris kendaraan (`lockForUpdate`) saat checkout untuk mencegah pesanan ganda di detik yang sama ketika memakai MySQL.
+- Klaim kerusakan dan potongan deposit saat konfirmasi pengembalian.
 - Perintah kunci mesin ke alat GPS sungguhan lewat Traccar.
 - Notifikasi email/WhatsApp.

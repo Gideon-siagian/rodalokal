@@ -24,6 +24,7 @@ class DemoSeederTest extends TestCase
         $this->assertSame(18, Vehicle::count());
         $this->assertSame(2, Booking::where('status', BookingStatus::Berjalan)->count());
         $this->assertSame(1, Booking::where('status', BookingStatus::MenungguKonfirmasi)->count());
+        $this->assertSame(1, Booking::where('status', BookingStatus::MenungguKonfirmasiKembali)->count());
 
         foreach (City::all() as $city) {
             $this->get(route('search', $city))->assertOk();
@@ -35,6 +36,7 @@ class DemoSeederTest extends TestCase
 
         $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'password'])->assertRedirect('/mitra');
         $this->get('/mitra')->assertOk()->assertSee('Rina Anggraini');
+        $this->get('/mitra')->assertSee('Menunggu konfirmasi pengembalian')->assertSee('Konfirmasi kendaraan kembali');
         $this->get('/mitra/lacak')->assertOk()->assertSee('Agus Wibowo')->assertSee('Dewi Rahma');
 
         $this->postJson('/api/gps/posisi', ['lat' => -7.75, 'lng' => 110.40, 'speed' => 30], ['X-Device-Token' => 'demo-token-vario'])->assertCreated();
