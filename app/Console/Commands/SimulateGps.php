@@ -22,7 +22,7 @@ class SimulateGps extends Command
         $step = 0;
 
         do {
-            $bookings = Booking::where('status', BookingStatus::Berjalan)->with(['vehicle.city', 'partner'])->get();
+            $bookings = Booking::whereIn('status', BookingStatus::inRental())->with(['vehicle.city', 'partner'])->get();
             if ($bookings->isEmpty()) {
                 $this->warn('Tidak ada sewa berjalan. Terima pesanan dan tandai serah terima dulu.');
 
@@ -43,9 +43,12 @@ class SimulateGps extends Command
                     continue;
                 }
 
-                [$lat, $lng, $speed] = $this->option('keluar-zona') === $booking->code
-                    ? $this->escapePoint($booking)
-                    : $this->routePoint($booking, $step);
+                [$lat, $lng, $speed] = match (true) {
+                    // Sudah ditandai dikembalikan: kendaraan diparkir di garasi menunggu konfirmasi mitra.
+                    $booking->status === BookingStatus::MenungguKonfirmasiKembali => [(float) $booking->partner->lat, (float) $booking->partner->lng, 0],
+                    $this->option('keluar-zona') === $booking->code => $this->escapePoint($booking),
+                    default => $this->routePoint($booking, $step),
+                };
 
                 try {
                     $tracking->ingest($booking->vehicle, $lat, $lng, $speed, now());

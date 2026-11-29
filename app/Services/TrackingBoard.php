@@ -19,10 +19,10 @@ class TrackingBoard
         $ids = $vehicles->modelKeys();
 
         $bookings = Booking::whereIn('vehicle_id', $ids)
-            ->whereIn('status', [BookingStatus::Berjalan, BookingStatus::Dikonfirmasi])
+            ->whereIn('status', [...BookingStatus::inRental(), BookingStatus::Dikonfirmasi])
             ->with('user')
             ->get()
-            ->sortBy(fn (Booking $b) => $b->status === BookingStatus::Berjalan ? 1 : 0)
+            ->sortBy(fn (Booking $b) => in_array($b->status, BookingStatus::inRental(), true) ? 1 : 0)
             ->keyBy('vehicle_id');
 
         $alerts = TrackingAlert::open()->whereIn('vehicle_id', $ids)->with(['vehicle', 'booking.user'])->latest()->latest('id')->get();
@@ -30,7 +30,7 @@ class TrackingBoard
 
         $list = $vehicles->values()->map(function (Vehicle $vehicle, int $i) use ($partner, $bookings, $alerts, $count) {
             $booking = $bookings->get($vehicle->id);
-            $active = $booking?->status === BookingStatus::Berjalan;
+            $active = $booking !== null && in_array($booking->status, BookingStatus::inRental(), true);
             $trail = $active
                 ? $booking->positions()->latest('recorded_at')->limit(20)->get()->reverse()->values()
                 : collect();

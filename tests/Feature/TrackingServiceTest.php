@@ -163,4 +163,29 @@ class TrackingServiceTest extends TestCase
         $this->assertNotNull($fresh->contact_revealed_at);
         $this->assertSame('resolved', $fresh->status);
     }
+
+    public function test_position_accepted_while_return_awaits_confirmation(): void
+    {
+        $booking = Booking::factory()->returnRequested()->create();
+
+        $this->tracking->ingest($booking->vehicle, -7.79, 110.36, 0, now());
+
+        $this->assertSame(1, GpsPosition::where('booking_id', $booking->id)->count());
+    }
+
+    public function test_position_rejected_after_return_confirmed(): void
+    {
+        $booking = Booking::factory()->returnRequested()->create();
+        app(\App\Services\BookingService::class)->confirmReturn($booking, 'mitra');
+
+        $this->expectException(NoActiveRental::class);
+        $this->tracking->ingest($booking->vehicle->fresh(), -7.79, 110.36, 0, now());
+    }
+
+    public function test_signal_loss_also_watches_rentals_awaiting_return_confirmation(): void
+    {
+        Booking::factory()->returnRequested()->create(['handed_over_at' => now()->subMinutes(30)]);
+
+        $this->assertSame(1, $this->tracking->detectSignalLoss());
+    }
 }

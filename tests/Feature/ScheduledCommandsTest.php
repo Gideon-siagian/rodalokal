@@ -68,4 +68,15 @@ class ScheduledCommandsTest extends TestCase
             ->expectsOutputToContain('tidak ada sewa berjalan dengan kode RL-TIDAKADA')
             ->assertSuccessful();
     }
+
+    public function test_simulator_parks_vehicle_awaiting_return_at_garage(): void
+    {
+        $booking = Booking::factory()->returnRequested()->create();
+
+        $this->artisan('gps:simulate', ['--sekali' => true])->assertSuccessful();
+
+        $position = GpsPosition::where('booking_id', $booking->id)->firstOrFail();
+        $this->assertEqualsWithDelta($booking->partner->lat, $position->lat, 0.00001);
+        $this->assertSame(0, $position->speed_kmh);
+    }
 }

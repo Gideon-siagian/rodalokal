@@ -88,4 +88,14 @@ class MitraTrackingTest extends TestCase
 
         $this->actingAs($booking->partner, 'partner')->post("/mitra/peringatan/{$alert->id}/hubungi")->assertNotFound();
     }
+
+    public function test_vehicle_awaiting_return_confirmation_is_still_tracked(): void
+    {
+        $booking = Booking::factory()->returnRequested()->create();
+        app(TrackingService::class)->ingest($booking->vehicle, -7.79, 110.36, 0, now());
+
+        $this->actingAs($booking->partner, 'partner')->getJson('/mitra/lacak/data')
+            ->assertJsonPath('vehicles.0.moving', true)
+            ->assertJsonPath('vehicles.0.lat', -7.79);
+    }
 }

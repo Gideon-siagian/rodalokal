@@ -28,7 +28,7 @@ class TrackingService
     public function activeBooking(Vehicle $vehicle): ?Booking
     {
         return $vehicle->bookings()
-            ->where('status', BookingStatus::Berjalan)
+            ->whereIn('status', BookingStatus::inRental())
             ->latest('handed_over_at')
             ->first();
     }
@@ -73,7 +73,7 @@ class TrackingService
         $cutoff = Carbon::instance($now ?? now())->subMinutes((int) config('rodalokal.signal_loss_minutes'));
         $created = 0;
 
-        Booking::where('status', BookingStatus::Berjalan)->with('partner')->get()
+        Booking::whereIn('status', BookingStatus::inRental())->with('partner')->get()
             ->each(function (Booking $booking) use ($cutoff, &$created) {
                 $last = $booking->positions()->latest('recorded_at')->first();
                 $lastSeen = $last?->recorded_at ?? $booking->handed_over_at;
