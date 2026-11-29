@@ -13,5 +13,10 @@ Artisan::command('tracking:detect-signal-loss', function (TrackingService $track
     $this->info($tracking->detectSignalLoss().' peringatan sinyal hilang dibuat.');
 })->purpose('Buat peringatan untuk sewa berjalan yang tidak mengirim posisi GPS.');
 
+Artisan::command('bookings:auto-confirm-returns', function (BookingService $bookings) {
+    $this->info($bookings->autoConfirmReturns().' pengembalian dikonfirmasi otomatis.');
+})->purpose('Konfirmasi otomatis pengembalian yang tidak dijawab mitra dalam batas waktu (default 24 jam).');
+
 Schedule::command('bookings:expire')->everyMinute()->withoutOverlapping();
 Schedule::command('tracking:detect-signal-loss')->everyMinute()->withoutOverlapping();
+Schedule::command('bookings:auto-confirm-returns')->everyMinute()->withoutOverlapping();

@@ -30,6 +30,17 @@ class ScheduledCommandsTest extends TestCase
         $this->assertSame(AlertType::SinyalHilang, TrackingAlert::firstOrFail()->type);
     }
 
+    public function test_auto_confirm_returns_command(): void
+    {
+        $late = Booking::factory()->returnRequested()->create(['return_requested_at' => now()->subHours(30)]);
+
+        $this->artisan('bookings:auto-confirm-returns')
+            ->expectsOutput('1 pengembalian dikonfirmasi otomatis.')
+            ->assertSuccessful();
+
+        $this->assertSame(BookingStatus::Selesai, $late->fresh()->status);
+    }
+
     public function test_simulator_sends_one_position_per_active_rental(): void
     {
         Booking::factory()->active()->count(2)->create();
