@@ -9,7 +9,9 @@ use App\Models\Booking;
 use App\Models\User;
 use App\Models\Vehicle;
 use DateTimeInterface;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class BookingService
@@ -35,31 +37,41 @@ class BookingService
         $end = Carbon::parse($data['end_date'])->startOfDay();
         $deliver = (bool) ($data['deliver'] ?? false) && $vehicle->delivery_fee !== null;
 
-        return DB::transaction(function () use ($user, $vehicle, $data, $start, $end, $deliver) {
-            if ($vehicle->isBookedBetween($start, $end)) {
-                throw new BookingNotAllowed('Kendaraan sudah dipesan di tanggal itu. Pilih tanggal lain.');
-            }
+        try {
+            return Cache::lock("pesan-kendaraan:{$vehicle->id}", 10)->block(
+                (int) config('rodalokal.booking_lock_wait_seconds'),
+                fn () => DB::transaction(function () use ($user, $vehicle, $data, $start, $end, $deliver) {
+                    // Di MySQL mengunci baris kendaraan; di SQLite diabaikan (penulisan sudah berurutan).
+                    Vehicle::whereKey($vehicle->id)->lockForUpdate()->first();
 
-            $quote = $this->pricing->quote($vehicle, $start, $end, $deliver);
+                    if ($vehicle->isBookedBetween($start, $end)) {
+                        throw new BookingNotAllowed('Kendaraan sudah dipesan di tanggal itu. Pilih tanggal lain.');
+                    }
 
-            return Booking::create([
-                'code' => Booking::newCode(),
-                'user_id' => $user->id,
-                'vehicle_id' => $vehicle->id,
-                'partner_id' => $vehicle->partner_id,
-                'start_date' => $start,
-                'end_date' => $end,
-                'deliver' => $deliver,
-                'delivery_address' => $deliver ? ($data['delivery_address'] ?? null) : null,
-                'note' => $data['note'] ?? null,
-                ...$quote->toBookingAttributes(),
-                'status' => BookingStatus::MenungguKonfirmasi,
-                'payment_method' => $data['payment_method'],
-                'paid_at' => now(),
-                'confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes')),
-                'gps_consent_at' => now(),
-            ]);
-        });
+                    $quote = $this->pricing->quote($vehicle, $start, $end, $deliver);
+
+                    return Booking::create([
+                        'code' => Booking::newCode(),
+                        'user_id' => $user->id,
+                        'vehicle_id' => $vehicle->id,
+                        'partner_id' => $vehicle->partner_id,
+                        'start_date' => $start,
+                        'end_date' => $end,
+                        'deliver' => $deliver,
+                        'delivery_address' => $deliver ? ($data['delivery_address'] ?? null) : null,
+                        'note' => $data['note'] ?? null,
+                        ...$quote->toBookingAttributes(),
+                        'status' => BookingStatus::MenungguKonfirmasi,
+                        'payment_method' => $data['payment_method'],
+                        'paid_at' => now(),
+                        'confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes')),
+                        'gps_consent_at' => now(),
+                    ]);
+                })
+            );
+        } catch (LockTimeoutException) {
+            throw new BookingNotAllowed('Kendaraan ini sedang dipesan orang lain. Coba lagi sebentar.');
+        }
     }
 
     public function accept(Booking $booking): void

@@ -11,6 +11,7 @@ use App\Models\Vehicle;
 use App\Services\BookingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class BookingServiceTest extends TestCase
@@ -273,5 +274,33 @@ class BookingServiceTest extends TestCase
 
         $this->assertTrue($booking->vehicle->isBookedBetween($booking->start_date, $booking->end_date));
         $this->assertTrue($booking->contactUnlocked());
+    }
+
+    public function test_create_refuses_while_another_checkout_holds_the_vehicle_lock(): void
+    {
+        config(['rodalokal.booking_lock_wait_seconds' => 0]);
+        $vehicle = Vehicle::factory()->create();
+        $lock = Cache::lock("pesan-kendaraan:{$vehicle->id}", 10);
+        $this->assertTrue($lock->get());
+
+        try {
+            $this->service->create(User::factory()->kycVerified()->create(), $vehicle, $this->input());
+            $this->fail('BookingNotAllowed tidak dilempar');
+        } catch (BookingNotAllowed $e) {
+            $this->assertSame('Kendaraan ini sedang dipesan orang lain. Coba lagi sebentar.', $e->getMessage());
+        } finally {
+            $lock->release();
+        }
+
+        $this->assertSame(0, Booking::count());
+    }
+
+    public function test_lock_is_released_after_a_successful_booking(): void
+    {
+        $vehicle = Vehicle::factory()->create();
+
+        $this->service->create(User::factory()->kycVerified()->create(), $vehicle, $this->input());
+
+        $this->assertTrue(Cache::lock("pesan-kendaraan:{$vehicle->id}", 10)->get());
     }
 }
