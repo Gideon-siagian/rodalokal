@@ -48,8 +48,8 @@
                             @foreach ($items as $item)
                                 <th scope="col" class="border-b border-line p-4 text-left align-bottom">
                                     <div class="grid gap-2">
-                                        <div class="relative grid aspect-[16/8] place-items-center rounded-xl bg-brand-soft/60 text-brand">
-                                            <x-vehicle-icon :vehicle="$item['vehicle']" class="w-2/5" />
+                                        <div class="relative grid aspect-[16/8] place-items-center overflow-hidden rounded-xl bg-brand-soft/60 text-brand">
+                                            <x-vehicle-photo :vehicle="$item['vehicle']" icon-class="w-2/5" />
                                             <span class="plate absolute bottom-2 left-2">{{ $item['vehicle']->maskedPlate() }}</span>
                                         </div>
                                         <div class="flex items-center gap-2">

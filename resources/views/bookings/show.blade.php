@@ -124,7 +124,7 @@
 
             <aside class="panel grid gap-4 lg:sticky lg:top-24">
                 <div class="flex items-center gap-3">
-                    <div class="grid aspect-[4/3] w-24 shrink-0 place-items-center rounded-xl bg-brand-soft/60 text-brand"><x-vehicle-icon :vehicle="$vehicle" class="w-3/4" /></div>
+                    <div class="relative grid aspect-[4/3] w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft/60 text-brand"><x-vehicle-photo :vehicle="$vehicle" icon-class="w-3/4" /></div>
                     <div><b>{{ $vehicle->model }}</b><div class="text-sm text-muted">{{ $partner->name }}</div><span class="plate">{{ $vehicle->maskedPlate() }}</span></div>
                 </div>
                 <dl class="grid gap-1.5 text-sm">

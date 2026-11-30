@@ -93,6 +93,7 @@ class DemoSeeder extends Seeder
                 'model' => $model, 'year' => $year, 'transmission' => $trans, 'capacity_label' => $cap,
                 'price_per_day' => $price, 'deposit' => $deposit, 'delivery_fee' => $delivery, 'with_driver' => $driver,
                 'plate' => $plate, 'features' => $features, 'is_available' => $available,
+                'photo_path' => ($slug = config("vehicle_photos.models.{$model}")) ? "images/kendaraan/{$slug}.jpg" : null,
             ]);
             if (isset(self::GPS[$plate])) {
                 $vehicle->forceFill(['gps_device_id' => self::GPS[$plate][0], 'gps_device_token' => hash('sha256', self::GPS[$plate][1])])->save();

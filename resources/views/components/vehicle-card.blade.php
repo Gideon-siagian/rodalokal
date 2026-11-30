@@ -6,8 +6,8 @@
 <article id="kendaraan-{{ $vehicle->id }}"
     class="relative flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition hover:-translate-y-0.5 hover:border-brand {{ $vehicle->bookable ? '' : 'opacity-60' }}"
     :class="selected === {{ $vehicle->partner_id }} && 'ring-2 ring-brand border-brand'">
-    <div class="relative grid aspect-[16/9] place-items-center bg-brand-soft/60 text-brand">
-        <x-vehicle-icon :vehicle="$vehicle" class="w-1/2" />
+    <div class="relative grid aspect-[16/9] place-items-center overflow-hidden bg-brand-soft/60 text-brand">
+        <x-vehicle-photo :vehicle="$vehicle" icon-class="w-1/2" />
         <span class="plate absolute bottom-2.5 left-2.5">{{ $vehicle->maskedPlate() }}</span>
         <span class="absolute right-2.5 top-2.5 flex flex-wrap justify-end gap-1.5">
             @unless ($vehicle->bookable)<span class="chip chip-bad">Penuh</span>@endunless

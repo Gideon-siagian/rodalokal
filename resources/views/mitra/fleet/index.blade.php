@@ -22,7 +22,7 @@
         @forelse ($vehicles as $vehicle)
             <div class="grid gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft md:grid-cols-[1fr_auto] md:items-center">
                 <div class="flex items-center gap-3">
-                    <div class="grid aspect-[4/3] w-20 shrink-0 place-items-center rounded-xl bg-brand-soft/60 text-brand"><x-vehicle-icon :vehicle="$vehicle" class="w-3/4" /></div>
+                    <div class="relative grid aspect-[4/3] w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft/60 text-brand"><x-vehicle-photo :vehicle="$vehicle" icon-class="w-3/4" /></div>
                     <div class="min-w-0">
                         <b>{{ $vehicle->model }}</b> <span class="text-sm text-muted">{{ $vehicle->year }}</span> <span class="plate">{{ $vehicle->plate }}</span>
                         <div class="text-sm text-muted">{{ $vehicle->rentLabel() }} · {{ rupiah($vehicle->price_per_day) }}/hari · antar: {{ $vehicle->deliveryLabel() }}</div>

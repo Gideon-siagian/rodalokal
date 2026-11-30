@@ -9,8 +9,8 @@
 
         <div class="mt-4 grid gap-7 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">
             <div class="grid min-w-0 gap-5">
-                <div class="relative grid aspect-[21/9] place-items-center rounded-2xl bg-brand-soft/60 text-brand">
-                    <x-vehicle-icon :vehicle="$vehicle" class="w-1/3" />
+                <div class="relative grid aspect-[21/9] place-items-center overflow-hidden rounded-2xl bg-brand-soft/60 text-brand">
+                    <x-vehicle-photo :vehicle="$vehicle" icon-class="w-1/3" />
                     <span class="plate absolute bottom-3 left-3">{{ $vehicle->maskedPlate() }}</span>
                     <span class="absolute right-3 top-3 flex flex-wrap justify-end gap-1.5">
                         @if ($booked)<span class="chip chip-bad">Penuh di tanggal ini</span>@endif

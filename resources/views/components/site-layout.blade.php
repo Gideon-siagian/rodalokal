@@ -44,7 +44,7 @@
     @endif
 
     <footer class="mt-10 border-t border-line py-6 text-sm text-muted">
-        <div class="wrap">Rodalokal · marketplace sewa motor &amp; mobil dari rental lokal. Pembayaran dan pelacakan di versi ini masih simulasi.</div>
+        <div class="wrap">Rodalokal · marketplace sewa motor &amp; mobil dari rental lokal. Pembayaran dan pelacakan di versi ini masih simulasi. · <a class="link" href="{{ route('photo-credits') }}">Kredit foto</a></div>
     </footer>
 </body>
 </html>

@@ -3,7 +3,7 @@
         <h1 class="text-2xl">Pesanan saya</h1>
         @forelse ($bookings as $booking)
             <a href="{{ route('bookings.show', $booking) }}" class="panel flex flex-wrap items-center gap-4 transition hover:border-brand">
-                <div class="grid aspect-[4/3] w-20 shrink-0 place-items-center rounded-xl bg-brand-soft/60 text-brand"><x-vehicle-icon :vehicle="$booking->vehicle" class="w-3/4" /></div>
+                <div class="relative grid aspect-[4/3] w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-soft/60 text-brand"><x-vehicle-photo :vehicle="$booking->vehicle" icon-class="w-3/4" /></div>
                 <div class="min-w-0 flex-1">
                     <b>{{ $booking->vehicle->model }}</b> <span class="text-sm text-muted">· {{ $booking->partner->name }}</span>
                     <div class="text-sm text-muted">{{ $booking->code }} · {{ $booking->start_date->translatedFormat('j M') }} – {{ $booking->end_date->translatedFormat('j M Y') }} · {{ rupiah($booking->total) }}</div>

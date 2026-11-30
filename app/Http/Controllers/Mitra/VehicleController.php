@@ -6,6 +6,7 @@ use App\Http\Requests\Mitra\VehicleRequest;
 use App\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -29,7 +30,8 @@ class VehicleController extends MitraController
     public function store(VehicleRequest $request): RedirectResponse
     {
         $partner = $this->partner();
-        $partner->vehicles()->create([...$request->toAttributes(), 'city_id' => $partner->city_id]);
+        $vehicle = $partner->vehicles()->create([...$request->toAttributes(), 'city_id' => $partner->city_id]);
+        $this->savePhoto($request, $vehicle);
 
         return redirect()->route('mitra.vehicles.index')->with('success', 'Kendaraan ditambahkan dan langsung tampil di pencarian.');
     }
@@ -45,8 +47,24 @@ class VehicleController extends MitraController
     {
         $this->ensureOwns($vehicle->partner_id);
         $vehicle->update($request->toAttributes());
+        $this->savePhoto($request, $vehicle);
 
         return redirect()->route('mitra.vehicles.index')->with('success', 'Perubahan disimpan.');
+    }
+
+    /** Simpan foto baru di disk "public" dan hapus foto unggahan lama (foto bawaan tidak dihapus). */
+    private function savePhoto(VehicleRequest $request, Vehicle $vehicle): void
+    {
+        if (! $request->hasFile('photo')) {
+            return;
+        }
+
+        $old = $vehicle->photo_path;
+        $vehicle->update(['photo_path' => $request->file('photo')->store('kendaraan', 'public')]);
+
+        if ($old && ! str_starts_with($old, 'images/kendaraan/')) {
+            Storage::disk('public')->delete($old);
+        }
     }
 
     public function toggle(Vehicle $vehicle): RedirectResponse

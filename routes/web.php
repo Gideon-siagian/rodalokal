@@ -26,6 +26,7 @@ Route::get('/kendaraan/{vehicle}', [VehicleController::class, 'show'])->name('ve
 Route::get('/bandingkan', [CompareController::class, 'index'])->name('compare.index');
 Route::post('/bandingkan/{vehicle}', [CompareController::class, 'store'])->name('compare.add');
 Route::delete('/bandingkan/{vehicle}', [CompareController::class, 'destroy'])->name('compare.remove');
+Route::view('/kredit-foto', 'photo-credits')->name('photo-credits');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn () => redirect()->route('bookings.index'))->name('dashboard');

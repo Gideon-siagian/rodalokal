@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Vehicle extends Model
@@ -15,7 +16,7 @@ class Vehicle extends Model
 
     protected $fillable = [
         'partner_id', 'city_id', 'type', 'model', 'year', 'transmission', 'capacity_label',
-        'price_per_day', 'deposit', 'delivery_fee', 'with_driver', 'plate', 'features', 'is_available',
+        'price_per_day', 'deposit', 'delivery_fee', 'with_driver', 'plate', 'features', 'photo_path', 'is_available',
     ];
 
     protected $hidden = ['gps_device_token'];
@@ -61,6 +62,23 @@ class Vehicle extends Model
             (string) $this->plate,
             1
         );
+    }
+
+    /** Foto bawaan ada di public/images/kendaraan; foto unggahan mitra ada di disk "public". */
+    public function photoUrl(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return $this->hasBundledPhoto()
+            ? asset($this->photo_path)
+            : Storage::disk('public')->url($this->photo_path);
+    }
+
+    public function hasBundledPhoto(): bool
+    {
+        return str_starts_with((string) $this->photo_path, 'images/kendaraan/');
     }
 
     public function rentLabel(): string

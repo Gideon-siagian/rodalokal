@@ -34,6 +34,7 @@ class VehicleRequest extends FormRequest
             'with_driver' => ['nullable', 'boolean'],
             'plate' => ['required', 'string', 'max:15', 'regex:/^[A-Z]{1,2} \d{1,4} [A-Z]{1,3}$/'],
             'features' => ['nullable', 'string', 'max:200'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 
@@ -41,6 +42,9 @@ class VehicleRequest extends FormRequest
     {
         return [
             'plate.regex' => 'Format plat seperti AB 1234 CD.',
+            'photo.image' => 'Foto harus berupa gambar (JPG, PNG, atau WebP).',
+            'photo.mimes' => 'Foto harus berupa gambar (JPG, PNG, atau WebP).',
+            'photo.max' => 'Ukuran foto paling besar 4 MB.',
             'delivery_fee.required_if' => 'Isi biaya antar, atau pilih "Gratis" / "Tidak antar".',
         ];
     }

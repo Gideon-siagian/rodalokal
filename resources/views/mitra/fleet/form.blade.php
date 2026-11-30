@@ -7,8 +7,9 @@
     <h1 class="mb-5 mt-2 text-2xl">{{ $editing ? 'Ubah '.$vehicle->model : 'Tambah kendaraan' }}</h1>
 
     <form method="POST" action="{{ $editing ? route('mitra.vehicles.update', $vehicle) : route('mitra.vehicles.store') }}"
+        enctype="multipart/form-data"
         class="panel grid max-w-3xl gap-4 sm:grid-cols-2"
-        x-data="{ type: @js(old('type', $vehicle->type)), delivery: @js($deliveryMode) }">
+        x-data="{ type: @js(old('type', $vehicle->type)), delivery: @js($deliveryMode), preview: @js($vehicle->photoUrl()) }">
         @csrf
         @if ($editing) @method('PUT') @endif
 
@@ -54,6 +55,20 @@
         </label>
 
         <label class="sm:col-span-2"><span class="field-label">Perlengkapan (pisahkan dengan koma)</span><input name="features" class="input" value="{{ old('features', implode(', ', $vehicle->features ?? [])) }}" placeholder="2 helm, Jas hujan, Holder HP"><x-input-error :messages="$errors->get('features')" class="mt-1" /></label>
+
+        <div class="grid gap-3 sm:col-span-2 sm:grid-cols-[200px_1fr] sm:items-center">
+            <div class="relative grid aspect-[16/9] place-items-center overflow-hidden rounded-xl bg-brand-soft/60 text-sm text-muted">
+                <img x-show="preview" :src="preview" alt="Pratinjau foto kendaraan" class="absolute inset-0 h-full w-full object-cover" x-cloak>
+                <span x-show="!preview">Belum ada foto</span>
+            </div>
+            <label>
+                <span class="field-label">Foto kendaraan (JPG/PNG/WebP, maks. 4 MB)</span>
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="text-sm"
+                    @change="const f = $event.target.files[0]; if (f) preview = URL.createObjectURL(f)">
+                <span class="mt-1 block text-xs text-muted">Foto asli kendaraanmu, tampak samping atau depan, tanpa nomor plat terlihat jelas.</span>
+                <x-input-error :messages="$errors->get('photo')" class="mt-1" />
+            </label>
+        </div>
 
         <div class="flex gap-2 sm:col-span-2">
             <button class="btn">{{ $editing ? 'Simpan perubahan' : 'Tambah kendaraan' }}</button>
