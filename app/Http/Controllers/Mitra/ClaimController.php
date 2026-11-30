@@ -42,6 +42,10 @@ class ClaimController extends MitraController
             Storage::disk('local')->delete($paths);
 
             return back()->withInput()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($paths);
+
+            throw $e;
         }
 
         return redirect()->route('mitra.dashboard')->with('success', 'Pengembalian dikonfirmasi dan klaim kerusakan dikirim. Dana sewa dicairkan; deposit ditahan sampai pelanggan menanggapi (paling lama '.(int) config('rodalokal.claim_response_hours').' jam).');

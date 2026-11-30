@@ -14,7 +14,7 @@
                 : "Menunggu {$partner->name}. Batas jawab {$booking->minutesLeftToConfirm()} menit lagi.")
             : 'Kontak dan alamat rental dibuka.'],
         ['Serah terima & sewa berjalan', 'Foto kondisi kendaraan bersama rental. GPS aktif selama sewa.'],
-        ['Selesai', 'Dana diteruskan ke rental'.($booking->deposit ? ', deposit '.rupiah($booking->deposit).' kembali ke kamu' : '').'. GPS berhenti melacak.'],
+        ['Selesai', 'Dana diteruskan ke rental'.($booking->deposit ? ', deposit diproses sesuai kondisi kendaraan' : '').'. GPS berhenti melacak.'],
     ];
 @endphp
 <x-site-layout :title="'Pesanan '.$booking->code">
@@ -93,7 +93,22 @@
                         @break
 
                     @case (BookingStatus::Selesai)
-                        <div class="flex gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm"><x-icon name="check" class="mt-0.5 text-emerald-700" /> Sewa selesai.{{ $booking->deposit ? ' Deposit '.rupiah($booking->deposit).' dikembalikan.' : '' }}</div>
+                        <div class="flex gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm"><x-icon name="check" class="mt-0.5 text-emerald-700" />
+                            <span>Sewa selesai.
+                                @if ($booking->deposit)
+                                    @if ($booking->depositHeld())
+                                        Deposit {{ rupiah($booking->deposit) }} ditahan sampai klaim selesai.
+                                    @elseif ($booking->deposit_deduction)
+                                        Deposit {{ rupiah($booking->depositRefund()) }} dikembalikan (dipotong {{ rupiah($booking->deposit_deduction) }}).
+                                    @else
+                                        Deposit {{ rupiah($booking->deposit) }} dikembalikan.
+                                    @endif
+                                @endif
+                            </span>
+                        </div>
+                        @if ($booking->claim)
+                            @include('bookings.partials.claim', ['claim' => $booking->claim])
+                        @endif
                         @if ($booking->rating)
                             <p>Nilaimu: <span class="text-accent">{{ str_repeat('★', $booking->rating) }}</span> {{ $booking->review }}</p>
                         @else

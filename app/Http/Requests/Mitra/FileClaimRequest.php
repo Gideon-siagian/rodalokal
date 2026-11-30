@@ -8,7 +8,7 @@ class FileClaimRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->route('booking')->partner_id === \Illuminate\Support\Facades\Auth::guard('partner')->id();
     }
 
     public function rules(): array

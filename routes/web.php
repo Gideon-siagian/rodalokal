@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimPhotoController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\KycFileController;
@@ -41,6 +42,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/pesan/{vehicle}', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/pesanan', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/pesanan/{booking:code}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::post('/pesanan/{booking:code}/klaim/{aksi}', [ClaimController::class, 'update'])
+        ->whereIn('aksi', ['terima', 'bantah'])->name('claims.respond');
     Route::post('/pesanan/{booking:code}/{aksi}', [BookingController::class, 'action'])
         ->whereIn('aksi', ['batal', 'serah-terima', 'kembali', 'nilai'])
         ->name('bookings.action');
