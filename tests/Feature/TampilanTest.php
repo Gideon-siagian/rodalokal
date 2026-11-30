@@ -23,6 +23,27 @@ class TampilanTest extends TestCase
             ->assertDontSee('fonts.googleapis.com');
     }
 
+    public function test_customer_auth_pages_use_auth_layout_in_indonesian_without_laravel_logo(): void
+    {
+        foreach (['/login' => 'Lupa kata sandi?', '/register' => 'Ulangi kata sandi', '/forgot-password' => 'Kirim tautan reset'] as $url => $text) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('data-auth-layout', false)
+                ->assertSee('data-logo="rodalokal"', false)
+                ->assertSee($text)
+                ->assertDontSee('viewBox="0 0 316 316"', false)
+                ->assertDontSee('fonts.googleapis.com');
+        }
+    }
+
+    public function test_demo_accounts_only_shown_in_local_environment(): void
+    {
+        $this->get('/login')->assertDontSee('pelanggan@rodalokal.test');
+
+        $this->app['env'] = 'local';
+        $this->get('/login')->assertSee('pelanggan@rodalokal.test');
+    }
+
     public function test_mitra_layout_has_sidebar_with_partner_info(): void
     {
         $partner = \App\Models\Partner::factory()->create(['name' => 'Rental Uji Tampilan']);
