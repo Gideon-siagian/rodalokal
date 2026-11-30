@@ -65,7 +65,8 @@ Helper `isOpen()` bernilai benar untuk `Diajukan` dan `Dibantah`.
 
 - `Booking::claim()` adalah relasi `hasOne`.
 - `Booking::depositRefund()` mengembalikan `deposit - deposit_deduction`.
-- `Booking::depositHeld()` bernilai benar bila `deposit > 0` dan `deposit_settled_at` null dan status `Selesai`.
+- `Booking::depositHeld()` bernilai benar bila pesanan punya klaim yang masih terbuka (`Diajukan`/`Dibantah`).
+  - Patokannya klaim, bukan `deposit_settled_at`. Pesanan selesai yang dibuat sebelum kolom itu ada tidak boleh salah tampil "ditahan".
 - `DamageClaim::responseDeadline()` mengembalikan `created_at + claim_response_hours`.
 
 ## Aturan
