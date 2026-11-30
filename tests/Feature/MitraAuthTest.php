@@ -135,7 +135,7 @@ class MitraAuthTest extends TestCase
         Partner::factory()->create(['email' => 'mitra@rodalokal.test', 'status' => 'suspended']);
 
         $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'password'])
-            ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+            ->assertSessionHasErrors(['email' => 'Akun rental ditangguhkan.']);
 
         $this->assertGuest('partner');
     }

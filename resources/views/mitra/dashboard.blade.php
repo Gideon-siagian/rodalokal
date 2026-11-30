@@ -1,3 +1,4 @@
+@use('App\Enums\PartnerStatus')
 <x-mitra-layout title="Pesanan">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -6,6 +7,16 @@
         </div>
         <a class="btn" href="{{ route('mitra.vehicles.create') }}">+ Tambah kendaraan</a>
     </div>
+
+    @if ($partner->status === PartnerStatus::Pending)
+        <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm" role="status">
+            <b>Rentalmu sedang diverifikasi admin.</b> Kendaraan belum tampil di pencarian. Sambil menunggu, lengkapi profil, lokasi, dan armada.
+        </div>
+    @elseif ($partner->status === PartnerStatus::Rejected)
+        <div class="mb-6 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            <b>Pendaftaran rental ditolak:</b> {{ $partner->status_reason }}. Hubungi admin untuk informasi lebih lanjut.
+        </div>
+    @endif
 
     @unless ($partner->hasPreciseLocation())
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm" role="status">

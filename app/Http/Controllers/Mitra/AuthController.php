@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Mitra;
 
+use App\Enums\PartnerStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mitra\RegisterPartnerRequest;
 use App\Models\City;
@@ -37,13 +38,22 @@ class AuthController extends Controller
             return back()->withErrors(['email' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$s} detik."])->onlyInput('email');
         }
 
-        if (! Auth::guard('partner')->attempt([...$credentials, 'status' => 'active'], $request->boolean('remember'))) {
+        $guard = Auth::guard('partner');
+
+        if (! $guard->validate($credentials)) {
             RateLimiter::hit($key);
 
             return back()->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
         }
 
+        $partner = $guard->getLastAttempted();
+
+        if ($partner->status === PartnerStatus::Suspended) {
+            return back()->withErrors(['email' => 'Akun rental ditangguhkan'.($partner->status_reason ? ': '.$partner->status_reason : '.')])->onlyInput('email');
+        }
+
         RateLimiter::clear($key);
+        $guard->login($partner, $request->boolean('remember'));
         $request->session()->regenerate();
 
         $intended = $request->session()->pull('url.intended');
@@ -61,12 +71,13 @@ class AuthController extends Controller
         $partner = Partner::create([
             ...$request->validated(),
             'since_year' => now()->year,
+            'status' => PartnerStatus::Pending,
         ]);
 
         Auth::guard('partner')->login($partner);
         $request->session()->regenerate();
 
-        return redirect()->route('mitra.dashboard')->with('success', 'Selamat bergabung! Tambahkan kendaraan pertamamu di menu Armada.');
+        return redirect()->route('mitra.dashboard')->with('success', 'Pendaftaran diterima. Lengkapi profil dan armada; rentalmu tampil di pencarian setelah diverifikasi admin.');
     }
 
     public function logout(Request $request): RedirectResponse
