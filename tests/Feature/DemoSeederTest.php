@@ -28,6 +28,7 @@ class DemoSeederTest extends TestCase
         $this->assertSame(2, Booking::where('status', BookingStatus::Berjalan)->count());
         $this->assertSame(2, Booking::where('status', BookingStatus::MenungguKonfirmasi)->count());
         $this->assertSame(1, Booking::where('status', BookingStatus::MenungguKonfirmasiKembali)->count());
+        $this->assertSame(2, \App\Models\DamageClaim::count());
 
         foreach (City::all() as $city) {
             $this->get(route('search', $city))->assertOk();
@@ -35,6 +36,8 @@ class DemoSeederTest extends TestCase
 
         $this->post('/login', ['email' => 'pelanggan@rodalokal.test', 'password' => 'password'])->assertRedirect();
         $this->get('/pesanan')->assertOk()->assertSee('Prawirotaman Rent');
+        $nmax = Booking::whereHas('claim', fn ($q) => $q->where('status', 'diajukan'))->firstOrFail();
+        $this->get(route('bookings.show', $nmax))->assertSee('Klaim kerusakan dari Prawirotaman Rent')->assertSee('Terima potongan');
         $this->post('/logout');
 
         $this->post('/mitra/login', ['email' => 'mitra@rodalokal.test', 'password' => 'password'])->assertRedirect('/mitra');
@@ -50,6 +53,7 @@ class DemoSeederTest extends TestCase
         $this->post('/login', ['email' => 'admin@rodalokal.test', 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
         $this->get('/admin/kyc')->assertOk()->assertSee('Sari Pelanggan Baru');
         $this->get('/admin/mitra')->assertOk()->assertSee('Gili Scooter');
+        $this->get('/admin/klaim')->assertOk()->assertSee('Bemper depan penyok.');
         $this->post('/logout');
 
         $this->postJson('/api/gps/posisi', ['lat' => -7.75, 'lng' => 110.40, 'speed' => 30], ['X-Device-Token' => 'demo-token-vario'])->assertCreated();

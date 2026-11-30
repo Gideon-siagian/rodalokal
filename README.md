@@ -91,6 +91,16 @@ Masuk sebagai `admin@rodalokal.test` / `password` lewat halaman **Masuk** biasa;
 php artisan rodalokal:jadikan-admin email@contoh.com
 ```
 
+## Klaim kerusakan & deposit
+
+Saat mengonfirmasi pengembalian, mitra bisa memilih **Ada kerusakan** (hanya untuk pesanan dengan deposit): isi potongan (maksimal sebesar deposit), deskripsi, dan 1–4 foto bukti. Dana sewa tetap dicairkan; deposit ditahan.
+
+- Pelanggan menerima atau membantah di halaman pesanannya dalam 48 jam (`RODALOKAL_CLAIM_RESPONSE_HOURS`). Bila diam, klaim diterima otomatis lewat `schedule:work`.
+- Klaim yang dibantah masuk menu admin **Sengketa klaim**; admin menyetujui penuh, sebagian, atau menolak (Rp0) dengan catatan.
+- Potongan masuk ke pendapatan mitra; sisa deposit kembali ke pelanggan.
+- Foto bukti disimpan privat dan hanya bisa dibuka pelanggan pesanan itu, mitra pemiliknya, dan admin.
+- Data demo: akun `pelanggan@rodalokal.test` punya klaim Yamaha NMAX (Rp150.000) yang menunggu tanggapan; ada juga klaim Toyota Avanza yang sudah dibantah untuk dicoba admin. Foto buktinya gambar contoh polos.
+
 ## Keamanan & privasi (sudah diterapkan)
 
 - Peta publik hanya menampilkan lokasi perkiraan (±400 m). Alamat, telepon, dan titik persis rental baru terbuka setelah pesanan dikonfirmasi.
@@ -115,6 +125,5 @@ php artisan test
 ## Catatan untuk tahap 2
 
 - Midtrans Sandbox untuk pembayaran sungguhan.
-- Klaim kerusakan dan potongan deposit saat konfirmasi pengembalian.
 - Perintah kunci mesin ke alat GPS sungguhan lewat Traccar.
 - Notifikasi email/WhatsApp.

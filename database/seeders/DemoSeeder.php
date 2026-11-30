@@ -3,9 +3,11 @@
 namespace Database\Seeders;
 
 use App\Enums\BookingStatus;
+use App\Enums\DamageClaimStatus;
 use App\Enums\PartnerStatus;
 use App\Models\Booking;
 use App\Models\City;
+use App\Models\DamageClaim;
 use App\Models\GpsPosition;
 use App\Models\Partner;
 use App\Models\User;
@@ -169,8 +171,8 @@ class DemoSeeder extends Seeder
         $sari = new User(['name' => 'Sari Pelanggan Baru', 'email' => 'sari@rodalokal.test', 'password' => 'password', 'phone' => '0813 5555 0400']);
         $sari->forceFill(['email_verified_at' => now(), 'kyc_status' => 'pending'])->save();
         $sari->forceFill([
-            'ktp_path' => $this->sampleKycImage("kyc/{$sari->id}/ktp-contoh.png", 'CONTOH KTP - DATA PALSU'),
-            'selfie_path' => $this->sampleKycImage("kyc/{$sari->id}/selfie-contoh.png", 'CONTOH SELFIE - DATA PALSU'),
+            'ktp_path' => $this->sampleImage("kyc/{$sari->id}/ktp-contoh.png", 'CONTOH KTP - DATA PALSU'),
+            'selfie_path' => $this->sampleImage("kyc/{$sari->id}/selfie-contoh.png", 'CONTOH SELFIE - DATA PALSU'),
         ])->save();
         $this->booking($sari, $vehicles['AB 4821 KJ'], today()->addDays(4), today()->addDays(6), BookingStatus::MenungguKonfirmasi, [
             'paid_at' => now()->subMinutes(10), 'confirm_deadline' => null, 'created_at' => now()->subMinutes(10),
@@ -190,10 +192,35 @@ class DemoSeeder extends Seeder
                 'photo_path' => "images/kendaraan/{$slug}.jpg",
             ]);
         }
+
+        // Tahap 2C: klaim kerusakan — satu menunggu tanggapan pelanggan demo, satu dibantah (untuk admin).
+        $nmaxBooking = $this->booking($budi, $vehicles['AB 2260 HN'], today()->subDays(3), today(), BookingStatus::Selesai, [
+            'returned_at' => now()->subHours(3), 'deposit_settled_at' => null, 'return_confirmed_by' => 'mitra',
+        ]);
+        DamageClaim::create([
+            'booking_id' => $nmaxBooking->id, 'amount' => 150000,
+            'description' => 'Lecet di bodi samping kiri dan spion kanan retak.',
+            'photos' => [
+                $this->sampleImage("claims/{$nmaxBooking->id}/contoh-1.png", 'CONTOH FOTO KERUSAKAN - DATA DEMO'),
+                $this->sampleImage("claims/{$nmaxBooking->id}/contoh-2.png", 'CONTOH FOTO KERUSAKAN 2 - DATA DEMO'),
+            ],
+            'status' => DamageClaimStatus::Diajukan,
+        ])->forceFill(['created_at' => now()->subHours(3)])->save();
+
+        $avanzaBooking = $this->booking($others[1], $vehicles['AB 1749 UD'], today()->subDays(4), today()->subDay(), BookingStatus::Selesai, [
+            'returned_at' => now()->subDay(), 'deposit_settled_at' => null, 'return_confirmed_by' => 'mitra',
+        ]);
+        DamageClaim::create([
+            'booking_id' => $avanzaBooking->id, 'amount' => 400000, 'description' => 'Bemper depan penyok.',
+            'photos' => [$this->sampleImage("claims/{$avanzaBooking->id}/contoh-1.png", 'CONTOH FOTO KERUSAKAN - DATA DEMO')],
+            'status' => DamageClaimStatus::Dibantah,
+            'customer_note' => 'Penyok itu sudah ada saat serah terima, ada di foto kondisi awal.',
+            'responded_at' => now()->subHours(20),
+        ])->forceFill(['created_at' => now()->subDay()])->save();
     }
 
-    /** Gambar contoh polos (bukan KTP sungguhan) untuk mencoba panel admin. */
-    private function sampleKycImage(string $path, string $text): string
+    /** Gambar contoh polos (bukan KTP atau foto sungguhan) untuk mencoba panel admin. */
+    private function sampleImage(string $path, string $text): string
     {
         $img = imagecreatetruecolor(640, 400);
         imagefill($img, 0, 0, imagecolorallocate($img, 226, 243, 237));
@@ -236,6 +263,7 @@ class DemoSeeder extends Seeder
             'payout_status' => $status === BookingStatus::Selesai ? 'released' : 'held',
             'gps_consent_at' => $paidAt,
             'created_at' => $paidAt,
+            'deposit_settled_at' => $status === BookingStatus::Selesai ? $end->copy()->setTime(9, 0) : null,
             ...$extra,
         ])->save();
 
