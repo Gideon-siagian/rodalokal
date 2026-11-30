@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Booking extends Model
@@ -19,6 +20,7 @@ class Booking extends Model
         'deposit', 'commission_rate', 'commission_amount', 'partner_payout', 'status', 'payment_method',
         'paid_at', 'confirm_deadline', 'confirmed_at', 'handed_over_at', 'returned_at', 'return_requested_at', 'return_confirmed_by', 'cancelled_at', 'cancel_reason',
         'refund_percent', 'refund_amount', 'payout_status', 'gps_consent_at', 'rating', 'review',
+        'deposit_deduction', 'deposit_settled_at',
     ];
 
     protected function casts(): array
@@ -38,6 +40,8 @@ class Booking extends Model
             'return_requested_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'gps_consent_at' => 'datetime',
+            'deposit_deduction' => 'integer',
+            'deposit_settled_at' => 'datetime',
         ];
     }
 
@@ -73,6 +77,23 @@ class Booking extends Model
     public function alerts(): HasMany
     {
         return $this->hasMany(TrackingAlert::class);
+    }
+
+    public function claim(): HasOne
+    {
+        return $this->hasOne(DamageClaim::class);
+    }
+
+    /** Deposit yang kembali ke pelanggan setelah potongan klaim. */
+    public function depositRefund(): int
+    {
+        return max(0, $this->deposit - $this->deposit_deduction);
+    }
+
+    /** Deposit masih ditahan karena ada klaim kerusakan yang belum selesai. */
+    public function depositHeld(): bool
+    {
+        return (bool) $this->claim?->status->isOpen();
     }
 
     public function contactUnlocked(): bool

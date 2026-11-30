@@ -72,6 +72,7 @@ class BookingFactory extends Factory
             'handed_over_at' => now()->subDays(10),
             'returned_at' => now()->subDays(7),
             'payout_status' => 'released',
+            'deposit_settled_at' => now(),
         ]);
     }
 }
