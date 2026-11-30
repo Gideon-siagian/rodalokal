@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Services\BookingService;
+use App\Services\DamageClaimService;
 use App\Services\TrackingService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -19,6 +20,10 @@ Artisan::command('tracking:detect-signal-loss', function (TrackingService $track
 Artisan::command('bookings:auto-confirm-returns', function (BookingService $bookings) {
     $this->info($bookings->autoConfirmReturns().' pengembalian dikonfirmasi otomatis.');
 })->purpose('Konfirmasi otomatis pengembalian yang tidak dijawab mitra dalam batas waktu (default 24 jam).');
+
+Artisan::command('claims:auto-accept', function (DamageClaimService $claims) {
+    $this->info($claims->autoAcceptExpired().' klaim kerusakan diterima otomatis.');
+})->purpose('Terima otomatis klaim kerusakan yang tidak ditanggapi pelanggan dalam batas waktu.');
 
 Artisan::command('rodalokal:jadikan-admin {email}', function (string $email) {
     $user = User::where('email', Str::lower($email))->first();
@@ -38,3 +43,4 @@ Artisan::command('rodalokal:jadikan-admin {email}', function (string $email) {
 Schedule::command('bookings:expire')->everyMinute()->withoutOverlapping();
 Schedule::command('tracking:detect-signal-loss')->everyMinute()->withoutOverlapping();
 Schedule::command('bookings:auto-confirm-returns')->everyMinute()->withoutOverlapping();
+Schedule::command('claims:auto-accept')->everyMinute()->withoutOverlapping();

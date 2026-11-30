@@ -150,6 +150,8 @@ class BookingService
             'returned_at' => now(),
             'payout_status' => 'released',
             'return_confirmed_by' => $by,
+            'deposit_deduction' => 0,
+            'deposit_settled_at' => now(),
         ]);
         $booking->alerts()->open()->update(['status' => 'resolved', 'resolved_at' => now()]);
     }
