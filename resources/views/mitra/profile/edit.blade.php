@@ -1,5 +1,5 @@
 <x-mitra-layout title="Profil rental">
-    <h1 class="mb-1 text-2xl">Profil rental</h1>
+    <h1 class="mb-1 text-[26px] text-brand">Profil rental</h1>
     <p class="mb-5 text-sm text-muted">Kota: <b>{{ $partner->city->name }}</b> (tidak bisa diubah karena armadamu terdaftar di kota ini).</p>
 
     <form method="POST" action="{{ route('mitra.profile.update') }}" class="panel grid max-w-3xl gap-4 sm:grid-cols-2">

@@ -2,7 +2,7 @@
 @use('App\Enums\ImmobilizeStatus')
 <x-mitra-layout title="Lacak armada">
     <div class="mb-4 grid gap-1">
-        <h1 class="text-2xl">Lacak armada</h1>
+        <h1 class="text-[26px] text-brand">Lacak armada</h1>
         <p class="text-sm text-muted">{{ $partner->name }} · posisi diperbarui otomatis tiap 5 detik</p>
     </div>
 
@@ -26,7 +26,7 @@
 
         <div class="grid content-start gap-3">
             @if ($board['alerts']->isNotEmpty())
-                <h2 class="flex items-center gap-2 text-lg">Peringatan <span class="count count-bad">{{ $board['alerts']->count() }}</span></h2>
+                <h2 class="flex items-center gap-2 text-base font-bold">Peringatan <span class="count count-bad">{{ $board['alerts']->count() }}</span></h2>
                 @foreach ($board['alerts'] as $alert)
                     @php
                         $customer = $alert->booking->user;
@@ -60,7 +60,7 @@
                             @if ($alert->type === AlertType::KeluarZona && $alert->immobilize_status === ImmobilizeStatus::None)
                                 <form method="POST" action="{{ route('mitra.alerts.update', [$alert, 'kunci']) }}" onsubmit="return confirm('Kirim perintah kunci mesin? Demi keselamatan, mesin baru mati saat kendaraan berhenti.')">@csrf<button class="btn-danger btn-sm">Kunci mesin saat berhenti</button></form>
                             @endif
-                            <form method="POST" action="{{ route('mitra.alerts.update', [$alert, 'aman']) }}">@csrf<button class="btn-ghost btn-sm">Tandai aman</button></form>
+                            <form method="POST" action="{{ route('mitra.alerts.update', [$alert, 'aman']) }}">@csrf<button class="btn-out btn-sm">Tandai aman</button></form>
                         </div>
                     </div>
                 @endforeach
@@ -68,7 +68,7 @@
                 <div class="flex gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm"><x-icon name="check" class="mt-0.5 text-emerald-700" /> Semua kendaraan aman di dalam zona sewa.</div>
             @endif
 
-            <h2 class="mt-2 text-lg">Armada ({{ count($board['vehicles']) }})</h2>
+            <h2 class="mt-2 text-base font-bold">Armada ({{ count($board['vehicles']) }})</h2>
             @foreach ($board['vehicles'] as $v)
                 <div class="grid gap-1 rounded-xl border border-line bg-white p-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -91,7 +91,7 @@
             <details class="rounded-xl border border-line bg-white p-3 text-sm">
                 <summary class="cursor-pointer font-semibold">Mencoba tanpa alat GPS?</summary>
                 <p class="mt-2 text-muted">Jalankan simulator di terminal proyek:</p>
-                <code class="mt-1 block rounded bg-slate-100 px-2 py-1 font-mono text-xs">php artisan gps:simulate</code>
+                <code class="mt-1 block rounded bg-mint px-2 py-1 font-mono text-xs">php artisan gps:simulate</code>
                 <p class="mt-2 text-muted">Tambahkan <code>--keluar-zona=KODE</code> untuk membuat kendaraan keluar zona, atau <code>--putus=KODE</code> untuk menghentikan sinyal satu pesanan.</p>
             </details>
         </div>

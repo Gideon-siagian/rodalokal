@@ -1,5 +1,5 @@
 <x-mitra-layout title="Chat">
-    <h1 class="mb-5 text-2xl">Chat pelanggan</h1>
+    <h1 class="mb-5 text-[26px] text-brand">Chat pelanggan</h1>
     <div class="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
         <nav class="grid content-start gap-2" aria-label="Daftar percakapan">
             @forelse ($threads as $thread)
@@ -22,7 +22,7 @@
         @if ($current)
             <section class="panel grid gap-3">
                 <div>
-                    <h2 class="text-lg">{{ $current['user']->name }}</h2>
+                    <h2 class="text-base font-bold">{{ $current['user']->name }}</h2>
                     <p class="text-sm text-muted">Tentang {{ $current['vehicle']->model }} ({{ $current['vehicle']->maskedPlate() }})</p>
                 </div>
                 <div class="flex gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm">
@@ -34,7 +34,7 @@
                         <div @class([
                             'max-w-[80%] rounded-2xl px-3 py-2 text-sm',
                             'justify-self-end rounded-br-sm bg-brand text-white' => $message->sender === 'partner',
-                            'justify-self-start rounded-bl-sm bg-slate-100' => $message->sender !== 'partner',
+                            'justify-self-start rounded-bl-sm bg-mint' => $message->sender !== 'partner',
                         ])>{{ $message->body }}</div>
                     @endforeach
                 </div>
