@@ -59,7 +59,7 @@
         <div class="grid gap-3 sm:col-span-2 sm:grid-cols-[200px_1fr] sm:items-center">
             <div class="relative grid aspect-[16/9] place-items-center overflow-hidden rounded-xl bg-brand-soft/60 text-sm text-muted">
                 <img x-show="preview" :src="preview" alt="Pratinjau foto kendaraan" class="absolute inset-0 h-full w-full object-cover" x-cloak>
-                <span x-show="!preview">Belum ada foto</span>
+                <span x-show="!preview" x-cloak>Belum ada foto</span>
             </div>
             <label>
                 <span class="field-label">Foto kendaraan (JPG/PNG/WebP, maks. 4 MB)</span>

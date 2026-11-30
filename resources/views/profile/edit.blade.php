@@ -1,5 +1,5 @@
 <x-site-layout title="Profil">
-    <div class="wrap pt-6"><h1 class="text-3xl">Profil</h1></div>
+    <div class="wrap max-w-3xl pt-6"><h1 class="text-3xl">Profil</h1></div>
 
     <div class="wrap grid max-w-3xl gap-5 pb-10 pt-4">
         <div class="panel sm:p-8">

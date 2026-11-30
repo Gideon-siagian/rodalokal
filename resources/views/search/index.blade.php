@@ -60,7 +60,7 @@
                     </select>
                     <noscript><button class="btn-ghost btn-sm">Urutkan</button></noscript>
                 </form>
-                <button type="button" class="btn-out lg:hidden" @click="view = view === 'list' ? 'map' : 'list'; view === 'map' && $dispatch('map-shown')" x-text="view === 'list' ? 'Lihat di peta' : 'Lihat daftar'">Lihat di peta</button>
+                <button type="button" class="btn-out lg:hidden" :aria-pressed="view === 'map'" @click="view = view === 'list' ? 'map' : 'list'; view === 'map' && $dispatch('map-shown')" x-text="view === 'list' ? 'Lihat di peta' : 'Lihat daftar'">Lihat di peta</button>
             </div>
         </div>
 
@@ -105,6 +105,7 @@
         </div>
     </div>
 
+    @if ($rentals->isNotEmpty())
     <section class="band">
         <div class="wrap py-10">
             <div class="section-head">
@@ -134,6 +135,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     <section class="wrap py-12" aria-label="Cara kerja">
         <div class="section-head">

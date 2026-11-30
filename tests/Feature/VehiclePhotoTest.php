@@ -76,10 +76,52 @@ class VehiclePhotoTest extends TestCase
         $this->put("/mitra/armada/{$vehicle->id}", $this->form())->assertRedirect('/mitra/armada');
         $this->assertSame($kept, $vehicle->fresh()->photo_path);
 
-        // Foto bawaan tidak pernah dihapus dari public/.
+        // Foto bawaan tidak pernah dihapus dari disk.
+        Storage::disk('public')->put('images/kendaraan/honda-scoopy.jpg', 'bawaan');
         $vehicle->update(['photo_path' => 'images/kendaraan/honda-scoopy.jpg']);
         $this->put("/mitra/armada/{$vehicle->id}", $this->form(['photo' => UploadedFile::fake()->image('lagi.jpg')]));
-        $this->assertFileExists(public_path('images/kendaraan/honda-scoopy.jpg'));
+        Storage::disk('public')->assertExists('images/kendaraan/honda-scoopy.jpg');
+        $this->assertNotSame('images/kendaraan/honda-scoopy.jpg', $vehicle->fresh()->photo_path);
+    }
+
+    public function test_wide_photo_is_stored_as_jpeg_no_wider_than_1600px(): void
+    {
+        Storage::fake('public');
+        $partner = Partner::factory()->create();
+
+        $this->actingAs($partner, 'partner')
+            ->post('/mitra/armada', $this->form(['photo' => UploadedFile::fake()->image('wide.png', 3000, 1000)]))
+            ->assertRedirect('/mitra/armada');
+
+        $path = Vehicle::firstOrFail()->photo_path;
+        $this->assertStringEndsWith('.jpg', $path);
+        $info = getimagesizefromstring(Storage::disk('public')->get($path));
+        $this->assertSame(IMAGETYPE_JPEG, $info[2]);
+        $this->assertSame(1600, $info[0]);
+        $this->assertSame(533, $info[1]);
+    }
+
+    public function test_stored_photo_has_exif_metadata_stripped(): void
+    {
+        Storage::fake('public');
+        $partner = Partner::factory()->create();
+
+        ob_start();
+        imagejpeg(imagecreatetruecolor(100, 60));
+        $plain = ob_get_clean();
+        $exif = "Exif\0\0".'GPS-LATITUDE-RAHASIA';
+        $withExif = substr($plain, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($plain, 2);
+        $this->assertStringContainsString('Exif', $withExif);
+
+        $this->actingAs($partner, 'partner')
+            ->post('/mitra/armada', $this->form(['photo' => UploadedFile::fake()->createWithContent('gps.jpg', $withExif)]))
+            ->assertRedirect('/mitra/armada');
+
+        $bytes = Storage::disk('public')->get(Vehicle::firstOrFail()->photo_path);
+        $this->assertStringStartsWith("\xFF\xD8", $bytes);
+        $this->assertStringNotContainsString('Exif', $bytes);
+        $this->assertStringNotContainsString('GPS-LATITUDE-RAHASIA', $bytes);
+        $this->assertNotSame($withExif, $bytes);
     }
 
     public function test_photo_must_be_an_image(): void

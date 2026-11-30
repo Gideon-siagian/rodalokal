@@ -15,8 +15,11 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan storage:link
 npm run build
 ```
+
+Font Poppins di-host sendiri lewat `@fontsource/poppins`, jadi jalankan `npm install` lalu `npm run build` (atau `npm run dev`) setiap selesai menarik perubahan.
 
 Di Windows, jalankan perintah di atas lewat Git Bash. Di PowerShell/cmd, pakai `copy .env.example .env` dan lewati `touch` (`php artisan migrate` akan menawarkan membuat file SQLite).
 

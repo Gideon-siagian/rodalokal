@@ -50,6 +50,8 @@ class TampilanTest extends TestCase
             $this->get($url)->assertOk()->assertSee('data-auth-layout', false)->assertSee($text);
         }
 
+        $this->get('/mitra/login')->assertDontSee('mitra@rodalokal.test');
+
         $this->app['env'] = 'local';
         $this->get('/mitra/login')->assertSee('mitra@rodalokal.test');
     }
@@ -61,7 +63,7 @@ class TampilanTest extends TestCase
         $this->actingAs($partner, 'partner')->get('/mitra')
             ->assertOk()
             ->assertSee('data-mitra-sidebar', false)
-            ->assertSee('Rental Uji Tampilan')
+            ->assertSeeInOrder(['data-mitra-sidebar', 'Rental Uji Tampilan', '</aside>'], false)
             ->assertSee('Profil rental')
             ->assertDontSee('fonts.googleapis.com');
     }

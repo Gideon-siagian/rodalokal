@@ -39,7 +39,7 @@
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 text-sm font-medium text-green-600">
+                        <p class="mt-2 text-sm font-medium text-emerald-700">
                             Tautan verifikasi baru sudah dikirim ke emailmu.
                         </p>
                     @endif

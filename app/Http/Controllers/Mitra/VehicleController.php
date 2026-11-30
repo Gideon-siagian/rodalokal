@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Mitra;
 
 use App\Http\Requests\Mitra\VehicleRequest;
 use App\Models\Vehicle;
+use App\Services\PhotoProcessor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -59,8 +61,18 @@ class VehicleController extends MitraController
             return;
         }
 
+        $bytes = app(PhotoProcessor::class)->toJpeg($request->file('photo'));
+        if ($bytes === null) {
+            return;
+        }
+
+        $path = 'kendaraan/'.Str::random(40).'.jpg';
+        if (! Storage::disk('public')->put($path, $bytes)) {
+            return;
+        }
+
         $old = $vehicle->photo_path;
-        $vehicle->update(['photo_path' => $request->file('photo')->store('kendaraan', 'public')]);
+        $vehicle->update(['photo_path' => $path]);
 
         if ($old && ! str_starts_with($old, 'images/kendaraan/')) {
             Storage::disk('public')->delete($old);

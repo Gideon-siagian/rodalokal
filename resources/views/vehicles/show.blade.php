@@ -29,8 +29,8 @@
 
                 <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     @foreach ([
-                        ['gear', 'Jenis sewa', $vehicle->rentLabel()],
-                        ['users', 'Transmisi · kapasitas', $vehicle->transmission.' · '.$vehicle->capacity_label],
+                        ['check', 'Jenis sewa', $vehicle->rentLabel()],
+                        ['gear', 'Transmisi · kapasitas', $vehicle->transmission.' · '.$vehicle->capacity_label],
                         ['wallet', 'Deposit', $vehicle->deposit ? rupiah($vehicle->deposit) : 'Tanpa deposit'],
                         ['truck', 'Antar-jemput', $vehicle->deliveryLabel()],
                     ] as [$icon, $term, $value])
