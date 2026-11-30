@@ -23,6 +23,10 @@
                     <span>Mitra</span>
                     @if ($pendingPartnerCount)<span class="count bg-accent text-amber-950">{{ $pendingPartnerCount }}</span>@endif
                 </x-admin-nav-link>
+                <x-admin-nav-link :href="route('admin.claims.index')" :active="request()->routeIs('admin.claims.*')">
+                    <span>Sengketa klaim</span>
+                    @if ($disputedClaimCount)<span class="count bg-accent text-amber-950">{{ $disputedClaimCount }}</span>@endif
+                </x-admin-nav-link>
                 <x-admin-nav-link :href="route('home')">Ke situs</x-admin-nav-link>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

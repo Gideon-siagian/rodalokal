@@ -2,12 +2,13 @@
     <h1 class="text-[26px] text-brand-deep">Ringkasan</h1>
     <p class="text-sm text-muted">Antrean pemeriksaan yang perlu ditindaklanjuti.</p>
 
-    <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
         @foreach ([
             ['KTP menunggu', $stats['kyc_pending'], route('admin.kyc.index')],
             ['Mitra menunggu', $stats['partner_pending'], route('admin.partners.index')],
             ['Mitra ditangguhkan', $stats['partner_suspended'], route('admin.partners.index', ['status' => 'suspended'])],
             ['Pesanan tertahan KTP', $stats['held_bookings'], route('admin.kyc.index')],
+            ['Sengketa klaim', $stats['claims_disputed'], route('admin.claims.index')],
         ] as [$label, $value, $href])
             <a href="{{ $href }}" class="rounded-2xl bg-mint px-5 py-4 transition hover:ring-2 hover:ring-brand/30">
                 <span class="text-[13px] font-medium text-muted">{{ $label }}</span>

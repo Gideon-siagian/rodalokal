@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ClaimController as AdminClaimController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KycController as AdminKycController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
@@ -98,6 +99,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/mitra/{partner}', [AdminPartnerController::class, 'show'])->name('partners.show');
     Route::post('/mitra/{partner}/{aksi}', [AdminPartnerController::class, 'update'])
         ->whereIn('aksi', ['setujui', 'tolak', 'tangguhkan', 'aktifkan'])->name('partners.update');
+    Route::get('/klaim', [AdminClaimController::class, 'index'])->name('claims.index');
+    Route::get('/klaim/{claim}', [AdminClaimController::class, 'show'])->name('claims.show');
+    Route::post('/klaim/{claim}/putuskan', [AdminClaimController::class, 'decide'])->name('claims.decide');
 });
 
 require __DIR__.'/auth.php';
