@@ -44,6 +44,16 @@ class TampilanTest extends TestCase
         $this->get('/login')->assertSee('pelanggan@rodalokal.test');
     }
 
+    public function test_mitra_auth_pages_use_auth_layout(): void
+    {
+        foreach (['/mitra/login' => 'Masuk sebagai mitra rental', '/mitra/register' => 'Titik lokasi rental'] as $url => $text) {
+            $this->get($url)->assertOk()->assertSee('data-auth-layout', false)->assertSee($text);
+        }
+
+        $this->app['env'] = 'local';
+        $this->get('/mitra/login')->assertSee('mitra@rodalokal.test');
+    }
+
     public function test_mitra_layout_has_sidebar_with_partner_info(): void
     {
         $partner = \App\Models\Partner::factory()->create(['name' => 'Rental Uji Tampilan']);

@@ -1,24 +1,24 @@
-<x-guest-layout>
-    <h1 class="mb-1 text-xl font-bold">Masuk sebagai mitra rental</h1>
-    <p class="mb-5 text-sm text-gray-600">Kelola pesanan, armada, dan pelacakan kendaraanmu.</p>
+<x-auth-layout title="Masuk mitra" photo="toyota-innova-reborn" background="honda-adv-160" heading="Kelola rentalmu dari satu panel" note="Terima pesanan, atur armada, dan pantau posisi kendaraan yang sedang disewa.">
+    <p class="text-right text-sm">Belum jadi mitra? <a class="link" href="{{ route('mitra.register') }}">Daftar</a></p>
+    <x-auth-roles active="mitra" class="mt-4" />
+    <h1 class="mt-4 text-2xl">Masuk sebagai mitra rental</h1>
+    <p class="mt-1 text-sm text-muted">Kelola pesanan, armada, dan pelacakan kendaraanmu.</p>
 
-    <form method="POST" action="{{ route('mitra.login') }}" class="grid gap-4">
+    <form method="POST" action="{{ route('mitra.login') }}" class="mt-6 grid gap-4">
         @csrf
         <div>
             <x-input-label for="email" value="Email" />
-            <x-text-input id="email" class="mt-1 block w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
         <div>
             <x-input-label for="password" value="Kata sandi" />
-            <x-text-input id="password" class="mt-1 block w-full" type="password" name="password" required autocomplete="current-password" />
+            <x-text-input id="password" type="password" name="password" required autocomplete="current-password" />
         </div>
-        <label for="remember" class="inline-flex items-center gap-2 text-sm text-gray-600">
-            <input id="remember" type="checkbox" name="remember" class="rounded border-gray-300 text-brand focus:ring-brand"> Ingat saya
+        <label for="remember" class="inline-flex items-center gap-2 text-sm">
+            <input id="remember" type="checkbox" name="remember" class="rounded border-slate-300 text-brand focus:ring-brand"> Ingat saya
         </label>
-        <div class="flex items-center justify-between gap-3">
-            <a class="text-sm text-gray-600 underline" href="{{ route('mitra.register') }}">Belum jadi mitra? Daftar</a>
-            <x-primary-button>Masuk</x-primary-button>
-        </div>
+        <x-primary-button class="h-12 w-full">Masuk</x-primary-button>
     </form>
-</x-guest-layout>
+    <x-demo-accounts role="mitra" />
+</x-auth-layout>
