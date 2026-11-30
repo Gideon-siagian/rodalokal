@@ -86,6 +86,15 @@ class KycHoldTest extends TestCase
         }
     }
 
+    public function test_held_bookings_are_listed_after_acceptable_ones(): void
+    {
+        $vehicle = Vehicle::factory()->create();
+        $held = $this->heldBooking(['vehicle_id' => $vehicle->id, 'created_at' => now()->subHours(2)]);
+        $normal = Booking::factory()->create(['vehicle_id' => $vehicle->id, 'confirm_deadline' => now()->addMinutes(30)]);
+
+        $this->actingAs($vehicle->partner, 'partner')->get('/mitra')->assertSeeInOrder([$normal->code, $held->code]);
+    }
+
     public function test_views_show_waiting_for_kyc_texts(): void
     {
         $booking = $this->heldBooking();

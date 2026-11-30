@@ -14,7 +14,7 @@ class DashboardController extends MitraController
         $partner = $this->partner();
         $bookings = $partner->bookings()->with(['vehicle', 'user'])->latest()->get();
 
-        $pending = $bookings->where('status', BookingStatus::MenungguKonfirmasi)->sortBy('confirm_deadline');
+        $pending = $bookings->where('status', BookingStatus::MenungguKonfirmasi)->sortBy(fn (Booking $b) => [$b->confirm_deadline === null ? 1 : 0, $b->confirm_deadline?->timestamp ?? 0]);
         $returning = $bookings->where('status', BookingStatus::MenungguKonfirmasiKembali)->sortBy('return_requested_at');
         $running = $bookings->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan]);
         $history = $bookings->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan, BookingStatus::MenungguKonfirmasiKembali, BookingStatus::Selesai]);
