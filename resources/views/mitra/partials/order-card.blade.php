@@ -48,6 +48,9 @@
     @elseif (in_array($booking->status, BookingStatus::inRental(), true))
         <div class="flex flex-wrap gap-2 sm:col-start-2">
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'kembali']) }}" onsubmit="return confirm('Konfirmasi kendaraan sudah kembali dalam kondisi baik? Dana sewa akan dicairkan dan deposit dikembalikan.')">@csrf<button class="btn btn-sm">Konfirmasi kendaraan kembali</button></form>
+            @if ($booking->deposit > 0)
+                <a class="btn-out btn-sm" href="{{ route('mitra.claims.create', $booking) }}">Ada kerusakan</a>
+            @endif
             <a class="btn-out btn-sm" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
         </div>
     @endif

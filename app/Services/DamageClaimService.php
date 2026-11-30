@@ -29,47 +29,69 @@ class DamageClaimService
             throw new InvalidClaimAction('Pesanan ini sudah punya klaim kerusakan.');
         }
 
-        return DB::transaction(function () use ($booking, $amount, $description, $photos) {
-            $this->bookings->confirmReturn($booking, 'mitra');
-            $booking->update(['deposit_deduction' => 0, 'deposit_settled_at' => null]);
+        $created = DB::transaction(function () use ($booking, $amount, $description, $photos) {
+            $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($locked->status, BookingStatus::inRental(), true)) {
+                throw new InvalidClaimAction('Klaim hanya bisa diajukan saat mengonfirmasi pengembalian kendaraan.');
+            }
+            if ($locked->claim()->exists()) {
+                throw new InvalidClaimAction('Pesanan ini sudah punya klaim kerusakan.');
+            }
 
-            return $booking->claim()->create([
+            $this->bookings->confirmReturn($locked, 'mitra');
+            $locked->update(['deposit_deduction' => 0, 'deposit_settled_at' => null]);
+
+            return $locked->claim()->create([
                 'amount' => $amount,
                 'description' => $description,
                 'photos' => array_values($photos),
                 'status' => DamageClaimStatus::Diajukan,
             ]);
         });
+
+        $booking->refresh();
+
+        return $created;
     }
 
     public function accept(DamageClaim $claim): void
     {
-        $this->ensure($claim, DamageClaimStatus::Diajukan);
-        $this->approve($claim, DamageClaimStatus::DiterimaPelanggan);
+        DB::transaction(function () use ($claim) {
+            $locked = $this->lock($claim);
+            $this->ensure($locked, DamageClaimStatus::Diajukan);
+            $this->approve($locked, DamageClaimStatus::DiterimaPelanggan);
+        });
+        $claim->refresh();
     }
 
     public function dispute(DamageClaim $claim, string $note): void
     {
-        $this->ensure($claim, DamageClaimStatus::Diajukan);
-        $claim->update(['status' => DamageClaimStatus::Dibantah, 'customer_note' => $note, 'responded_at' => now()]);
+        DB::transaction(function () use ($claim, $note) {
+            $locked = $this->lock($claim);
+            $this->ensure($locked, DamageClaimStatus::Diajukan);
+            $locked->update(['status' => DamageClaimStatus::Dibantah, 'customer_note' => $note, 'responded_at' => now()]);
+        });
+        $claim->refresh();
     }
 
     public function decide(DamageClaim $claim, int $approvedAmount, string $note): void
     {
-        $this->ensure($claim, DamageClaimStatus::Dibantah);
-        if ($approvedAmount < 0 || $approvedAmount > $claim->amount) {
-            throw new InvalidClaimAction('Potongan harus antara Rp0 dan nilai klaim '.rupiah($claim->amount).'.');
-        }
-
         DB::transaction(function () use ($claim, $approvedAmount, $note) {
-            $claim->update([
+            $locked = $this->lock($claim);
+            $this->ensure($locked, DamageClaimStatus::Dibantah);
+            if ($approvedAmount < 0 || $approvedAmount > $locked->amount) {
+                throw new InvalidClaimAction('Potongan harus antara Rp0 dan nilai klaim '.rupiah($locked->amount).'.');
+            }
+
+            $locked->update([
                 'status' => DamageClaimStatus::Diputuskan,
                 'approved_amount' => $approvedAmount,
                 'admin_note' => $note,
                 'decided_at' => now(),
             ]);
-            $this->settle($claim);
+            $this->settle($locked);
         });
+        $claim->refresh();
     }
 
     public function autoAcceptExpired(): int
@@ -80,24 +102,33 @@ class DamageClaimService
             ->where('created_at', '<=', now()->subHours((int) config('rodalokal.claim_response_hours')))
             ->get()
             ->each(function (DamageClaim $claim) use (&$accepted) {
-                $claim->refresh();
-                if ($claim->status !== DamageClaimStatus::Diajukan) {
-                    return;
-                }
+                $done = DB::transaction(function () use ($claim) {
+                    $locked = $this->lock($claim);
+                    if ($locked->status !== DamageClaimStatus::Diajukan) {
+                        return false;
+                    }
 
-                $this->approve($claim, DamageClaimStatus::DiterimaOtomatis);
-                $accepted++;
+                    $this->approve($locked, DamageClaimStatus::DiterimaOtomatis);
+
+                    return true;
+                });
+                if ($done) {
+                    $accepted++;
+                }
             });
 
         return $accepted;
     }
 
+    private function lock(DamageClaim $claim): DamageClaim
+    {
+        return DamageClaim::whereKey($claim->id)->lockForUpdate()->firstOrFail();
+    }
+
     private function approve(DamageClaim $claim, DamageClaimStatus $status): void
     {
-        DB::transaction(function () use ($claim, $status) {
-            $claim->update(['status' => $status, 'approved_amount' => $claim->amount, 'responded_at' => now()]);
-            $this->settle($claim);
-        });
+        $claim->update(['status' => $status, 'approved_amount' => $claim->amount, 'responded_at' => now()]);
+        $this->settle($claim);
     }
 
     private function settle(DamageClaim $claim): void

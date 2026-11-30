@@ -63,6 +63,16 @@
             @empty
                 <p class="text-sm text-muted">Belum ada sewa yang berjalan.</p>
             @endforelse
+
+            @if ($claims->isNotEmpty())
+                <h2 class="mt-4 text-base font-bold">Klaim kerusakan <span class="font-medium text-muted">({{ $claims->count() }})</span></h2>
+                @foreach ($claims as $claim)
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white px-4 py-3 text-sm">
+                        <span><b>{{ $claim->booking->vehicle->model }}</b> · {{ $claim->booking->user->name }} · {{ rupiah($claim->amount) }} <span class="text-muted">· {{ $claim->booking->code }}</span></span>
+                        <span class="chip {{ $claim->status->chipClass() }}">{{ $claim->status->label() }}</span>
+                    </div>
+                @endforeach
+            @endif
         </section>
 
         <section class="grid content-start gap-3">
@@ -81,7 +91,7 @@
                                 <td>{{ $booking->vehicle->model }}</td>
                                 <td class="text-right">{{ rupiah($booking->subtotal + $booking->delivery_fee) }}</td>
                                 <td class="text-right">−{{ rupiah($booking->commission_amount) }}</td>
-                                <td class="text-right font-semibold">{{ rupiah($booking->partner_payout) }}</td>
+                                <td class="text-right font-semibold">{{ rupiah($booking->partner_payout + $booking->deposit_deduction) }}@if ($booking->deposit_deduction)<span class="block text-xs font-normal text-muted">termasuk potongan deposit {{ rupiah($booking->deposit_deduction) }}</span>@endif</td>
                                 <td>
                                     @if ($booking->payout_status === 'released')
                                         <span class="chip chip-ok">Dicairkan</span>

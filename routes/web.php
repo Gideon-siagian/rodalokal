@@ -6,12 +6,14 @@ use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClaimPhotoController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\KycFileController;
 use App\Http\Controllers\Mitra\AlertController as MitraAlertController;
 use App\Http\Controllers\Mitra\AuthController as MitraAuthController;
 use App\Http\Controllers\Mitra\BookingController as MitraBookingController;
 use App\Http\Controllers\Mitra\ChatController as MitraChatController;
+use App\Http\Controllers\Mitra\ClaimController as MitraClaimController;
 use App\Http\Controllers\Mitra\DashboardController as MitraDashboardController;
 use App\Http\Controllers\Mitra\ProfileController as MitraProfileController;
 use App\Http\Controllers\Mitra\TrackingController as MitraTrackingController;
@@ -30,6 +32,7 @@ Route::get('/bandingkan', [CompareController::class, 'index'])->name('compare.in
 Route::post('/bandingkan/{vehicle}', [CompareController::class, 'store'])->name('compare.add');
 Route::delete('/bandingkan/{vehicle}', [CompareController::class, 'destroy'])->name('compare.remove');
 Route::view('/kredit-foto', 'photo-credits')->name('photo-credits');
+Route::get('/klaim/{claim}/foto/{index}', ClaimPhotoController::class)->whereNumber('index')->name('claims.photo');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn () => redirect()->route('bookings.index'))->name('dashboard');
@@ -59,6 +62,8 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::middleware(['auth:partner', 'partner.not-suspended'])->group(function () {
         Route::post('/logout', [MitraAuthController::class, 'logout'])->name('logout');
         Route::get('/', [MitraDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/pesanan/{booking}/klaim', [MitraClaimController::class, 'create'])->name('claims.create');
+        Route::post('/pesanan/{booking}/klaim', [MitraClaimController::class, 'store'])->name('claims.store');
         Route::post('/pesanan/{booking}/{aksi}', [MitraBookingController::class, 'update'])->whereIn('aksi', ['terima', 'tolak', 'kembali'])->name('bookings.update');
         Route::get('/profil', [MitraProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profil', [MitraProfileController::class, 'update'])->name('profile.update');

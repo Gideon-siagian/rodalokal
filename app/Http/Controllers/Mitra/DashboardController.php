@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Mitra;
 
 use App\Enums\BookingStatus;
+use App\Enums\DamageClaimStatus;
 use App\Models\Booking;
+use App\Models\DamageClaim;
 use App\Models\Partner;
 use Illuminate\View\View;
 
@@ -30,10 +32,13 @@ class DashboardController extends MitraController
             'returning' => $returning,
             'running' => $running,
             'history' => $history,
+            'claims' => DamageClaim::whereHas('booking', fn ($q) => $q->where('partner_id', $partner->id))
+                ->whereIn('status', [DamageClaimStatus::Diajukan, DamageClaimStatus::Dibantah])
+                ->with(['booking.vehicle', 'booking.user'])->latest()->get(),
             'stats' => [
                 'count' => $thisMonth->count(),
                 'gmv' => $thisMonth->sum(fn (Booking $b) => $b->subtotal + $b->delivery_fee),
-                'net' => $thisMonth->sum('partner_payout'),
+                'net' => $thisMonth->sum(fn (Booking $b) => $b->partner_payout + $b->deposit_deduction),
                 'rating' => Partner::query()->withRatingStats()->find($partner->id)->ratingLabel(),
                 'acceptance' => $decided->count() ? round($accepted / $decided->count() * 100).'%' : '–',
             ],

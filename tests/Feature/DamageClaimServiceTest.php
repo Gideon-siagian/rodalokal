@@ -100,6 +100,17 @@ class DamageClaimServiceTest extends TestCase
         $this->assertNotNull($other->booking->fresh()->deposit_settled_at);
     }
 
+    public function test_stale_claim_cannot_be_accepted_after_dispute(): void
+    {
+        $claim = DamageClaim::factory()->create();
+        $stale = DamageClaim::find($claim->id);
+        $this->service()->dispute($claim, 'Kerusakan sudah ada sebelumnya.');
+
+        $this->assertThrows(fn () => $this->service()->accept($stale), InvalidClaimAction::class);
+        $this->assertSame(DamageClaimStatus::Dibantah, $claim->fresh()->status);
+        $this->assertNull($claim->booking->fresh()->deposit_settled_at);
+    }
+
     public function test_invalid_transitions(): void
     {
         $claim = DamageClaim::factory()->disputed()->create();
