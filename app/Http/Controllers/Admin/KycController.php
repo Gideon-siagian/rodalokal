@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\BookingStatus;
+use App\Exceptions\InvalidBookingTransition;
 use App\Exceptions\InvalidReviewAction;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -54,7 +55,7 @@ class KycController extends Controller
                 $cancelled = $review->reject($user, $reason);
                 $message = "KTP {$user->name} ditolak.".($cancelled ? " {$cancelled} pesanan menunggu dibatalkan dengan uang kembali 100%." : '');
             }
-        } catch (InvalidReviewAction $e) {
+        } catch (InvalidReviewAction|InvalidBookingTransition $e) {
             return back()->with('error', $e->getMessage());
         }
 

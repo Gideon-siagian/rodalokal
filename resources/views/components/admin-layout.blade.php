@@ -19,6 +19,10 @@
                     <span>Verifikasi KTP</span>
                     @if ($pendingKycCount)<span class="count bg-accent text-amber-950">{{ $pendingKycCount }}</span>@endif
                 </x-admin-nav-link>
+                <x-admin-nav-link :href="route('admin.partners.index')" :active="request()->routeIs('admin.partners.*')">
+                    <span>Mitra</span>
+                    @if ($pendingPartnerCount)<span class="count bg-accent text-amber-950">{{ $pendingPartnerCount }}</span>@endif
+                </x-admin-nav-link>
                 <x-admin-nav-link :href="route('home')">Ke situs</x-admin-nav-link>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

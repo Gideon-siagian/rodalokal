@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KycController as AdminKycController;
+use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
@@ -85,6 +86,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/kyc', [AdminKycController::class, 'index'])->name('kyc.index');
     Route::get('/kyc/{user}', [AdminKycController::class, 'show'])->name('kyc.show');
     Route::post('/kyc/{user}/{aksi}', [AdminKycController::class, 'update'])->whereIn('aksi', ['setujui', 'tolak'])->name('kyc.update');
+    Route::get('/mitra', [AdminPartnerController::class, 'index'])->name('partners.index');
+    Route::get('/mitra/{partner}', [AdminPartnerController::class, 'show'])->name('partners.show');
+    Route::post('/mitra/{partner}/{aksi}', [AdminPartnerController::class, 'update'])
+        ->whereIn('aksi', ['setujui', 'tolak', 'tangguhkan', 'aktifkan'])->name('partners.update');
 });
 
 require __DIR__.'/auth.php';
