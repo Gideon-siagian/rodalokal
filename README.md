@@ -39,6 +39,7 @@ php artisan gps:simulate       # posisi GPS palsu untuk sewa berjalan (opsional)
 |---|---|---|
 | Pelanggan | pelanggan@rodalokal.test | password |
 | Mitra (Kaliurang Motor, Yogyakarta) | mitra@rodalokal.test | password |
+| Admin | admin@rodalokal.test | password |
 
 Login mitra ada di `/mitra/login`. Semua nama rental, orang, dan nomor telepon di data contoh adalah fiktif.
 
@@ -78,6 +79,18 @@ Token untuk kendaraan lain dibuat mitra di menu Armada → Pasang GPS.
 
 Mitra mengatur nama, kontak, waktu balas, dan **titik lokasi** (geser pin atau "Pakai lokasi saya") di menu **Profil** (`/mitra/profil`). Titik wajib berada di dalam wilayah kota rental. Form daftar mitra juga memakai pemilih lokasi yang sama.
 
+## Panel admin
+
+Masuk sebagai `admin@rodalokal.test` / `password` lewat halaman **Masuk** biasa; admin langsung diarahkan ke `/admin`.
+
+- **Verifikasi KTP**: periksa foto KTP + selfie pelanggan. Pelanggan yang KTP-nya masih diperiksa tetap bisa memesan, tetapi rental baru bisa menerima pesanan setelah KTP disetujui. Bila ditolak (wajib dengan alasan), pesanan yang masih menunggu dibatalkan dengan uang kembali 100%. Data demo: "Sari Pelanggan Baru" (`sari@rodalokal.test`), dengan foto contoh, bukan KTP sungguhan.
+- **Mitra**: rental yang baru mendaftar berstatus *menunggu verifikasi*. Mereka bisa masuk dan menyiapkan armada, tetapi belum tampil di pencarian. Admin bisa menyetujui, menolak, menangguhkan (mitra langsung dikeluarkan dari panel), dan mengaktifkan lagi. Data demo: "Gili Scooter" (`gili@rodalokal.test`).
+- Akun admin tidak bisa dibuat dari web. Jadikan akun pelanggan sebagai admin dengan:
+
+```bash
+php artisan rodalokal:jadikan-admin email@contoh.com
+```
+
 ## Keamanan & privasi (sudah diterapkan)
 
 - Peta publik hanya menampilkan lokasi perkiraan (±400 m). Alamat, telepon, dan titik persis rental baru terbuka setelah pesanan dikonfirmasi.
@@ -102,7 +115,6 @@ php artisan test
 ## Catatan untuk tahap 2
 
 - Midtrans Sandbox untuk pembayaran sungguhan.
-- Panel admin: verifikasi KYC dan mitra (sekarang otomatis/simulasi).
 - Klaim kerusakan dan potongan deposit saat konfirmasi pengembalian.
 - Perintah kunci mesin ke alat GPS sungguhan lewat Traccar.
 - Notifikasi email/WhatsApp.

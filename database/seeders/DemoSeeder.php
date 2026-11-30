@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\BookingStatus;
+use App\Enums\PartnerStatus;
 use App\Models\Booking;
 use App\Models\City;
 use App\Models\GpsPosition;
@@ -12,6 +13,7 @@ use App\Models\Vehicle;
 use App\Services\PricingService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /** Data contoh. Semua nama rental, orang, dan nomor telepon adalah fiktif. */
 class DemoSeeder extends Seeder
@@ -157,6 +159,55 @@ class DemoSeeder extends Seeder
             'vehicle_id' => $returning->vehicle_id, 'booking_id' => $returning->id,
             'lat' => -7.7085, 'lng' => 110.4128, 'speed_kmh' => 0, 'recorded_at' => now()->subMinutes(5),
         ]);
+
+        // Tahap 2B: admin, pelanggan dengan KTP menunggu pemeriksaan, dan mitra baru menunggu verifikasi.
+        $admin = $customer('Admin Rodalokal', 'admin@rodalokal.test', '0812 0000 0001');
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $sari = User::create([
+            'name' => 'Sari Pelanggan Baru', 'email' => 'sari@rodalokal.test', 'password' => 'password',
+            'email_verified_at' => now(), 'phone' => '0813 5555 0400', 'kyc_status' => 'pending',
+        ]);
+        $sari->forceFill([
+            'ktp_path' => $this->sampleKycImage("kyc/{$sari->id}/ktp-contoh.png", 'CONTOH KTP - DATA PALSU'),
+            'selfie_path' => $this->sampleKycImage("kyc/{$sari->id}/selfie-contoh.png", 'CONTOH SELFIE - DATA PALSU'),
+        ])->save();
+        $this->booking($sari, $vehicles['AB 4821 KJ'], today()->addDays(4), today()->addDays(6), BookingStatus::MenungguKonfirmasi, [
+            'paid_at' => now()->subMinutes(10), 'confirm_deadline' => now()->addMinutes(50), 'created_at' => now()->subMinutes(10),
+        ]);
+
+        $gili = Partner::create([
+            'name' => 'Gili Scooter', 'email' => 'gili@rodalokal.test', 'password' => 'password', 'phone' => '0812 3000 4108',
+            'address' => 'Jl. Raya Senggigi Km 8, Batu Layar', 'area' => 'Batu Layar, Lombok Barat', 'city_id' => $cities['lombok']->id,
+            'lat' => -8.4700, 'lng' => 116.0430, 'since_year' => (int) now()->year, 'response_label' => '± 15 menit',
+            'status' => PartnerStatus::Pending,
+        ]);
+        foreach ([['Honda Scoopy', 'DR 7711 GS', 'honda-scoopy'], ['Honda BeAT', 'DR 7712 GS', 'honda-beat']] as [$model, $plate, $slug]) {
+            Vehicle::create([
+                'partner_id' => $gili->id, 'city_id' => $gili->city_id, 'type' => 'motor', 'model' => $model, 'year' => 2024,
+                'transmission' => 'Matic', 'capacity_label' => '2 orang', 'price_per_day' => 90000, 'deposit' => 0, 'delivery_fee' => 20000,
+                'with_driver' => false, 'plate' => $plate, 'features' => ['2 helm'], 'is_available' => true,
+                'photo_path' => "images/kendaraan/{$slug}.jpg",
+            ]);
+        }
+    }
+
+    /** Gambar contoh polos (bukan KTP sungguhan) untuk mencoba panel admin. */
+    private function sampleKycImage(string $path, string $text): string
+    {
+        $img = imagecreatetruecolor(640, 400);
+        imagefill($img, 0, 0, imagecolorallocate($img, 226, 243, 237));
+        $ink = imagecolorallocate($img, 8, 64, 47);
+        imagerectangle($img, 12, 12, 627, 387, $ink);
+        imagestring($img, 5, 40, 180, $text, $ink);
+        imagestring($img, 3, 40, 210, 'Data demo Rodalokal untuk mencoba panel admin.', $ink);
+
+        ob_start();
+        imagepng($img);
+        Storage::disk('local')->put($path, ob_get_clean());
+        imagedestroy($img);
+
+        return $path;
     }
 
     private function booking(User $user, Vehicle $vehicle, Carbon $start, Carbon $end, BookingStatus $status, array $extra = []): Booking

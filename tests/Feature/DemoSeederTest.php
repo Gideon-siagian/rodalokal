@@ -9,6 +9,7 @@ use App\Models\Partner;
 use App\Models\Vehicle;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class DemoSeederTest extends TestCase
@@ -20,10 +21,10 @@ class DemoSeederTest extends TestCase
         $this->seed(DemoSeeder::class);
 
         $this->assertSame(5, City::count());
-        $this->assertSame(7, Partner::count());
-        $this->assertSame(18, Vehicle::count());
+        $this->assertSame(8, Partner::count());
+        $this->assertSame(20, Vehicle::count());
         $this->assertSame(2, Booking::where('status', BookingStatus::Berjalan)->count());
-        $this->assertSame(1, Booking::where('status', BookingStatus::MenungguKonfirmasi)->count());
+        $this->assertSame(2, Booking::where('status', BookingStatus::MenungguKonfirmasi)->count());
         $this->assertSame(1, Booking::where('status', BookingStatus::MenungguKonfirmasiKembali)->count());
 
         foreach (City::all() as $city) {
@@ -38,6 +39,16 @@ class DemoSeederTest extends TestCase
         $this->get('/mitra')->assertOk()->assertSee('Rina Anggraini');
         $this->get('/mitra')->assertSee('Menunggu konfirmasi pengembalian')->assertSee('Konfirmasi kendaraan kembali');
         $this->get('/mitra/lacak')->assertOk()->assertSee('Agus Wibowo')->assertSee('Dewi Rahma');
+
+        $this->post('/mitra/logout');
+        $this->get(route('search', City::where('slug', 'lombok')->firstOrFail()))->assertDontSee('Gili Scooter');
+
+        // Middleware auth:partner menggeser guard bawaan dalam proses tes yang sama; kembalikan ke web.
+        Auth::shouldUse('web');
+        $this->post('/login', ['email' => 'admin@rodalokal.test', 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
+        $this->get('/admin/kyc')->assertOk()->assertSee('Sari Pelanggan Baru');
+        $this->get('/admin/mitra')->assertOk()->assertSee('Gili Scooter');
+        $this->post('/logout');
 
         $this->postJson('/api/gps/posisi', ['lat' => -7.75, 'lng' => 110.40, 'speed' => 30], ['X-Device-Token' => 'demo-token-vario'])->assertCreated();
     }
