@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\KycController as AdminKycController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
@@ -75,6 +77,14 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
         Route::get('/lacak/data', [MitraTrackingController::class, 'data'])->name('tracking.data');
         Route::post('/peringatan/{alert}/{aksi}', [MitraAlertController::class, 'update'])->whereIn('aksi', ['hubungi', 'kunci', 'aman'])->name('alerts.update');
     });
+});
+
+// Admin
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/kyc', [AdminKycController::class, 'index'])->name('kyc.index');
+    Route::get('/kyc/{user}', [AdminKycController::class, 'show'])->name('kyc.show');
+    Route::post('/kyc/{user}/{aksi}', [AdminKycController::class, 'update'])->whereIn('aksi', ['setujui', 'tolak'])->name('kyc.update');
 });
 
 require __DIR__.'/auth.php';

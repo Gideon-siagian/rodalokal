@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\User;
 use App\Services\BookingService;
 use App\Services\TrackingService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Str;
 
 Artisan::command('bookings:expire', function (BookingService $bookings) {
     $this->info($bookings->expireOverdue().' pesanan kedaluwarsa.');
@@ -16,6 +18,21 @@ Artisan::command('tracking:detect-signal-loss', function (TrackingService $track
 Artisan::command('bookings:auto-confirm-returns', function (BookingService $bookings) {
     $this->info($bookings->autoConfirmReturns().' pengembalian dikonfirmasi otomatis.');
 })->purpose('Konfirmasi otomatis pengembalian yang tidak dijawab mitra dalam batas waktu (default 24 jam).');
+
+Artisan::command('rodalokal:jadikan-admin {email}', function (string $email) {
+    $user = User::where('email', Str::lower($email))->first();
+
+    if (! $user) {
+        $this->error("Pengguna {$email} tidak ditemukan. Daftarkan akun pelanggan dulu.");
+
+        return 1;
+    }
+
+    $user->forceFill(['is_admin' => true])->save();
+    $this->info("{$user->name} ({$user->email}) sekarang admin.");
+
+    return 0;
+})->purpose('Jadikan akun pelanggan sebagai admin Rodalokal');
 
 Schedule::command('bookings:expire')->everyMinute()->withoutOverlapping();
 Schedule::command('tracking:detect-signal-loss')->everyMinute()->withoutOverlapping();

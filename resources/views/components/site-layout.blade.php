@@ -19,6 +19,9 @@
                 </x-nav-pill>
                 @auth
                     <x-nav-pill :href="route('bookings.index')" :active="request()->routeIs('bookings.*')">Pesanan saya</x-nav-pill>
+                    @if (auth()->user()->is_admin)
+                        <x-nav-pill :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">Admin</x-nav-pill>
+                    @endif
                 @endauth
                 <a href="{{ route('mitra.register') }}" class="whitespace-nowrap rounded-full border border-brand/40 bg-white/60 px-3.5 py-1.5 text-sm font-semibold text-brand-deep transition hover:border-brand hover:bg-white">Daftarkan rental</a>
             </nav>

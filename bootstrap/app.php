@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'partner.not-suspended' => \App\Http\Middleware\EnsurePartnerNotSuspended::class,
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('mitra', 'mitra/*') ? route('mitra.login') : route('login'));
         $middleware->redirectUsersTo(fn (Request $request) => $request->is('mitra', 'mitra/*') ? route('mitra.dashboard') : route('home'));

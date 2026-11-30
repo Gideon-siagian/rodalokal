@@ -113,7 +113,7 @@
 
                     @default
                         <div class="flex gap-3 rounded-xl bg-brand-soft px-4 py-3 text-sm"><x-icon name="refund" class="mt-0.5 text-brand" />
-                            <span>{{ $booking->cancel_reason ? $booking->cancel_reason.'.' : ($booking->status === BookingStatus::Ditolak ? 'Rental tidak bisa melayani tanggal ini.' : ($booking->status === BookingStatus::Kedaluwarsa ? 'Rental tidak menjawab dalam 60 menit.' : 'Pesanan dibatalkan.')) }}
+                            <span>{{ $booking->cancel_reason ? rtrim($booking->cancel_reason, '.').'.' : ($booking->status === BookingStatus::Ditolak ? 'Rental tidak bisa melayani tanggal ini.' : ($booking->status === BookingStatus::Kedaluwarsa ? 'Rental tidak menjawab dalam 60 menit.' : 'Pesanan dibatalkan.')) }}
                                 @if ($booking->refund_amount > 0)
                                     {{ rupiah($booking->refund_amount) }} ({{ $booking->refund_percent }}%) dikembalikan ke metode pembayaranmu dalam 1×24 jam.
                                 @else

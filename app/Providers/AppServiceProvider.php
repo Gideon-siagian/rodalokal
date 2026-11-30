@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\TrackingAlert;
+use App\Models\User;
 use App\Services\CompareList;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -32,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer(['components.vehicle-card', 'vehicles.show'], function ($view) {
             $view->with('compareIds', app(CompareList::class)->ids());
+        });
+
+        View::composer('components.admin-layout', function ($view) {
+            $view->with('pendingKycCount', User::where('kyc_status', 'pending')->count());
         });
 
         View::composer('components.mitra-layout', function ($view) {
