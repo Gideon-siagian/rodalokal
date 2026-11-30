@@ -1,6 +1,6 @@
 @props(['href', 'active' => false])
-<a href="{{ $href }}" @class([
-    'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-medium',
-    'bg-brand-soft font-semibold text-brand' => $active,
-    'text-muted hover:bg-slate-100 hover:text-ink' => ! $active,
+<a href="{{ $href }}" @if ($active) aria-current="page" @endif @class([
+    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold transition',
+    'text-brand underline decoration-2 underline-offset-[10px]' => $active,
+    'text-brand-deep hover:text-brand' => ! $active,
 ])>{{ $slot }}</a>

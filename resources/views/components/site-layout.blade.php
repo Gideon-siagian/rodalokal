@@ -6,32 +6,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title.' · ' : '' }}Rodalokal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <header class="sm:sticky sm:top-0 z-[1100] border-b border-line bg-white">
-        <div class="wrap flex min-h-16 flex-wrap items-center gap-x-5 gap-y-2 py-2">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-bold tracking-tight">
-                <x-logo class="text-brand" /> Rodalokal
-            </a>
-            <nav class="-mx-4 flex w-full gap-1 overflow-x-auto whitespace-nowrap px-4 text-sm sm:mx-0 sm:ml-auto sm:w-auto sm:flex-wrap sm:px-0" aria-label="Menu utama">
+    <header class="z-[1100] bg-brand-tint sm:sticky sm:top-0">
+        <div class="wrap flex min-h-[72px] flex-wrap items-center gap-x-6 gap-y-1 py-2">
+            <a href="{{ route('home') }}"><x-logo /></a>
+            <nav class="order-last -mx-4 flex w-full items-center gap-3 overflow-x-auto whitespace-nowrap px-4 pb-1 sm:order-none sm:mx-0 sm:ml-auto sm:w-auto sm:px-0 sm:pb-0" aria-label="Menu utama">
                 <x-nav-pill :href="route('home')" :active="request()->routeIs('search', 'vehicles.show', 'checkout.*')">Cari kendaraan</x-nav-pill>
                 <x-nav-pill :href="route('compare.index')" :active="request()->routeIs('compare.*')">
-                    <x-icon name="cols" /> Bandingkan
-                    @if ($compareVehicles->isNotEmpty())<span class="count">{{ $compareVehicles->count() }}</span>@endif
+                    Bandingkan @if ($compareVehicles->isNotEmpty())<span class="count">{{ $compareVehicles->count() }}</span>@endif
                 </x-nav-pill>
                 @auth
                     <x-nav-pill :href="route('bookings.index')" :active="request()->routeIs('bookings.*')">Pesanan saya</x-nav-pill>
-                    <x-nav-pill :href="route('profile.edit')" :active="request()->routeIs('profile.*')">{{ Str::before(auth()->user()->name, ' ') }}</x-nav-pill>
-                    <form method="POST" action="{{ route('logout') }}">@csrf<button class="rounded-lg px-3 py-2 font-medium text-muted hover:bg-slate-100">Keluar</button></form>
-                @else
-                    <x-nav-pill :href="route('login')">Masuk</x-nav-pill>
                 @endauth
-                <x-nav-pill :href="route('mitra.dashboard')">Mitra rental</x-nav-pill>
+                <a href="{{ route('mitra.register') }}" class="whitespace-nowrap rounded-full border border-brand/40 bg-white/60 px-3.5 py-1.5 text-sm font-semibold text-brand-deep transition hover:border-brand hover:bg-white">Daftarkan rental</a>
             </nav>
+            <div class="ml-auto flex items-center gap-3 sm:ml-0">
+                @auth
+                    <a href="{{ route('profile.edit') }}" class="text-sm font-semibold text-brand-deep hover:text-brand">{{ Str::before(auth()->user()->name, ' ') }}</a>
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-ghost btn-sm">Keluar</button></form>
+                @else
+                    <a class="btn btn-sm" href="{{ route('login') }}">Masuk</a>
+                @endauth
+            </div>
         </div>
     </header>
 
@@ -43,8 +41,23 @@
         @include('partials.compare-tray', ['items' => $compareVehicles])
     @endif
 
-    <footer class="mt-10 border-t border-line py-6 text-sm text-muted">
-        <div class="wrap">Rodalokal · marketplace sewa motor &amp; mobil dari rental lokal. Pembayaran dan pelacakan di versi ini masih simulasi. · <a class="link" href="{{ route('photo-credits') }}">Kredit foto</a></div>
+    <footer data-site-footer class="mt-14 bg-brand-deep py-10 text-sm text-brand-soft">
+        <div class="wrap grid gap-8 md:grid-cols-[1.2fr_2fr_1fr]">
+            <div>
+                <x-logo light />
+                <p class="mt-3 leading-relaxed">Marketplace sewa motor &amp; mobil dari rental lokal di Yogyakarta, Lombok, Malang–Batu, Bali, dan Labuan Bajo.</p>
+            </div>
+            <div>
+                <h4 class="mb-2 text-[15px] font-semibold text-white">Tentang</h4>
+                <p class="leading-relaxed">Rodalokal menghubungkan penyewa dengan rental lokal terverifikasi. Pembayaran ditahan sampai sewa selesai. Pembayaran dan pelacakan di versi ini masih simulasi.</p>
+                <a class="mt-2 inline-block font-semibold text-white hover:underline" href="{{ route('photo-credits') }}">Kredit foto</a>
+            </div>
+            <div>
+                <h4 class="mb-2 text-[15px] font-semibold text-white">Untuk rental</h4>
+                <a class="block py-0.5 hover:text-white" href="{{ route('mitra.register') }}">Daftar mitra</a>
+                <a class="block py-0.5 hover:text-white" href="{{ route('mitra.login') }}">Masuk panel mitra</a>
+            </div>
+        </div>
     </footer>
 </body>
 </html>
