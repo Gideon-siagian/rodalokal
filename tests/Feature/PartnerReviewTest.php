@@ -83,6 +83,19 @@ class PartnerReviewTest extends TestCase
         $this->assertGuest('partner');
     }
 
+    public function test_suspended_partner_gets_json_401_on_json_request(): void
+    {
+        $partner = Partner::factory()->create();
+        $this->actingAs($partner, 'partner');
+
+        app(PartnerReview::class)->suspend($partner, 'Pelanggaran aturan');
+
+        $this->getJson('/mitra/lacak/data')
+            ->assertStatus(401)
+            ->assertExactJson(['message' => 'Akun rental ditangguhkan: Pelanggaran aturan']);
+        $this->assertGuest('partner');
+    }
+
     public function test_rejected_partner_can_log_in_and_sees_reason(): void
     {
         Partner::factory()->create(['email' => 'tolak@rodalokal.test', 'status' => 'rejected', 'status_reason' => 'Alamat tidak ditemukan']);

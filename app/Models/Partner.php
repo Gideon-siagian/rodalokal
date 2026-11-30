@@ -64,6 +64,11 @@ class Partner extends Authenticatable
         return $avg ? number_format((float) $avg, 1, ',', '.') : 'Baru';
     }
 
+    public function suspensionMessage(): string
+    {
+        return 'Akun rental ditangguhkan'.($this->status_reason ? ': '.$this->status_reason : '.');
+    }
+
     /** False bila lokasi masih titik pusat kota bawaan pendaftaran (belum ada lokasi asli). */
     public function hasPreciseLocation(): bool
     {

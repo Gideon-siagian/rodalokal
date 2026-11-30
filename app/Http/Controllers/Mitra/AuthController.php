@@ -49,7 +49,7 @@ class AuthController extends Controller
         $partner = $guard->getLastAttempted();
 
         if ($partner->status === PartnerStatus::Suspended) {
-            return back()->withErrors(['email' => 'Akun rental ditangguhkan'.($partner->status_reason ? ': '.$partner->status_reason : '.')])->onlyInput('email');
+            return back()->withErrors(['email' => $partner->suspensionMessage()])->onlyInput('email');
         }
 
         RateLimiter::clear($key);

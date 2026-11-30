@@ -15,13 +15,17 @@ class EnsurePartnerNotSuspended
         $partner = Auth::guard('partner')->user();
 
         if ($partner && $partner->status === PartnerStatus::Suspended) {
-            $reason = $partner->status_reason;
+            $message = $partner->suspensionMessage();
             Auth::guard('partner')->logout();
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 401);
+            }
+
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('mitra.login')
-                ->withErrors(['email' => 'Akun rental ditangguhkan'.($reason ? ': '.$reason : '.')]);
+            return redirect()->route('mitra.login')->withErrors(['email' => $message]);
         }
 
         return $next($request);

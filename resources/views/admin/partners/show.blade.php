@@ -24,9 +24,17 @@
                 <p class="rounded-xl bg-amber-50 px-3 py-2 text-amber-800">Titik lokasi masih titik pusat kota (belum diatur mitra).</p>
             @endunless
         </section>
-        <section class="panel p-2" x-data="areaMap(@js(['lat' => $partner->lat, 'lng' => $partner->lng, 'exact' => true, 'label' => $partner->name]))">
-            <div x-ref="map" class="h-64 rounded-xl" role="region" aria-label="Lokasi {{ $partner->name }}"></div>
-        </section>
+        @if ($partner->hasPreciseLocation())
+            <section class="panel p-2" x-data="areaMap(@js(['lat' => $partner->lat, 'lng' => $partner->lng, 'exact' => true, 'label' => $partner->name]))">
+                <div x-ref="map" class="h-64 rounded-xl" role="region" aria-label="Lokasi {{ $partner->name }}"></div>
+            </section>
+        @else
+            <section class="panel p-2">
+                <div class="grid h-64 place-items-center rounded-2xl bg-mint">
+                    <p class="text-sm text-muted">Titik lokasi belum diatur mitra.</p>
+                </div>
+            </section>
+        @endif
     </div>
 
     <section class="mt-6">
