@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Mockup Rodalokal · hijau gaya asetkita</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#0B7A5C; --brand-dark:#075A44; --brand-deep:#08402F; --brand-soft:#E2F3ED; --brand-tint:#D3EBE1; --mint:#F1F8F5;
+  --ink:#0F2A22; --text:#1E2B27; --muted:#64748B; --line:#E2E8F0; --accent:#F2A516;
+}
+*{box-sizing:border-box} html{overflow-x:hidden}
+body{margin:0;background:#cfd8d4;font-family:Poppins,Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.frame-title{max-width:1340px;margin:28px auto 10px;padding:0 4px;font:700 12px/1 Poppins;letter-spacing:.12em;text-transform:uppercase;color:#3d4a45}
+.frame{max-width:1340px;margin:0 auto 8px;background:#fff;overflow:hidden;border:1px solid #b8c4bf}
+/* nav ala asetkita */
+.nav{background:var(--brand-tint);height:72px}
+.nav .in{max-width:1240px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:var(--brand-deep);letter-spacing:-.02em}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--brand);display:grid;place-items:center}
+.links{display:flex;align-items:center;gap:22px;font-size:14px;font-weight:600;color:var(--brand-deep)}
+.pill{border:1px solid #9cc7b6;border-radius:999px;padding:6px 14px;background:#fff8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);color:#fff;font:600 14px Poppins;border-radius:10px;padding:10px 22px;border:0}
+.btn:hover{background:var(--brand-dark)}
+.btn-out{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--brand);color:var(--brand);font:700 14px Poppins;border-radius:10px;padding:9px 18px;background:#fff}
+.btn-out:hover{background:var(--brand);color:#fff}
+/* hero banner ala asetkita */
+.hero{margin:0 56px;border-radius:0 0 28px 28px;position:relative;height:430px;background:#355 url('http://127.0.0.1:8000/images/kendaraan/honda-adv-160.jpg') center 60%/cover}
+.hero:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(8,64,47,.55),rgba(8,64,47,.1) 60%,transparent)}
+.hero h1{position:absolute;left:56px;top:62px;margin:0;color:#fff;font-size:46px;line-height:1.12;font-weight:800;max-width:560px;text-shadow:0 2px 18px rgba(0,0,0,.25);letter-spacing:-.02em}
+.searchcard{position:absolute;left:50%;bottom:-62px;transform:translateX(-50%);width:min(980px,88%);background:var(--brand-deep);border-radius:16px;padding:18px 20px 20px;color:#fff;box-shadow:0 18px 40px rgba(8,64,47,.25)}
+.searchcard h2{margin:0 0 12px;text-align:center;font-size:17px;font-weight:600}
+.searchrow{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;background:#fff;border-radius:10px;padding:6px;gap:0}
+.f{padding:6px 14px;border-right:1px solid var(--line);color:var(--text)}
+.f:nth-child(3){border:0}
+.f small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.f b{font-size:14px;font-weight:600}
+.searchrow .btn{border-radius:8px;padding:0 26px}
+.trust{max-width:1240px;margin:96px auto 0;padding:0 32px;display:flex;justify-content:center;gap:34px;font-size:13px;color:var(--muted)}
+.trust b{color:var(--brand-deep)}
+/* section */
+.sec{max-width:1240px;margin:0 auto;padding:40px 32px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.sec-head h2{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
+.sec-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;margin:18px 0 4px}
+.tab{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:#475569}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:18px}
+.card .ph{position:relative;height:180px;border-radius:14px;overflow:hidden;background:#e5ece9}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.card:hover .ph img{transform:scale(1.04)}
+.badge{position:absolute;left:10px;top:10px;background:#fff;color:var(--brand-deep);font-size:11px;font-weight:700;border-radius:999px;padding:3px 10px}
+.badge.full{background:#B42318;color:#fff}
+.plate{position:absolute;left:10px;bottom:10px;background:#111;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;outline:1px solid #111;border:1.5px solid #fff}
+.price{margin:12px 0 0;font-size:20px;font-weight:800;color:var(--ink)}
+.price small{font-size:13px;font-weight:500;color:var(--muted)}
+.name{font-weight:700;font-size:15px;margin-top:1px}
+.loc{font-size:13px;color:var(--muted);margin-top:2px}
+.hr{border:0;border-top:1px solid #cbd5e1;margin:10px 0 8px}
+.specs{display:flex;gap:14px;font-size:12.5px;color:#334155;align-items:center;flex-wrap:wrap}
+.specs span{display:inline-flex;gap:5px;align-items:center}
+.specs svg{width:15px;height:15px;stroke:var(--brand);fill:none;stroke-width:2}
+.cmp{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12.5px}
+.cmp label{display:flex;gap:6px;align-items:center;font-weight:600;color:#334155}
+.cmp input{accent-color:#0B7A5C}
+.cmp .r{color:var(--muted)}
+.cmp .r b{color:var(--accent)}
+.band{background:var(--mint)}
+.maprow{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;margin-top:18px}
+.map{border-radius:16px;min-height:330px;background:#dfe9e4 url('https://tile.openstreetmap.org/12/3290/2156.png') center/cover;position:relative;border:1px solid var(--line)}
+.mpin{position:absolute;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.mpin.on{background:var(--brand);color:#fff}
+.rentals{display:grid;gap:12px}
+.rental{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.rental b{display:block;font-size:15px}
+.rental span{font-size:13px;color:var(--muted)}
+.rental .rt{color:var(--brand);font-weight:700;white-space:nowrap}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px}
+.how div{background:#f1f5f9;border-radius:16px;padding:22px}
+.how i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;font-style:normal;font-weight:700;margin-bottom:12px}
+.how b{display:block;font-size:16px;margin-bottom:4px}
+.how p{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+footer{background:var(--brand-deep);color:#dcefe7;padding:34px 0}
+footer .in{max-width:1240px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:1.2fr 2fr 1fr;gap:30px;font-size:14px}
+footer .logo{color:#fff}
+footer h4{color:#fff;margin:4px 0 10px;font-size:15px}
+footer p{margin:0 0 8px;line-height:1.6}
+/* login ala asetkita */
+.auth{display:grid;grid-template-columns:3fr 9fr;height:640px}
+.auth-left{background:var(--brand);position:relative;overflow:hidden;padding:56px 36px}
+.auth-left h1{color:#fff;font-size:40px;line-height:1.15;margin:0;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.15)}
+.auth-left p{color:#d6efe5;font-size:14px;line-height:1.6;margin:14px 0 0}
+.auth-left .pic{position:absolute;left:28px;right:28px;bottom:28px;height:230px;border-radius:18px;overflow:hidden;border:4px solid rgba(255,255,255,.35)}
+.auth-left .pic img{width:100%;height:100%;object-fit:cover}
+.auth-right{position:relative;background:url('http://127.0.0.1:8000/images/kendaraan/toyota-rush.jpg') center/cover}
+.auth-right:before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.72)}
+.auth-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:62%;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);border:1px solid #e2e8f0;border-radius:22px;padding:48px 0;box-shadow:0 18px 50px rgba(15,42,34,.12)}
+.auth-card .top{position:absolute;top:18px;right:22px;font-size:13px;font-weight:500}
+.auth-card .top a{color:var(--brand);font-weight:700}
+.auth-card form{width:64%;margin:0 auto}
+.auth-card h2{font-size:24px;margin:0 0 4px;font-weight:700}
+.auth-card h2 b{color:var(--brand)}
+.auth-card .sub{color:var(--muted);font-size:14px;margin:0 0 22px}
+.lbl{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:16px 0 6px}
+.lbl a{color:var(--brand);font-weight:600;font-size:13px}
+.inp{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:10px;padding:0 14px;font:500 14px Poppins;background:#fff}
+.inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,122,92,.18)}
+.roles{display:flex;gap:8px;margin-bottom:6px}
+.roles span{font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:#475569}
+.roles span.on{background:var(--brand-soft);border-color:#a9d6c4;color:var(--brand-deep)}
+.demo{margin-top:16px;font-size:12px;color:#475569;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:8px 12px}
+/* mitra ala asetkita: sidebar */
+.mitra{display:grid;grid-template-columns:250px 1fr;min-height:620px}
+.side{background:var(--brand-tint);padding:22px 14px}
+.side .logo{font-size:19px;margin:0 8px 26px}
+.side a{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--brand-deep);margin-bottom:4px}
+.side a.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.side a:hover{background:#ffffff99}
+.cnt{background:#B42318;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.cnt.soft{background:var(--brand);}
+.side .help{margin-top:22px;background:#fff;border-radius:12px;padding:14px;font-size:12.5px;color:#475569;line-height:1.5}
+.side .help b{display:block;color:var(--brand-deep);font-size:13px;margin-bottom:4px}
+.main{padding:30px 34px;background:#fff}
+.main h1{color:var(--brand);font-size:26px;margin:0;font-weight:700}
+.main .hd{display:flex;justify-content:space-between;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}
+.stat{background:var(--mint);border-radius:14px;padding:16px 18px}
+.stat small{font-size:12.5px;color:var(--muted);font-weight:500}
+.stat b{display:block;font-size:22px;margin-top:2px;color:var(--ink)}
+.order{display:grid;grid-template-columns:96px 1fr auto;gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.order.new{border-left:4px solid var(--accent)}
+.order img{width:96px;height:72px;object-fit:cover;border-radius:10px}
+.order b{font-size:15px}
+.order .m{font-size:13px;color:var(--muted);margin-top:2px}
+.ok{color:#0F7A4F;font-weight:600}
+.timer{background:#FFF4D6;color:#8a5a00;font-weight:700;border-radius:999px;padding:3px 10px;font-size:12px}
+.act{display:flex;gap:8px;align-items:center}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:8px}
+.h3{font-size:16px;font-weight:700;margin:22px 0 12px;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="frame-title">1 · Beranda (pelanggan)</div>
+<div class="frame">
+  <div class="nav"><div class="in">
+    <a class="logo"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3"><circle cx="16" cy="16" r="12.5"/><circle cx="16" cy="16" r="3" fill="#fff"/><path d="M16 3.5V13M16 19v9.5M3.5 16H13M19 16h9.5" stroke-width="2.2"/></svg></span>rodalokal</a>
+    <div class="links"><a>Cari kendaraan</a><a>Bandingkan</a><a class="pill">Daftarkan rental</a><a class="btn" style="padding:8px 18px">Masuk</a></div>
+  </div></div>
+
+  <div class="hero">
+    <h1>Sewa motor &amp; mobil dari rental lokal, dalam sekejap.</h1>
+    <form class="searchcard" onsubmit="return false">
+      <h2>Bandingkan harga rental di sekitarmu, bayar aman lewat Rodalokal</h2>
+      <div class="searchrow">
+        <div class="f"><small>Kota</small><b>Yogyakarta</b></div>
+        <div class="f"><small>Tanggal ambil</small><b>Sen, 1 Des 2026</b></div>
+        <div class="f"><small>Tanggal kembali</small><b>Kam, 4 Des 2026</b></div>
+        <button class="btn">Cari kendaraan</button>
+      </div>
+    </form>
+  </div>
+  <div class="trust"><span><b>✓</b> Rental dicek legalitasnya</span><span><b>✓</b> Uang ditahan sampai sewa selesai</span><span><b>✓</b> 100% kembali jika rental batal</span></div>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>Rekomendasi di Yogyakarta</h2><p>8 kendaraan tersedia · 1–4 Des · 3 hari</p></div><a class="btn-out">Lihat di peta</a></div>
+    <div class="tabs"><span class="tab on">Semua</span><span class="tab">Motor</span><span class="tab">Mobil</span><span class="tab">Bisa diantar</span><span class="tab">Tanpa deposit</span><span class="tab">Dengan sopir</span></div>
+    <div class="grid">
+      <div class="card"><div class="ph"><img src="http://127.0.0.1:8000/images/kendaraan/honda-vario-125.jpg"><span class="badge">Motor</span><span class="plate">AB 48•• KJ</span></div>
+        <div class="price">Rp85.000 <small>/hari</small></div><div class="name">Honda Vario 125 · 2024</div><div class="loc">Kaliurang Motor · Ngaglik, Sleman · 10,7 km</div>
+        <hr class="hr"><div class="specs"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Matic</span><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/></svg>2 orang</span><span><svg viewBox="0 0 24 24"><path d="M3 7h13l5 5v5H3z"/></svg>Bisa diantar</span></div>
+        <div class="cmp"><label><input type="checkbox"> Bandingkan</label><span class="r"><b>★</b> 4,6 (9)</span></div></div>
+      <div class="card"><div class="ph"><img src="http://127.0.0.1:8000/images/kendaraan/yamaha-fazzio.jpg"><span class="badge">Motor</span><span class="plate">AB 29•• TY</span></div>
+        <div class="price">Rp95.000 <small>/hari</small></div><div class="name">Yamaha Fazzio · 2024</div><div class="loc">Kaliurang Motor · Ngaglik, Sleman · 10,7 km</div>
+        <hr class="hr"><div class="specs"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Matic</span><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/></svg>2 orang</span><span><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Tanpa deposit</span></div>
+        <div class="cmp"><label><input type="checkbox"> Bandingkan</label><span class="r"><b>★</b> 4,6 (9)</span></div></div>
+      <div class="card"><div class="ph"><img src="http://127.0.0.1:8000/images/kendaraan/toyota-innova-reborn.jpg"><span class="badge">Mobil + sopir</span><span class="plate">AB 15•• PL</span></div>
+        <div class="price">Rp750.000 <small>/hari</small></div><div class="name">Toyota Innova Reborn · 2022</div><div class="loc">Prawirotaman Rent · Mergangsan · 2,9 km</div>
+        <hr class="hr"><div class="specs"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Matic</span><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/></svg>7 kursi</span><span><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>BBM termasuk</span></div>
+        <div class="cmp"><label><input type="checkbox" checked> Bandingkan</label><span class="r"><b>★</b> 4,7 (7)</span></div></div>
+      <div class="card"><div class="ph"><img src="http://127.0.0.1:8000/images/kendaraan/toyota-avanza.jpg"><span class="badge">Mobil lepas kunci</span><span class="plate">AB 17•• UD</span></div>
+        <div class="price">Rp350.000 <small>/hari</small></div><div class="name">Toyota Avanza · 2023</div><div class="loc">Prawirotaman Rent · Mergangsan · 2,9 km</div>
+        <hr class="hr"><div class="specs"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Manual</span><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/></svg>7 kursi</span><span><svg viewBox="0 0 24 24"><path d="M3 7h13l5 5v5H3z"/></svg>Antar Rp50.000</span></div>
+        <div class="cmp"><label><input type="checkbox"> Bandingkan</label><span class="r"><b>★</b> 4,7 (7)</span></div></div>
+    </div>
+  </section>
+
+  <section class="band"><div class="sec">
+    <div class="sec-head"><div><h2>Rental terdekat di peta</h2><p>Klik label harga untuk melihat kendaraan dari rental itu</p></div><a class="btn-out">Buka di Google Maps</a></div>
+    <div class="maprow">
+      <div class="map"><span class="mpin on" style="left:52%;top:28%">Rp65rb</span><span class="mpin" style="left:38%;top:62%">Rp90rb</span></div>
+      <div class="rentals">
+        <div class="rental"><div><b>Kaliurang Motor</b><span>Ngaglik, Sleman · membalas ± 8 menit</span></div><span class="rt">★ 4,6</span></div>
+        <div class="rental"><div><b>Prawirotaman Rent</b><span>Mergangsan · membalas ± 15 menit</span></div><span class="rt">★ 4,7</span></div>
+        <div class="rental" style="background:var(--brand-soft);border-color:#a9d6c4"><div><b>Punya rental motor/mobil?</b><span>Daftar gratis, komisi 12% hanya saat ada pesanan.</span></div><a class="btn btn-sm">Daftar</a></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>Cara sewa di Rodalokal</h2><p>Tiga langkah, tanpa titip KTP fisik</p></div></div>
+    <div class="how">
+      <div><i>1</i><b>Cari &amp; bandingkan</b><p>Lihat harga dan lokasi rental di peta, centang "Bandingkan" untuk menjajarkan 2–3 rental.</p></div>
+      <div><i>2</i><b>Bayar aman</b><p>Uang ditahan platform. Kontak dan alamat rental terbuka setelah pesanan dikonfirmasi.</p></div>
+      <div><i>3</i><b>Ambil &amp; jalan</b><p>Serah terima dengan foto kondisi. Deposit kembali otomatis setelah kendaraan dikembalikan.</p></div>
+    </div>
+  </section>
+
+  <footer><div class="in">
+    <div><div class="logo" style="font-size:20px;margin-bottom:10px">rodalokal</div><p>Marketplace sewa motor &amp; mobil dari rental lokal di Yogyakarta, Lombok, Malang–Batu, Bali, dan Labuan Bajo.</p></div>
+    <div><h4>Tentang</h4><p>Rodalokal menghubungkan penyewa dengan rental lokal terverifikasi. Pembayaran ditahan sampai sewa selesai.</p><p>Kredit foto · Syarat &amp; ketentuan</p></div>
+    <div><h4>Untuk rental</h4><p>Daftar mitra</p><p>Masuk panel mitra</p></div>
+  </div></footer>
+</div>
+
+<div class="frame-title">2 · Masuk (pelanggan) — mitra memakai tata letak yang sama</div>
+<div class="frame">
+  <div class="nav"><div class="in">
+    <a class="logo"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3"><circle cx="16" cy="16" r="12.5"/><circle cx="16" cy="16" r="3" fill="#fff"/><path d="M16 3.5V13M16 19v9.5M3.5 16H13M19 16h9.5" stroke-width="2.2"/></svg></span>rodalokal</a>
+    <div class="links"><a>Cari kendaraan</a><a class="pill">Daftarkan rental</a></div>
+  </div></div>
+  <div class="auth">
+    <div class="auth-left">
+      <h1>Sewa kendaraan dari rental lokal dalam sekejap</h1>
+      <p>Bandingkan harga, lihat lokasi di peta, bayar aman.</p>
+      <div class="pic"><img src="http://127.0.0.1:8000/images/kendaraan/honda-scoopy.jpg"></div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="top">Belum punya akun? <a>Daftar sekarang</a></div>
+        <form onsubmit="return false">
+          <div class="roles"><span class="on">Pelanggan</span><span>Mitra rental</span></div>
+          <h2>Masuk sebagai pelanggan ke <b>rodalokal</b></h2>
+          <p class="sub">Pakai email yang kamu daftarkan.</p>
+          <div class="lbl">Email</div><input class="inp" value="pelanggan@rodalokal.test">
+          <div class="lbl">Kata sandi <a>Lupa kata sandi?</a></div><input class="inp" type="password" value="password">
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:14px 0 18px"><input type="checkbox" style="accent-color:#0B7A5C"> Ingat saya</label>
+          <button class="btn" style="width:100%;height:46px">Masuk</button>
+          <div class="demo">Akun demo: <b>pelanggan@rodalokal.test</b> / <b>password</b></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="frame-title">3 · Panel mitra — sidebar ala asetkita</div>
+<div class="frame">
+  <div class="mitra">
+    <aside class="side">
+      <div class="logo"><span class="logo-mark"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3"><circle cx="16" cy="16" r="12.5"/><circle cx="16" cy="16" r="3" fill="#fff"/></svg></span>rodalokal</div>
+      <a class="on">Pesanan <span class="cnt soft">2</span></a>
+      <a>Armada</a>
+      <a>Chat</a>
+      <a>Lacak armada <span class="cnt">1</span></a>
+      <a>Profil rental</a>
+      <a style="color:#64748B">Keluar</a>
+      <div class="help"><b>Kaliurang Motor</b>Ngaglik, Sleman · mitra sejak 2019 · komisi 12% dari nilai sewa</div>
+    </aside>
+    <main class="main">
+      <div class="hd"><h1>Pesanan</h1><a class="btn btn-sm">+ Tambah kendaraan</a></div>
+      <div class="stats">
+        <div class="stat"><small>Pesanan bulan ini</small><b>6</b></div>
+        <div class="stat"><small>Nilai sewa (GMV)</small><b>Rp2.105.000</b></div>
+        <div class="stat"><small>Pendapatan bersih</small><b>Rp1.852.400</b></div>
+        <div class="stat"><small>Rating · tingkat terima</small><b>4,6 · 100%</b></div>
+      </div>
+      <div class="h3">Pesanan masuk (1)</div>
+      <div class="order new"><img src="http://127.0.0.1:8000/images/kendaraan/honda-scoopy.jpg">
+        <div><b>Honda Scoopy</b> <span class="timer">Jawab dalam 42 menit</span><div class="m">Rina Anggraini · <span class="ok">KTP terverifikasi</span> · Sel, 1 Des – Kam, 3 Des · 2 hari · Ambil di lokasi</div><div class="m">Nilai sewa Rp160.000 · Komisi 12% −Rp19.200 · <b style="color:#0F2A22">Kamu terima Rp140.800</b></div></div>
+        <div class="act"><a class="btn btn-sm">Terima pesanan</a><a class="btn-out btn-sm" style="border-color:#B42318;color:#B42318">Tolak</a></div></div>
+      <div class="h3">Menunggu konfirmasi pengembalian (1)</div>
+      <div class="order"><img src="http://127.0.0.1:8000/images/kendaraan/yamaha-fazzio.jpg">
+        <div><b>Yamaha Fazzio</b><div class="m">Pelanggan Contoh 1 · dikembalikan 2 jam lalu · otomatis dikonfirmasi 1 Des 11.52</div></div>
+        <div class="act"><a class="btn btn-sm">Konfirmasi kendaraan kembali</a></div></div>
+    </main>
+  </div>
+</div>
+<div style="height:40px"></div>
+<script>
+function fit(){ document.body.style.minWidth='1340px'; document.body.style.zoom = Math.min(1, innerWidth/1340); }
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

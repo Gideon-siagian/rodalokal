@@ -1,184 +1,202 @@
-# Rodalokal: desain ulang tampilan "Lokal & tegas"
+# Rodalokal: perapian tampilan hijau ala asetkita
 
 Tanggal: 2026-11-30
-Status: disetujui pengguna (arah visual dan contoh tampilan dilihat di browser)
+Status: disetujui pengguna. Contoh tampilan sudah dilihat di browser (`mockup/v2.html`).
+
+> **Riwayat:** arah sebelumnya, "Lokal & tegas" (hitam-kuning), dibatalkan. Pengguna memilih tetap memakai desain hijau yang sudah ada, dirapikan supaya lebih proper, dengan tata letak meniru proyek asetkita (`D:\asetkita-gideon`).
 
 ## Tujuan
 
-Tampilan Rodalokal sekarang terasa seperti template:
-- login/daftar memakai Breeze bawaan dengan logo Laravel;
-- beranda memakai hero hijau mint dengan deretan lencana berikon;
-- kartu membulat besar dengan bayangan lembut dan tumpukan "pill" spesifikasi.
+Tetap memakai warna hijau Rodalokal, tetapi tampilannya dibuat lebih rapi dan lebih "jadi" dengan pola tata letak asetkita.
 
-Desain ulang ini memberi identitas sendiri yang diambil dari plat nomor dan rambu jalan Indonesia. Hasilnya harus terasa dibuat untuk produk ini, bukan hasil generator.
+**Hal yang dibereskan:**
+- login/daftar masih Breeze bawaan (logo Laravel, teks Inggris);
+- beranda belum punya banner;
+- kartu kendaraan berupa tumpukan pill;
+- header mitra hanya deretan pill.
 
-**Cakupan:** semua halaman pelanggan, semua halaman login/daftar/lupa sandi, dan seluruh panel mitra.
+**Cakupan:** semua halaman pelanggan, semua halaman akun (pelanggan & mitra), dan seluruh panel mitra.
 
-**Bukan cakupan:**
-- logika, data, rute, dan controller tidak berubah;
-- statistik dashboard mitra tetap memakai data yang sudah ada;
-- tidak ada fitur baru.
+**Bukan cakupan:** logika, data, rute, controller, dan fitur baru.
+
+## Pola asetkita yang diambil
+
+| asetkita | Rodalokal |
+|---|---|
+| Navbar biru muda `#CBDCEB`, logo kiri, tautan + tombol garis membulat "List your property" | Navbar hijau muda `brand-tint`, logo kiri, tautan + tombol garis membulat "Daftarkan rental" |
+| Banner foto lebar dengan sudut bawah membulat, kotak cari biru tua di atas banner | Banner foto kendaraan, sudut bawah membulat 28px, kotak cari hijau tua (`brand-deep`) yang menumpang di tepi bawah banner |
+| Kartu properti: foto membulat, harga besar di atas, nama tebal, lokasi kecil, garis, baris ikon spesifikasi | Kartu kendaraan dengan susunan yang sama |
+| Judul bagian kiri + tombol garis "Lihat Selengkapnya" kanan, bagian berlatar warna muda selang-seling | Sama, latar selang-seling `mint` |
+| Footer berwarna penuh | Footer `brand-deep`, tiga kolom |
+| Login: panel warna di kiri dengan judul putih besar + gambar, kanan foto latar dengan kartu putih transparan di tengah | Sama. Panel kiri hijau, gambar berupa foto kendaraan berbingkai |
+| Panel partner: sidebar kiri berwarna muda, menu dengan latar putih saat aktif | Sama, sidebar `brand-tint` |
+| Font Poppins | Poppins, self-host |
 
 ## Bahasa visual
 
-### Warna (token Tailwind, menggantikan token lama)
+### Token (Tailwind)
 
-| Token | Nilai | Pakai untuk |
+| Token | Nilai | Catatan |
 |---|---|---|
-| `paper` | `#F6F4EF` | latar halaman (putih-kertas hangat) |
-| `surface` | `#FFFFFF` | kartu, tabel, input |
-| `ink` | `#121417` | teks utama, tombol utama, header mitra |
-| `ink-2` | `#2A2E33` | teks sekunder kuat |
-| `muted` | `#5D636B` | keterangan |
-| `line` | `#E3DFD6` | garis pemisah, border kartu |
-| `line-2` | `#CFC9BD` | border input |
-| `plate` | `#FFC400` | aksen kuning plat: sorotan judul, menu aktif mitra, label "+ SOPIR", timer, cincin fokus |
-| `plate-ink` | `#1A1400` | teks di atas kuning |
-| `ok` / `warn` / `bad` | `#0F7A4F` / `#B45309` / `#B42318` | status saja, tidak dipakai sebagai warna merek |
-
-Hijau `brand` lama dihapus sebagai warna merek. Semua `bg-brand`, `text-brand`, `brand-soft`, dan `accent` diganti ke token baru, dengan ketentuan berikut:
-- tombol utama memakai `ink`;
-- penanda aktif dan sorotan memakai `plate`;
-- status sukses memakai `ok`.
-
-Penanda peta di `resources/css/app.css` (`.map-pill.is-active`, `.map-letter`, `.map-veh`) ikut berubah:
-- warna utama jadi `ink`;
-- kendaraan "siap" jadi `plate`;
-- merah peringatan tetap.
+| `brand` | `#0B7A5C` | tetap |
+| `brand-dark` | `#075A44` | hover tombol |
+| `brand-deep` | `#08402F` | baru: kotak cari, footer, judul gelap |
+| `brand-soft` | `#E2F3ED` | tetap |
+| `brand-tint` | `#D3EBE1` | baru: navbar, sidebar mitra |
+| `mint` | `#F1F8F5` | baru: latar bagian selang-seling, kotak statistik |
+| `ink` | `#0F2A22` | teks utama (hijau sangat gelap) |
+| `muted` | `#64748B` | |
+| `line` | `#E2E8F0` | |
+| `accent` | `#F2A516` | tetap: bintang, timer, tepi pesanan baru |
 
 ### Tipografi
 
-- Font: **Plus Jakarta Sans** (400–800), dipasang self-host lewat paket npm `@fontsource-variable/plus-jakarta-sans`, diimpor di `resources/js/app.js`. Tautan Google Fonts (Inter) dihapus dari semua layout.
-- Judul: tebal 800, `tracking` rapat (−0,02 sampai −0,035em), `text-balance`.
-- Label bagian ala rambu: 11–13px, huruf kapital, `letter-spacing` 0,08–0,14em, warna `muted`.
-- Angka harga dan statistik memakai `tabular-nums`.
+- Font **Poppins** (400/500/600/700/800), dipasang self-host dari paket npm `@fontsource/poppins` dan diimpor di `resources/js/app.js`.
+- Tautan Google Fonts dihapus dari semua layout.
 
 ### Bentuk
 
-- Radius standar 6px (`rounded-md`); badge/plat 3–4px. Tidak ada lagi `rounded-2xl`/`rounded-xl` untuk kartu dan panel.
-- Kartu: border 1px `line`, tanpa bayangan lembut. Saat hover, border berubah ke `ink`.
-- Tombol utama: latar `ink`, teks putih, tinggi 44px (kecil 34px). Tombol garis: border 1,5px `ink`, latar transparan.
-- Input: tinggi 46px, border 1,5px `line-2`. Saat fokus, border `ink` + cincin kuning `plate` 3px.
-- Ikon hanya dipakai bila menambah arti (peta, GPS, peringatan). Lencana kepercayaan berikon diganti teks bernomor 01/02/03.
+| Elemen | Ukuran |
+|---|---|
+| Tombol | radius 10px |
+| Kartu, panel, foto | radius 14–16px |
+| Kartu login | radius 22px |
+| Pill filter | radius penuh |
+| Bayangan | tipis (`shadow-soft` tetap) |
 
-### Logo
+## Komponen
 
-Komponen `x-logo` baru: plat hitam kecil berisi titik kuning dan tulisan "RODA" (huruf kapital, renggang), diikuti kata "lokal" tebal. Varian `inverse` (plat putih) dipakai di atas latar gelap: header mitra dan foto login. `application-logo` (logo Laravel) dihapus dan semua pemakaiannya diganti.
-
-## Komponen bersama
-
-- **`resources/css/app.css`:** kelas `.btn`, `.btn-ghost` (jadi tombol garis), `.btn-danger`, `.btn-sm`, `.link`, `.panel`, `.chip*`, `.plate`, `.field-label`, `.input`, `.tog`/`.tog-on`, dan `.count` ditulis ulang dengan token baru. Nama kelas tetap supaya view lain ikut berubah otomatis.
-- **Kelas baru:**
-  - `.kicker`: label kapital kecil;
-  - `.sec`: judul bagian dengan kotak kuning kecil;
-  - `.tag-plate`: label kuning seperti "+ SOPIR";
-  - `.table-plain`: tabel garis tipis dengan kepala kapital kecil.
+- **`x-logo`:** kotak hijau `brand` 34px (radius 10px) berisi ikon roda putih yang sudah ada, diikuti kata "rodalokal" (huruf kecil, tebal, `brand-deep`). Varian `light` dipakai di atas latar gelap (footer, panel login), dengan teks putih.
+- **Kelas `app.css`:**
+  - `.btn`: radius 10px, `font-semibold`.
+  - `.btn-out` (baru): garis `brand` 1,5px, teks `brand`, hover terisi.
+  - `.btn-ghost`: garis abu.
+  - `.tog`: pill radius penuh; `.tog-on` berlatar `brand`, teks putih.
+  - `.panel`: radius 16px, border, `shadow-soft`.
+  - `.section-head` (baru): baris judul + subjudul kiri, aksi kanan.
+  - `.band` (baru): latar `mint`.
+- **`x-icon`:** tambah ikon `gear` (transmisi), `users` (kapasitas), `truck` (antar), `wallet` (deposit), dan `star`.
 - **`x-site-layout`:**
-  - header setinggi 64px berlatar `paper`;
-  - menu teks dengan garis bawah `ink` untuk halaman aktif (bukan pill hijau);
-  - tombol "Masuk" bergaya tombol garis;
-  - "Mitra rental" diganti jadi "Untuk rental".
-  - Di layar sempit menu tetap bisa digulir mendatar, seperti sekarang.
-- **`x-mitra-layout`:**
-  - header hitam (`ink`) dengan logo inverse dan kata "mitra";
-  - menu aktif berlatar kuning `plate`;
-  - di kanan: nama rental + "Keluar";
-  - penghitung peringatan tetap merah.
-- **`x-nav-pill`:** dua gaya, `site` (garis bawah) dan `mitra` (blok kuning saat aktif).
+  - **Navbar** (`brand-tint`, tinggi 72px):
+    - kiri: logo;
+    - tautan: Cari kendaraan, Bandingkan (dengan penghitung), Pesanan saya (bila masuk);
+    - pill garis "Daftarkan rental" → `mitra.register`;
+    - kanan: tombol "Masuk" (tamu), atau nama + "Keluar" (pelanggan).
+  - **Footer** `brand-deep` tiga kolom:
+    - Rodalokal + kalimat kota layanan;
+    - Tentang + tautan Kredit foto;
+    - Untuk rental (Daftar mitra, Masuk panel mitra).
+  - Teks "Mitra rental" di navbar diganti "Daftarkan rental".
 - **`x-vehicle-card`:**
-  - foto 4:3 dengan plat di kiri bawah;
-  - label kuning "+ SOPIR" bila kendaraan dengan sopir;
-  - label hitam "PENUH" bila tidak bisa dipesan;
-  - baris judul berisi model dan tahun;
-  - satu paragraf meta: nama rental tebal, rating, jarak, dan spesifikasi dipisah "·" (bukan pill);
-  - baris harga dengan garis atas;
-  - kotak centang "Bandingkan".
-  - "/hari" tidak boleh turun baris.
-- **`x-status-chip`:** titik warna + teks status (bukan pill berlatar).
-- **`x-flash`:** strip dengan garis kiri tebal sesuai jenis (ok/warn/bad), latar putih.
-- **Footer situs:** tetap satu baris teks + tautan "Kredit foto", dengan gaya baru.
+  - foto 16:11 radius 14px dengan zoom halus saat hover;
+  - lencana putih membulat di kiri atas (`rentLabel()`) dan plat di kiri bawah;
+  - lencana merah "Penuh" bila tidak bisa dipesan;
+  - harga 20px tebal + "/hari";
+  - nama · tahun, lalu baris rental · area · jarak;
+  - garis, lalu ikon spesifikasi: transmisi, kapasitas, dan satu fitur (antar / tanpa deposit / BBM termasuk);
+  - baris bawah: "Bandingkan" (kotak centang) di kiri, ★ rating di kanan.
+- **`x-status-chip`, `x-flash`:** tetap, hanya mengikuti token baru.
 
 ## Halaman
 
-### Pelanggan
+### Beranda/pencarian
 
-- **Beranda/pencarian (`search/index`):**
-  - **Hero dua kolom:**
-    - kiri: label kota (kota aktif tebal), judul besar "Sewa motor & mobil langsung dari rental lokal." dengan sorotan kuning pada "rental lokal.", dan paragraf penjelas;
-    - kanan: foto kendaraan pertama yang punya foto di kota itu, dengan keterangan model · rental · harga.
-  - **Kotak cari:** satu bilah mendatar bergaris `ink` berisi kolom Kota | Ambil | Kembali dan tombol hitam "Cari kendaraan". Di layar sempit, kolom-kolom bertumpuk.
-  - **Pengganti lencana:** tiga poin bernomor (01 Rental terverifikasi, 02 Bayar ditahan dulu, 03 Batal, uang kembali).
-  - **Baris alat:** judul jumlah kendaraan + tanggal, filter jadi kotak centang teks, jenis jadi segmen hitam (Semua/Motor/Mobil), urutan tetap dropdown.
-  - **Kisi kartu + peta lengket di kanan:** seperti sekarang, dengan gaya baru.
-  - Semua perilaku Alpine/Leaflet yang ada tetap berjalan.
-- **Detail kendaraan (`vehicles/show`):**
-  - foto besar 21:9 dengan radius 6px;
-  - judul 800;
-  - blok spesifikasi jadi kisi bergaris (`border` + pemisah), bukan kotak-kotak berlatar;
-  - panel pesan di kanan memakai gaya panel baru;
-  - peta dan chat tetap.
-- **Bandingkan (`compare/index`):** tabel perbandingan dengan gaya `.table-plain`; sorotan "terbaik" memakai latar kuning muda, bukan hijau.
-- **Checkout, Pesanan saya, Detail pesanan:**
-  - garis waktu: langkah selesai jadi lingkaran `ink` bercentang, langkah aktif kuning;
-  - kotak info memakai strip bergaris kiri;
-  - ringkasan harga memakai `tabular-nums`.
-- **Profil pelanggan (Breeze `profile/*`):** ikut gaya panel/input/tombol baru lewat komponen Breeze yang ditata ulang (`primary-button`, `secondary-button`, `danger-button`, `text-input`, `input-label`).
-- **Kredit foto:** gaya baru.
+1. **Banner:**
+   - foto kendaraan pertama yang punya foto di hasil kota itu (`object-cover`); tanpa foto, latar `brand-deep`;
+   - gradasi hijau gelap dari kiri;
+   - judul putih "Sewa motor & mobil dari rental lokal, dalam sekejap.";
+   - sudut bawah 28px, menjorok dari tepi layar (`mx-4 lg:mx-14`).
+2. **Kotak cari `brand-deep`:**
+   - menumpang di tepi bawah banner;
+   - judul kecil "Bandingkan harga rental di sekitarmu, bayar aman lewat Rodalokal";
+   - baris putih berisi kolom Kota | Tanggal ambil | Tanggal kembali + tombol "Cari kendaraan";
+   - di ponsel, kolom-kolom bertumpuk.
+3. **Baris jaminan:** tiga butir bercentang (Rental dicek legalitasnya, Uang ditahan sampai sewa selesai, 100% kembali jika rental batal).
+4. **Bagian "Rekomendasi di {kota}":**
+   - subjudul jumlah + tanggal;
+   - pill filter (Semua/Motor/Mobil, Bisa diantar, Tanpa deposit, Lepas kunci, Dengan sopir) + urutan;
+   - di bawahnya kisi kartu 3 kolom dengan peta lengket di kanan.
+   - **Penyimpangan dari contoh, disengaja:** peta tetap di samping daftar, karena klik label harga di peta menyorot kartu rental itu, dan fitur ini sudah ada.
+   - Di ponsel, tombol Daftar/Peta tetap ada.
+5. **Bagian `band` "Rental di {kota}":**
+   - daftar rental dari hasil pencarian (nama, area, waktu balas, rating), diambil dari `$vehicles` tanpa query baru;
+   - kartu ajakan "Punya rental motor/mobil? Daftar" → `mitra.register`.
+6. **Bagian "Cara sewa di Rodalokal":** tiga kartu abu muda bernomor dalam kotak hijau. Isinya teks "Cara kerja" yang sudah ada.
 
-### Masuk/daftar
+### Detail kendaraan, bandingkan, checkout, pesanan, profil, kredit foto
 
-Layout tamu baru, dipakai `x-auth-layout`:
-- **Layar lebar:** dua kolom.
-  - Kiri: foto kendaraan penuh setinggi layar dengan gradasi gelap di bawah, logo inverse di kiri atas, dan judul pendek + kalimat penjelas di kiri bawah.
-  - Kanan: formulir di latar `paper` dengan label kapital kecil (mis. "Akun pelanggan"), judul besar, subjudul, input baru, tombol hitam selebar formulir, dan baris tautan pindah halaman di bawah garis.
-- **Layar sempit:** foto jadi pita 160px di atas formulir.
+Struktur tetap. Penyesuaian:
+- judul memakai Poppins tebal `ink`;
+- kotak spesifikasi detail memakai ikon baru;
+- tombol mengikuti `.btn`/`.btn-out`;
+- bagian berlatar `mint` bila ada kelompok informasi;
+- teks Breeze di profil diterjemahkan ke bahasa Indonesia.
 
-Halaman yang memakainya:
+### Akun (pelanggan & mitra): `x-auth-layout`
 
-| Halaman | Foto | Isi khusus |
-|---|---|---|
-| `auth/login` | Honda ADV 160 | — |
-| `auth/register` | Honda Scoopy | — |
-| `auth/forgot-password`, `reset-password`, `confirm-password`, `verify-email` | Honda Vario 125 | — |
-| `mitra/auth/login` | Toyota Innova | label "Panel mitra rental" |
-| `mitra/auth/register` | Toyota Avanza | Formulir lebih panjang (termasuk peta pemilih lokasi), jadi kolom kanan bisa digulir sementara foto tetap di tempat. |
+- Navbar ringkas di atas: logo + "Cari kendaraan" + pill "Daftarkan rental".
+- **Layar ≥ lg:** dua kolom 3:9.
+  - **Kiri:** panel `brand`. Isinya judul putih besar, kalimat pendek, dan foto kendaraan berbingkai putih transparan di bagian bawah.
+  - **Kanan:** foto kendaraan sebagai latar dengan lapisan putih 72%. Di tengahnya kartu putih 82% (blur, radius 22px) berisi:
+    - tautan pindah halaman di pojok kanan atas (mis. "Belum punya akun? Daftar sekarang");
+    - pilihan peran "Pelanggan | Mitra rental" (tautan ke halaman masuk masing-masing);
+    - judul "Masuk sebagai pelanggan ke **rodalokal**";
+    - formulir dan tombol hijau selebar formulir;
+    - kotak akun demo (hanya `app()->isLocal()`).
+- **Layar sempit:** panel kiri disembunyikan, kartu memenuhi lebar.
+- **Halaman dan fotonya:**
 
-Satu baris akun demo tampil di halaman masuk hanya bila `app()->isLocal()`, dalam kotak bergaris putus-putus:
-- pelanggan: `pelanggan@rodalokal.test` / `password`;
-- mitra: `mitra@rodalokal.test` / `password`.
+  | Halaman | Foto kiri | Foto latar |
+  |---|---|---|
+  | `auth/login` | Honda Scoopy | Toyota Rush |
+  | `auth/register` | Yamaha Fazzio | Toyota Avanza |
+  | `auth/forgot-password`, `reset-password`, `confirm-password`, `verify-email` | Honda Vario 125 | Mitsubishi Xpander |
+  | `mitra/auth/login` | Toyota Innova | Honda ADV 160 |
+  | `mitra/auth/register` | Toyota Hiace | Honda PCX 160 |
 
-Teks pada label, tombol, dan pesan error yang sudah ada dipertahankan kecuali yang diubah di spec ini.
+  Halaman daftar mitra memakai kartu yang lebih lebar dan bisa digulir, karena formulirnya panjang dan memuat peta.
+- Semua teks Breeze diterjemahkan ke bahasa Indonesia.
+- Logo Laravel dan layout Breeze yang tak terpakai dihapus.
 
-### Panel mitra
+### Panel mitra: `x-mitra-layout`
 
+- **Layar ≥ lg:** sidebar tetap di kiri, lebar 256px, `brand-tint`.
+  - Isi dari atas: logo, lalu menu Pesanan, Armada, Chat, Lacak armada (penghitung merah peringatan), Profil rental, dan Keluar.
+  - Menu aktif berlatar putih dengan bayangan tipis.
+  - Di bawah menu ada kotak putih berisi nama rental, area, mitra sejak, dan komisi.
+- **Layar sempit:** sidebar jadi bar atas `brand-tint` dengan logo dan menu yang bisa digulir mendatar.
+- **Konten:** latar putih, judul halaman hijau `brand` 26px, aksi utama di kanan judul.
 - **Dashboard:**
-  - nama rental + keterangan di atas;
-  - banner lokasi jadi strip bergaris kiri kuning;
-  - empat statistik yang ada (Pesanan bulan ini, Nilai sewa, Pendapatan bersih, Rating · tingkat terima) jadi satu bilah putih terbagi garis, dengan label kapital kecil dan angka 26px;
-  - bagian "Pesanan masuk", "Menunggu konfirmasi pengembalian", "Sedang berjalan", dan riwayat memakai judul `.sec`;
-  - kartu pesanan (`order-card`) jadi baris rapat: foto kecil, model + plat, penyewa + status KTP, tanggal, timer kuning sisa menit, nilai diterima rata kanan, dan tombol.
-- **Armada:** daftar jadi `.table-plain` dengan foto kecil, model/plat, harga, ketersediaan (tombol ubah), GPS, dan aksi. Formulir tambah/ubah memakai input baru.
-- **Lacak armada, Chat, Profil:** ikut gaya panel/tabel/tombol baru; peta tetap.
+  - empat statistik yang ada jadi kotak `mint`;
+  - "Pesanan masuk", "Menunggu konfirmasi pengembalian", "Sedang berjalan" memakai kartu pesanan baru: foto 96×72 di kiri, rincian di tengah, tombol di kanan;
+  - pesanan baru diberi tepi kiri `accent` dan timer pill amber;
+  - "Riwayat & pencairan" tetap tabel dengan gaya baru.
+- **Armada:** kisi kartu kendaraan ala kartu partner asetkita:
+  - foto dengan tombol "Ubah" di kiri atas foto;
+  - nama · tahun, plat, harga/hari, antar;
+  - status ketersediaan (tombol ubah);
+  - formulir GPS.
+- **Lacak, Chat, Profil:** struktur tetap, mengikuti token dan judul baru.
 
 ## Aksesibilitas dan responsif
 
-- Kontras teks memenuhi WCAG AA:
-  - `muted` di atas `paper` memenuhi 4,5:1;
-  - di atas kuning, teks yang dipakai selalu `plate-ink`.
-- Cincin fokus kuning terlihat di semua elemen interaktif.
-- `prefers-reduced-motion` tetap dihormati.
-- Diperiksa pada lebar 375px (ponsel), 768px, dan 1280px.
+- Kontras teks putih di atas foto dijaga dengan gradasi gelap.
+- Teks di atas `brand-tint`/`mint` memakai `ink`/`brand-deep`.
+- Fokus terlihat (cincin `brand`).
+- Diperiksa pada lebar 375px, 768px, dan 1280px.
 
 ## Pengujian
 
-- Semua tes yang ada (199) tetap lulus. Teks yang diuji dipertahankan, atau tesnya disesuaikan bila teksnya memang diganti di spec ini (mis. "Mitra rental" → "Untuk rental").
-- **Tes baru:**
-  - halaman masuk/daftar pelanggan & mitra tidak lagi memuat logo Laravel;
-  - semua halaman tersebut memuat logo Rodalokal;
-  - layout tidak lagi memuat `fonts.googleapis.com`;
-  - baris akun demo tampil hanya di lingkungan lokal.
-- **Pemeriksaan visual di browser:** beranda, detail, bandingkan, checkout, pesanan, masuk/daftar (pelanggan & mitra), dashboard/armada/lacak mitra, masing-masing pada 1280px dan 375px.
+- Semua tes yang ada (199) tetap lulus. Teks yang diuji dipertahankan atau tesnya disesuaikan bila memang diganti di spec ini.
+- **Tes baru (`tests/Feature/TampilanTest.php`):**
+  - navbar memuat "Daftarkan rental" dan tidak memuat `fonts.googleapis.com`;
+  - halaman akun pelanggan & mitra memakai `x-auth-layout`, berbahasa Indonesia, tanpa logo Laravel;
+  - akun demo hanya tampil di lingkungan lokal;
+  - panel mitra memuat sidebar dengan nama rental;
+  - banner beranda memuat foto kendaraan kota itu;
+  - kartu kendaraan menampilkan harga, ikon spesifikasi, dan lencana jenis sewa.
+- Pemeriksaan visual di browser untuk semua halaman utama pada 1280px dan 375px.
 
 ## Branch
 
-Pekerjaan dilakukan di branch baru `desain-ulang`, dibuat dari `tahap-2a`. Perubahan foto kendaraan yang belum di-commit dimasukkan sebagai commit pertama di branch itu, karena desain ulang bergantung padanya.
+Tetap di `desain-ulang`. Commit foto kendaraan sudah ada di sana. Spec ini menggantikan isi spec "Lokal & tegas" pada path yang sama.
