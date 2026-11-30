@@ -22,4 +22,16 @@ class TampilanTest extends TestCase
             ->assertDontSee('Mitra rental')
             ->assertDontSee('fonts.googleapis.com');
     }
+
+    public function test_mitra_layout_has_sidebar_with_partner_info(): void
+    {
+        $partner = \App\Models\Partner::factory()->create(['name' => 'Rental Uji Tampilan']);
+
+        $this->actingAs($partner, 'partner')->get('/mitra')
+            ->assertOk()
+            ->assertSee('data-mitra-sidebar', false)
+            ->assertSee('Rental Uji Tampilan')
+            ->assertSee('Profil rental')
+            ->assertDontSee('fonts.googleapis.com');
+    }
 }
