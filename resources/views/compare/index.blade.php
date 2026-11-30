@@ -1,7 +1,7 @@
 <x-site-layout title="Bandingkan rental">
     <div class="wrap grid gap-5 py-6">
         @if ($items->count() < 2)
-            <div class="grid justify-items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <div class="grid justify-items-center gap-2 rounded-2xl border border-dashed border-line bg-white p-10 text-center">
                 <h1 class="text-xl">Pilih minimal 2 kendaraan</h1>
                 <p class="text-muted">Centang "Bandingkan" di kartu kendaraan. Bisa dari rental yang berbeda, asalkan di kota yang sama.</p>
                 <a class="btn" href="{{ route('home') }}">Pilih kendaraan</a>
@@ -12,19 +12,19 @@
                 $cheap = $items[$best['cheap']];
                 $top = $best['rating'] !== null ? $items[$best['rating']] : null;
                 $near = $items[$best['near']];
-                $cell = fn (int $i, string $key) => $best[$key] === $i ? 'bg-emerald-50' : '';
+                $cell = fn (int $i, string $key) => $best[$key] === $i ? 'bg-brand-soft text-brand' : '';
             @endphp
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div class="grid gap-1">
-                    <h1 class="text-2xl sm:text-3xl">Bandingkan rental</h1>
+                    <h1 class="text-3xl">Bandingkan rental</h1>
                     <p class="text-muted">{{ $city->name }} · {{ $filters->start->translatedFormat('D, j M') }} – {{ $filters->end->translatedFormat('D, j M') }} ({{ $filters->days() }} hari). Harga total sudah termasuk biaya layanan.</p>
                 </div>
-                <a class="btn-ghost" href="{{ $filters->url($city) }}">+ Tambah kendaraan</a>
+                <a class="btn-out" href="{{ $filters->url($city) }}">+ Tambah kendaraan</a>
             </div>
 
             <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
                 <div class="grid content-start gap-2 rounded-2xl bg-brand-soft p-5">
-                    <h2 class="text-lg">Ringkasan</h2>
+                    <h2 class="text-xl">Ringkasan</h2>
                     <ul class="list-disc space-y-1 pl-5">
                         <li><b>{{ $cheap['letter'] }}. {{ $cheap['vehicle']->model }}</b> ({{ $cheap['vehicle']->partner->name }}) paling hemat: {{ rupiah($cheap['quote']->total) }} untuk {{ $filters->days() }} hari.</li>
                         @if ($top)
@@ -54,22 +54,22 @@
                                         </div>
                                         <div class="flex items-center gap-2">
                                             <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">{{ $item['letter'] }}</span>
-                                            <span><b>{{ $item['vehicle']->model }}</b><br><span class="font-normal text-muted">{{ $item['vehicle']->partner->name }}</span></span>
+                                            <span><b class="font-bold">{{ $item['vehicle']->model }}</b><br><span class="font-normal text-muted">{{ $item['vehicle']->partner->name }}</span></span>
                                         </div>
                                         <form method="POST" action="{{ route('compare.remove', $item['vehicle']) }}">
                                             @csrf @method('DELETE')
-                                            <button class="btn-ghost btn-sm" aria-label="Hapus {{ $item['vehicle']->model }} dari perbandingan">Hapus</button>
+                                            <button class="btn-out btn-sm" aria-label="Hapus {{ $item['vehicle']->model }} dari perbandingan">Hapus</button>
                                         </form>
                                     </div>
                                 </th>
                             @endforeach
                         </tr>
                     </thead>
-                    <tbody class="[&_td]:border-b [&_td]:border-line [&_td]:p-4 [&_td]:align-top [&_th]:sticky [&_th]:left-0 [&_th]:border-b [&_th]:border-line [&_th]:bg-white [&_th]:p-4 [&_th]:text-left [&_th]:font-medium [&_th]:text-muted">
+                    <tbody class="[&_td]:border-b [&_td]:border-line [&_td]:p-4 [&_td]:align-top [&_th]:sticky [&_th]:left-0 [&_th]:border-b [&_th]:border-line [&_th]:bg-mint [&_th]:p-4 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:text-muted">
                         <tr>
                             <th scope="row">Total {{ $filters->days() }} hari</th>
                             @foreach ($items as $i => $item)
-                                <td class="{{ $cell($i, 'cheap') }}"><b class="tabular-nums">{{ rupiah($item['quote']->total) }}</b> @if ($best['cheap'] === $i)<span class="chip chip-ok">Termurah</span>@endif</td>
+                                <td class="{{ $cell($i, 'cheap') }}"><b class="text-xl font-extrabold tabular-nums">{{ rupiah($item['quote']->total) }}</b> @if ($best['cheap'] === $i)<span class="chip chip-ok">Termurah</span>@endif</td>
                             @endforeach
                         </tr>
                         <tr>
@@ -79,7 +79,7 @@
                         <tr>
                             <th scope="row">Deposit</th>
                             @foreach ($items as $item)
-                                <td class="{{ $item['vehicle']->deposit === 0 ? 'bg-emerald-50' : '' }}">{{ $item['vehicle']->deposit ? rupiah($item['vehicle']->deposit).' (kembali)' : 'Tanpa deposit' }}</td>
+                                <td class="{{ $item['vehicle']->deposit === 0 ? 'bg-brand-soft text-brand' : '' }}">{{ $item['vehicle']->deposit ? rupiah($item['vehicle']->deposit).' (kembali)' : 'Tanpa deposit' }}</td>
                             @endforeach
                         </tr>
                         <tr>
@@ -100,7 +100,7 @@
                         </tr>
                         <tr>
                             <th scope="row">Antar-jemput</th>
-                            @foreach ($items as $item)<td class="{{ $item['vehicle']->delivery_fee === 0 ? 'bg-emerald-50' : '' }}">{{ $item['vehicle']->deliveryLabel() }}</td>@endforeach
+                            @foreach ($items as $item)<td class="{{ $item['vehicle']->delivery_fee === 0 ? 'bg-brand-soft text-brand' : '' }}">{{ $item['vehicle']->deliveryLabel() }}</td>@endforeach
                         </tr>
                         <tr>
                             <th scope="row">Jenis sewa</th>
