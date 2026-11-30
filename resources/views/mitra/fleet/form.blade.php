@@ -4,7 +4,7 @@
 @endphp
 <x-mitra-layout :title="$editing ? 'Ubah kendaraan' : 'Tambah kendaraan'">
     <a href="{{ route('mitra.vehicles.index') }}" class="link text-sm">← Armada</a>
-    <h1 class="mb-5 mt-2 text-2xl">{{ $editing ? 'Ubah '.$vehicle->model : 'Tambah kendaraan' }}</h1>
+    <h1 class="mb-5 mt-2 text-[26px] text-brand">{{ $editing ? 'Ubah '.$vehicle->model : 'Tambah kendaraan' }}</h1>
 
     <form method="POST" action="{{ $editing ? route('mitra.vehicles.update', $vehicle) : route('mitra.vehicles.store') }}"
         enctype="multipart/form-data"
@@ -17,7 +17,7 @@
             <legend class="field-label">Jenis kendaraan</legend>
             <div class="flex gap-2">
                 @foreach (['motor' => 'Motor', 'mobil' => 'Mobil'] as $value => $label)
-                    <label class="tog cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:text-brand">
+                    <label class="tog cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
                         <input type="radio" name="type" value="{{ $value }}" x-model="type" class="sr-only"> {{ $label }}
                     </label>
                 @endforeach
@@ -40,7 +40,7 @@
             <legend class="field-label">Antar-jemput</legend>
             <div class="flex flex-wrap gap-2">
                 @foreach (['tidak' => 'Tidak antar', 'gratis' => 'Gratis', 'bayar' => 'Berbayar'] as $value => $label)
-                    <label class="tog cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:text-brand">
+                    <label class="tog cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
                         <input type="radio" name="delivery_mode" value="{{ $value }}" x-model="delivery" class="sr-only"> {{ $label }}
                     </label>
                 @endforeach
@@ -63,7 +63,7 @@
             </div>
             <label>
                 <span class="field-label">Foto kendaraan (JPG/PNG/WebP, maks. 4 MB)</span>
-                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="text-sm"
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
                     @change="const f = $event.target.files[0]; if (f) preview = URL.createObjectURL(f)">
                 <span class="mt-1 block text-xs text-muted">Foto asli kendaraanmu, tampak samping atau depan, tanpa nomor plat terlihat jelas.</span>
                 <x-input-error :messages="$errors->get('photo')" class="mt-1" />

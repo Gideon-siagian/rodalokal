@@ -1,42 +1,48 @@
 @use('App\Enums\BookingStatus')
+@php($pending = $booking->status === BookingStatus::MenungguKonfirmasi)
 <div @class([
-    'grid gap-2 rounded-2xl border border-line bg-white p-4 shadow-soft',
-    'border-l-4 border-l-accent' => $booking->status === BookingStatus::MenungguKonfirmasi,
+    'grid gap-4 rounded-2xl border border-line bg-white p-3 sm:grid-cols-[96px_minmax(0,1fr)] xl:grid-cols-[96px_minmax(0,1fr)_auto] xl:items-center',
+    'border-l-4 border-l-accent' => $pending,
 ])>
-    <div class="flex flex-wrap items-center justify-between gap-2">
-        <b>{{ $booking->vehicle->model }} <span class="plate">{{ $booking->vehicle->maskedPlate() }}</span></b>
-        @if ($booking->status === BookingStatus::MenungguKonfirmasi)
-            <span class="chip chip-warn">Jawab dalam {{ $booking->minutesLeftToConfirm() }} menit</span>
-        @elseif ($booking->status === BookingStatus::Dikonfirmasi)
-            <span class="chip chip-brand">Siap diambil</span>
-        @else
-            <x-status-chip :status="$booking->status" />
+    <div class="relative hidden h-[72px] w-24 place-items-center overflow-hidden rounded-[10px] bg-brand-soft/60 text-brand sm:grid">
+        <x-vehicle-photo :vehicle="$booking->vehicle" icon-class="w-3/4" />
+    </div>
+    <div class="grid min-w-0 gap-1">
+        <div class="flex flex-wrap items-center gap-2">
+            <b class="text-[15px]">{{ $booking->vehicle->model }}</b> <span class="plate">{{ $booking->vehicle->maskedPlate() }}</span>
+            @if ($pending)
+                <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">Jawab dalam {{ $booking->minutesLeftToConfirm() }} menit</span>
+            @elseif ($booking->status === BookingStatus::Dikonfirmasi)
+                <span class="chip chip-brand">Siap diambil</span>
+            @else
+                <x-status-chip :status="$booking->status" />
+            @endif
+        </div>
+        <p class="text-[13px] text-muted">
+            <span class="text-ink">{{ $booking->user->name }}</span> · <span class="font-semibold text-emerald-700">KTP terverifikasi</span> · {{ $booking->code }} ·
+            {{ $booking->start_date->translatedFormat('D, j M') }} – {{ $booking->end_date->translatedFormat('D, j M') }} · {{ $booking->days }} hari ·
+            {{ $booking->deliver ? 'Diantar ke '.$booking->delivery_address : 'Ambil di lokasi' }}
+        </p>
+        @if ($booking->note)
+            <p class="text-[13px]">Catatan: {{ $booking->note }}</p>
+        @endif
+        <p class="text-[13px] tabular-nums text-muted">
+            Nilai sewa {{ rupiah($booking->subtotal + $booking->delivery_fee) }} · Komisi {{ (int) round(config('rodalokal.commission_rate') * 100) }}% −{{ rupiah($booking->commission_amount) }} ·
+            <b class="text-ink">Kamu terima {{ rupiah($booking->partner_payout) }}</b>
+        </p>
+        @if ($booking->status === BookingStatus::MenungguKonfirmasiKembali)
+            <p class="text-[13px]">Penyewa menandai sudah dikembalikan {{ $booking->return_requested_at->diffForHumans() }}. Bila tidak kamu konfirmasi, sistem mengonfirmasi otomatis {{ $booking->return_requested_at->copy()->addHours((int) config('rodalokal.return_auto_confirm_hours'))->translatedFormat('j M H.i') }}.</p>
         @endif
     </div>
-    <p class="text-sm">{{ $booking->user->name }} <span class="chip chip-ok">KTP terverifikasi</span> <span class="text-muted">· {{ $booking->code }}</span></p>
-    <p class="text-sm text-muted">
-        {{ $booking->start_date->translatedFormat('D, j M') }} – {{ $booking->end_date->translatedFormat('D, j M') }} · {{ $booking->days }} hari ·
-        {{ $booking->deliver ? 'Diantar ke '.$booking->delivery_address : 'Ambil di lokasi' }}
-    </p>
-    @if ($booking->note)
-        <p class="text-sm">Catatan: {{ $booking->note }}</p>
-    @endif
-    <p class="text-sm tabular-nums">
-        Nilai sewa {{ rupiah($booking->subtotal + $booking->delivery_fee) }} · Komisi {{ (int) round(config('rodalokal.commission_rate') * 100) }}% −{{ rupiah($booking->commission_amount) }} ·
-        <b>Kamu terima {{ rupiah($booking->partner_payout) }}</b>
-    </p>
-    @if ($booking->status === BookingStatus::MenungguKonfirmasi)
-        <div class="flex flex-wrap gap-2">
+    @if ($pending)
+        <div class="flex flex-wrap gap-2 sm:col-start-2 xl:col-start-auto">
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'terima']) }}">@csrf<button class="btn btn-sm">Terima pesanan</button></form>
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'tolak']) }}" onsubmit="return confirm('Tolak pesanan ini? Penyewa mendapat uang kembali 100%.')">@csrf<button class="btn-danger btn-sm">Tolak</button></form>
         </div>
     @elseif (in_array($booking->status, BookingStatus::inRental(), true))
-        @if ($booking->status === BookingStatus::MenungguKonfirmasiKembali)
-            <p class="text-sm">Penyewa menandai sudah dikembalikan {{ $booking->return_requested_at->diffForHumans() }}. Bila tidak kamu konfirmasi, sistem mengonfirmasi otomatis {{ $booking->return_requested_at->copy()->addHours((int) config('rodalokal.return_auto_confirm_hours'))->translatedFormat('j M H.i') }}.</p>
-        @endif
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2 sm:col-start-2 xl:col-start-auto">
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'kembali']) }}" onsubmit="return confirm('Konfirmasi kendaraan sudah kembali dalam kondisi baik? Dana sewa akan dicairkan dan deposit dikembalikan.')">@csrf<button class="btn btn-sm">Konfirmasi kendaraan kembali</button></form>
-            <a class="btn-ghost btn-sm" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
+            <a class="btn-out btn-sm" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
         </div>
     @endif
 </div>

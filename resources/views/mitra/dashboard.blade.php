@@ -1,50 +1,52 @@
 <x-mitra-layout title="Pesanan">
-    <div class="mb-5 grid gap-1">
-        <span class="text-sm text-muted">Dashboard mitra</span>
-        <h1 class="text-2xl">{{ $partner->name }}</h1>
-        <p class="text-sm text-muted">{{ $partner->area }} · mitra sejak {{ $partner->since_year }} · komisi platform {{ (int) round(config('rodalokal.commission_rate') * 100) }}% dari nilai sewa</p>
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="text-[26px] text-brand">Pesanan</h1>
+            <p class="text-sm text-muted">{{ $partner->name }} · {{ $partner->area }} · mitra sejak {{ $partner->since_year }} · komisi platform {{ (int) round(config('rodalokal.commission_rate') * 100) }}% dari nilai sewa</p>
+        </div>
+        <a class="btn" href="{{ route('mitra.vehicles.create') }}">+ Tambah kendaraan</a>
     </div>
 
     @unless ($partner->hasPreciseLocation())
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm" role="status">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm" role="status">
             <span><b>Lokasi rentalmu belum diatur.</b> Pelanggan belum bisa melihat petunjuk arah ke tempatmu.</span>
             <a class="btn btn-sm" href="{{ route('mitra.profile.edit') }}">Atur lokasi</a>
         </div>
     @endunless
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         @foreach ([
             'Pesanan bulan ini' => $stats['count'],
             'Nilai sewa (GMV)' => rupiah($stats['gmv']),
             'Pendapatan bersih' => rupiah($stats['net']),
             'Rating · tingkat terima' => $stats['rating'].' · '.$stats['acceptance'],
         ] as $label => $value)
-            <div class="panel grid gap-0.5 p-4">
-                <span class="text-xs font-medium text-muted">{{ $label }}</span>
-                <span class="text-xl font-bold tabular-nums">{{ $value }}</span>
+            <div class="rounded-2xl bg-mint px-5 py-4">
+                <span class="text-[13px] font-medium text-muted">{{ $label }}</span>
+                <span class="mt-0.5 block text-[22px] font-bold tabular-nums text-ink">{{ $value }}</span>
             </div>
         @endforeach
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section class="grid content-start gap-3">
-            <h2 class="text-lg">Pesanan masuk <span class="font-medium text-muted">({{ $pending->count() }})</span></h2>
+            <h2 class="text-base font-bold">Pesanan masuk <span class="font-medium text-muted">({{ $pending->count() }})</span></h2>
             @forelse ($pending as $booking)
                 @include('mitra.partials.order-card', ['booking' => $booking])
             @empty
-                <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-muted">
+                <div class="rounded-2xl bg-mint p-6 text-center text-sm text-muted">
                     Tidak ada pesanan yang menunggu. Pesanan baru muncul di sini dan harus dijawab dalam 60 menit.
                 </div>
             @endforelse
 
             @if ($returning->isNotEmpty())
-                <h2 class="mt-3 text-lg">Menunggu konfirmasi pengembalian <span class="font-medium text-muted">({{ $returning->count() }})</span></h2>
+                <h2 class="mt-3 text-base font-bold">Menunggu konfirmasi pengembalian <span class="font-medium text-muted">({{ $returning->count() }})</span></h2>
                 @foreach ($returning as $booking)
                     @include('mitra.partials.order-card', ['booking' => $booking])
                 @endforeach
             @endif
 
-            <h2 class="mt-3 text-lg">Sedang berjalan</h2>
+            <h2 class="mt-3 text-base font-bold">Sedang berjalan</h2>
             @forelse ($running as $booking)
                 @include('mitra.partials.order-card', ['booking' => $booking])
             @empty
@@ -53,10 +55,10 @@
         </section>
 
         <section class="grid content-start gap-3">
-            <h2 class="text-lg">Riwayat &amp; pencairan</h2>
+            <h2 class="text-base font-bold">Riwayat &amp; pencairan</h2>
             <div class="overflow-x-auto rounded-2xl border border-line bg-white shadow-soft">
                 <table class="w-full text-sm tabular-nums">
-                    <thead class="text-left text-xs text-muted">
+                    <thead class="bg-mint text-left text-xs text-muted">
                         <tr class="[&_th]:px-3 [&_th]:py-2.5">
                             <th>Kode</th><th>Unit</th><th class="text-right">Nilai sewa</th><th class="text-right">Komisi</th><th class="text-right">Diterima</th><th>Status</th>
                         </tr>
