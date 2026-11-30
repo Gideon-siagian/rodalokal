@@ -27,7 +27,7 @@
                 @endif
 
                 <section class="grid gap-3">
-                    <h2 class="flex items-center gap-2.5 text-lg"><span class="step-n">1</span> Data penyewa</h2>
+                    <h2 class="flex items-center gap-2.5 text-lg font-bold"><span class="step-n">1</span> Data penyewa</h2>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <label>
                             <span class="field-label">Nama lengkap (sesuai KTP)</span>
@@ -59,7 +59,7 @@
                 </section>
 
                 <section class="grid gap-3">
-                    <h2 class="flex items-center gap-2.5 text-lg"><span @class(['step-n', 'is-done' => $user->isKycVerified()])>2</span> Verifikasi identitas</h2>
+                    <h2 class="flex items-center gap-2.5 text-lg font-bold"><span @class(['step-n', 'is-done' => $user->isKycVerified()])>2</span> Verifikasi identitas</h2>
                     @if ($user->isKycVerified())
                         <div class="flex gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm"><x-icon name="check" class="mt-0.5 text-emerald-700" /> Identitasmu sudah terverifikasi.</div>
                     @else
@@ -67,12 +67,12 @@
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label class="grid gap-1 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm">
                                 <b>Foto KTP</b>
-                                <input type="file" name="ktp" accept="image/*" required class="text-xs">
+                                <input type="file" name="ktp" accept="image/*" required class="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
                                 <x-input-error :messages="$errors->get('ktp')" />
                             </label>
                             <label class="grid gap-1 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm">
                                 <b>Selfie dengan KTP</b>
-                                <input type="file" name="selfie" accept="image/*" required class="text-xs">
+                                <input type="file" name="selfie" accept="image/*" required class="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
                                 <x-input-error :messages="$errors->get('selfie')" />
                             </label>
                         </div>
@@ -80,7 +80,7 @@
                 </section>
 
                 <section class="grid gap-3">
-                    <h2 class="flex items-center gap-2.5 text-lg"><span class="step-n">3</span> Pembayaran</h2>
+                    <h2 class="flex items-center gap-2.5 text-lg font-bold"><span class="step-n">3</span> Pembayaran</h2>
                     <div class="grid gap-2">
                         @foreach (['qris' => ['QRIS', 'Semua e-wallet & m-banking'], 'va' => ['Virtual Account', 'BCA, BNI, BRI, Mandiri'], 'ewallet' => ['E-wallet', 'GoPay, OVO, DANA, ShopeePay']] as $value => [$label, $hint])
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-300 px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
@@ -101,7 +101,7 @@
                     </div>
                 </section>
 
-                <button class="btn-accent w-full py-3 text-base">Bayar <span x-text="rupiah(total)">{{ rupiah($quote->total) }}</span> (simulasi)</button>
+                <button class="btn h-12 w-full text-base">Bayar <span x-text="rupiah(total)">{{ rupiah($quote->total) }}</span> (simulasi)</button>
             </div>
 
             <aside class="panel grid gap-4 lg:sticky lg:top-24">

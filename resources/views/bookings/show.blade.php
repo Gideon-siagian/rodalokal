@@ -21,7 +21,7 @@
         <div class="mt-4 grid gap-7 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">
             <div class="panel grid gap-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h1 class="text-xl">Pesanan {{ $booking->code }}</h1>
+                    <h1 class="text-2xl">Pesanan {{ $booking->code }}</h1>
                     <x-status-chip :status="$booking->status" />
                 </div>
 
@@ -59,7 +59,7 @@
                             <b>Kontak rental sudah dibuka</b>
                             <span>{{ $partner->name }} · {{ $partner->address }}</span>
                             <span class="tabular-nums">WhatsApp/telepon: <b>{{ $partner->phone }}</b>
-                                <button type="button" class="btn-ghost btn-sm ml-1" @click="navigator.clipboard?.writeText(@js($partner->phone))?.then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
+                                <button type="button" class="btn-out btn-sm ml-1" @click="navigator.clipboard?.writeText(@js($partner->phone))?.then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
                             </span>
                         </div>
                         @if ($partner->hasPreciseLocation())
