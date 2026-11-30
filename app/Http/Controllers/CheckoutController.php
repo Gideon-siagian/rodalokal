@@ -10,6 +10,7 @@ use App\Services\PricingService;
 use App\Support\SearchFilters;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -17,6 +18,7 @@ class CheckoutController extends Controller
     public function create(Request $request, Vehicle $vehicle, PricingService $pricing): View
     {
         $vehicle->load(['city', 'partner']);
+        abort_unless($vehicle->partner->isActive(), 404);
         $filters = SearchFilters::fromRequest($request);
 
         return view('checkout.create', [
@@ -31,11 +33,17 @@ class CheckoutController extends Controller
 
     public function store(StoreBookingRequest $request, Vehicle $vehicle, BookingService $bookings): RedirectResponse
     {
+        abort_unless($vehicle->loadMissing('partner')->partner->isActive(), 404);
+
         $user = $request->user();
         $user->fill(['name' => $request->input('name'), 'phone' => $request->input('phone')]);
 
+        $oldFiles = [];
         if ($user->needsKycUpload() && $request->hasFile('ktp') && $request->hasFile('selfie')) {
-            $user->fill([
+            if ($user->isKycRejected()) {
+                $oldFiles = array_filter([$user->ktp_path, $user->selfie_path]);
+            }
+            $user->forceFill([
                 'ktp_path' => $request->file('ktp')->store("kyc/{$user->id}", 'local'),
                 'selfie_path' => $request->file('selfie')->store("kyc/{$user->id}", 'local'),
                 'kyc_status' => 'pending',
@@ -44,6 +52,12 @@ class CheckoutController extends Controller
             ]);
         }
         $user->save();
+
+        // Foto KTP/selfie yang ditolak tidak perlu disimpan lagi setelah yang baru tersimpan.
+        $obsolete = array_diff($oldFiles, [$user->ktp_path, $user->selfie_path]);
+        if ($obsolete !== []) {
+            Storage::disk('local')->delete(array_values($obsolete));
+        }
 
         try {
             $booking = $bookings->create($user, $vehicle, [

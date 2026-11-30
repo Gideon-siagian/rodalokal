@@ -23,6 +23,9 @@ class BookingService
      */
     public function create(User $user, Vehicle $vehicle, array $data): Booking
     {
+        if (! $vehicle->partner->isActive()) {
+            throw new BookingNotAllowed('Rental ini sedang tidak menerima pesanan.');
+        }
         if (! $vehicle->is_available) {
             throw new BookingNotAllowed('Kendaraan ini sedang tidak tersedia.');
         }
@@ -77,6 +80,9 @@ class BookingService
     public function accept(Booking $booking): void
     {
         $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
+        if (! $booking->partner->isActive()) {
+            throw new InvalidBookingTransition('Rentalmu belum aktif. Pesanan bisa diterima setelah diverifikasi admin.');
+        }
         if (! $booking->user->isKycVerified()) {
             throw new InvalidBookingTransition('KTP penyewa masih diperiksa admin. Pesanan bisa diterima setelah KTP disetujui.');
         }

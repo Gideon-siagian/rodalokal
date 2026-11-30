@@ -17,7 +17,7 @@ class Partner extends Authenticatable
 
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'address', 'area', 'city_id',
-        'lat', 'lng', 'since_year', 'response_label', 'status',
+        'lat', 'lng', 'since_year', 'response_label',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -62,6 +62,11 @@ class Partner extends Authenticatable
         $avg = $this->getAttribute('rating_avg');
 
         return $avg ? number_format((float) $avg, 1, ',', '.') : 'Baru';
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === PartnerStatus::Active;
     }
 
     public function suspensionMessage(): string

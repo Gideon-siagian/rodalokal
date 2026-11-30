@@ -14,7 +14,7 @@
         </div>
     @elseif ($partner->status === PartnerStatus::Rejected)
         <div class="mb-6 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
-            <b>Pendaftaran rental ditolak:</b> {{ $partner->status_reason }}. Hubungi admin untuk informasi lebih lanjut.
+            <b>Pendaftaran rental ditolak:</b> {{ rtrim($partner->status_reason, '.') }}. Hubungi admin untuk informasi lebih lanjut.
         </div>
     @endif
 

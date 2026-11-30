@@ -10,6 +10,7 @@ use App\Models\Vehicle;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DemoSeederTest extends TestCase
@@ -18,6 +19,7 @@ class DemoSeederTest extends TestCase
 
     public function test_demo_data_is_complete_and_usable(): void
     {
+        Storage::fake('local');
         $this->seed(DemoSeeder::class);
 
         $this->assertSame(5, City::count());

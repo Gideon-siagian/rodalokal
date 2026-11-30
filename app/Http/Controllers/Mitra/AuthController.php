@@ -53,7 +53,8 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($key);
-        $guard->login($partner, $request->boolean('remember'));
+        // Kredensial sudah terbukti benar; attempt() masuk sekaligus memperbarui hash sandi bila perlu.
+        $guard->attempt($credentials, $request->boolean('remember'));
         $request->session()->regenerate();
 
         $intended = $request->session()->pull('url.intended');
@@ -68,11 +69,8 @@ class AuthController extends Controller
 
     public function register(RegisterPartnerRequest $request): RedirectResponse
     {
-        $partner = Partner::create([
-            ...$request->validated(),
-            'since_year' => now()->year,
-            'status' => PartnerStatus::Pending,
-        ]);
+        $partner = new Partner($request->validated());
+        $partner->forceFill(['since_year' => now()->year, 'status' => PartnerStatus::Pending])->save();
 
         Auth::guard('partner')->login($partner);
         $request->session()->regenerate();

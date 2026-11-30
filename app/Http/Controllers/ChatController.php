@@ -12,7 +12,8 @@ class ChatController extends Controller
 {
     public function store(Request $request, Vehicle $vehicle, ContactMasker $masker): RedirectResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:500']]);
+        abort_unless($vehicle->loadMissing('partner')->partner->isActive(), 404);
+        $data =$request->validate(['body' => ['required', 'string', 'max:500']]);
 
         $message = Message::post($vehicle, $request->user(), 'user', $data['body'], $masker);
 

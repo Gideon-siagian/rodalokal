@@ -14,6 +14,7 @@ class VehicleController extends Controller
     public function show(Request $request, Vehicle $vehicle, PricingService $pricing): View
     {
         $vehicle->load(['city', 'partner' => fn ($q) => $q->withRatingStats()]);
+        abort_unless($vehicle->partner->isActive(), 404);
         $filters = SearchFilters::fromRequest($request);
         $deliver = $request->boolean('antar') && $vehicle->delivery_fee !== null;
         [$lat, $lng] = $vehicle->partner->approxPoint();

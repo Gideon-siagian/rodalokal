@@ -41,6 +41,30 @@ class KycFlowTest extends TestCase
         $this->assertSame(BookingStatus::MenungguKonfirmasi, Booking::firstOrFail()->status);
     }
 
+    public function test_reupload_after_rejection_deletes_old_files(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('kyc/old/ktp.jpg', 'x');
+        Storage::disk('local')->put('kyc/old/selfie.jpg', 'x');
+        $user = User::factory()->create([
+            'kyc_status' => 'rejected', 'kyc_rejection_reason' => 'Foto buram',
+            'ktp_path' => 'kyc/old/ktp.jpg', 'selfie_path' => 'kyc/old/selfie.jpg',
+        ]);
+
+        $this->actingAs($user)->post(route('checkout.store', Vehicle::factory()->create()), $this->payload([
+            'ktp' => UploadedFile::fake()->image('ktp.jpg'),
+            'selfie' => UploadedFile::fake()->image('selfie.jpg'),
+        ]))->assertSessionHasNoErrors();
+
+        $user->refresh();
+        Storage::disk('local')->assertMissing('kyc/old/ktp.jpg');
+        Storage::disk('local')->assertMissing('kyc/old/selfie.jpg');
+        Storage::disk('local')->assertExists($user->ktp_path);
+        Storage::disk('local')->assertExists($user->selfie_path);
+        $this->assertNotSame('kyc/old/ktp.jpg', $user->ktp_path);
+        $this->assertSame('pending', $user->kyc_status);
+    }
+
     public function test_pending_user_can_book_again_without_uploading(): void
     {
         $user = User::factory()->kycPending()->create();

@@ -26,6 +26,10 @@ class CompareList
     /** @return array{added: bool, message: ?string} */
     public function add(Vehicle $vehicle): array
     {
+        if (! $vehicle->loadMissing('partner')->partner->isActive()) {
+            return ['added' => false, 'message' => 'Kendaraan ini belum tersedia untuk dibandingkan.'];
+        }
+
         $ids = $this->ids();
         if (in_array($vehicle->id, $ids, true)) {
             return ['added' => true, 'message' => null];
@@ -69,6 +73,7 @@ class CompareList
 
         return Vehicle::with(['city', 'partner' => fn ($q) => $q->withRatingStats()])
             ->whereIn('id', $ids)
+            ->whereHas('partner', fn ($q) => $q->where('status', 'active'))
             ->get()
             ->sortBy(fn (Vehicle $v) => array_search($v->id, $ids, true))
             ->values();

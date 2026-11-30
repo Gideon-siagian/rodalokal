@@ -103,10 +103,12 @@ class DemoSeeder extends Seeder
             $vehicles[$plate] = $vehicle;
         }
 
-        $customer = fn (string $name, string $email, string $phone) => User::create([
-            'name' => $name, 'email' => $email, 'password' => 'password', 'email_verified_at' => now(),
-            'phone' => $phone, 'kyc_status' => 'verified', 'kyc_verified_at' => now(),
-        ]);
+        $customer = function (string $name, string $email, string $phone): User {
+            $user = new User(['name' => $name, 'email' => $email, 'password' => 'password', 'phone' => $phone]);
+            $user->forceFill(['email_verified_at' => now(), 'kyc_status' => 'verified', 'kyc_verified_at' => now()])->save();
+
+            return $user;
+        };
 
         $budi = $customer('Budi Santoso', 'pelanggan@rodalokal.test', '0812 1111 2222');
         $rina = $customer('Rina Anggraini', 'rina@contoh.test', '0813 5555 0101');
@@ -164,10 +166,8 @@ class DemoSeeder extends Seeder
         $admin = $customer('Admin Rodalokal', 'admin@rodalokal.test', '0812 0000 0001');
         $admin->forceFill(['is_admin' => true])->save();
 
-        $sari = User::create([
-            'name' => 'Sari Pelanggan Baru', 'email' => 'sari@rodalokal.test', 'password' => 'password',
-            'email_verified_at' => now(), 'phone' => '0813 5555 0400', 'kyc_status' => 'pending',
-        ]);
+        $sari = new User(['name' => 'Sari Pelanggan Baru', 'email' => 'sari@rodalokal.test', 'password' => 'password', 'phone' => '0813 5555 0400']);
+        $sari->forceFill(['email_verified_at' => now(), 'kyc_status' => 'pending'])->save();
         $sari->forceFill([
             'ktp_path' => $this->sampleKycImage("kyc/{$sari->id}/ktp-contoh.png", 'CONTOH KTP - DATA PALSU'),
             'selfie_path' => $this->sampleKycImage("kyc/{$sari->id}/selfie-contoh.png", 'CONTOH SELFIE - DATA PALSU'),
@@ -176,12 +176,12 @@ class DemoSeeder extends Seeder
             'paid_at' => now()->subMinutes(10), 'confirm_deadline' => now()->addMinutes(50), 'created_at' => now()->subMinutes(10),
         ]);
 
-        $gili = Partner::create([
+        $gili = new Partner([
             'name' => 'Gili Scooter', 'email' => 'gili@rodalokal.test', 'password' => 'password', 'phone' => '0812 3000 4108',
             'address' => 'Jl. Raya Senggigi Km 8, Batu Layar', 'area' => 'Batu Layar, Lombok Barat', 'city_id' => $cities['lombok']->id,
             'lat' => -8.4700, 'lng' => 116.0430, 'since_year' => (int) now()->year, 'response_label' => '± 15 menit',
-            'status' => PartnerStatus::Pending,
         ]);
+        $gili->forceFill(['status' => PartnerStatus::Pending])->save();
         foreach ([['Honda Scoopy', 'DR 7711 GS', 'honda-scoopy'], ['Honda BeAT', 'DR 7712 GS', 'honda-beat']] as [$model, $plate, $slug]) {
             Vehicle::create([
                 'partner_id' => $gili->id, 'city_id' => $gili->city_id, 'type' => 'motor', 'model' => $model, 'year' => 2024,

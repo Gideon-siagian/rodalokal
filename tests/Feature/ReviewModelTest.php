@@ -35,6 +35,16 @@ class ReviewModelTest extends TestCase
         $this->assertFalse($user->fresh()->is_admin);
     }
 
+    public function test_kyc_and_partner_status_are_not_mass_assignable(): void
+    {
+        $user = User::create(['name' => 'B', 'email' => 'b@contoh.test', 'password' => 'password', 'kyc_status' => 'verified']);
+        $this->assertNotSame('verified', $user->fresh()->kyc_status);
+        $this->assertTrue($user->fresh()->needsKycUpload());
+
+        $partner = (new Partner)->fill(['name' => 'Rental Uji', 'status' => 'active']);
+        $this->assertNull($partner->status);
+    }
+
     public function test_partner_status_is_an_enum_with_labels(): void
     {
         $partner = Partner::factory()->create(['status' => 'pending']);
