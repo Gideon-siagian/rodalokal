@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Enums\PartnerStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,8 @@ class Partner extends Authenticatable
             'lat' => 'float',
             'lng' => 'float',
             'since_year' => 'integer',
+            'status' => PartnerStatus::class,
+            'reviewed_at' => 'datetime',
         ];
     }
 

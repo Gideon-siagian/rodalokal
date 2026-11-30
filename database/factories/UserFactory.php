@@ -35,4 +35,14 @@ class UserFactory extends Factory
             'kyc_verified_at' => now(),
         ]);
     }
+
+    public function kycPending(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'phone' => '081234567890',
+            'kyc_status' => 'pending',
+            'ktp_path' => 'kyc/contoh/ktp.jpg',
+            'selfie_path' => 'kyc/contoh/selfie.jpg',
+        ]);
+    }
 }

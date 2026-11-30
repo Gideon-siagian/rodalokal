@@ -17,7 +17,7 @@ class Booking extends Model
         'code', 'user_id', 'vehicle_id', 'partner_id', 'start_date', 'end_date', 'days', 'deliver',
         'delivery_address', 'note', 'price_per_day', 'subtotal', 'delivery_fee', 'service_fee', 'total',
         'deposit', 'commission_rate', 'commission_amount', 'partner_payout', 'status', 'payment_method',
-        'paid_at', 'confirm_deadline', 'confirmed_at', 'handed_over_at', 'returned_at', 'return_requested_at', 'return_confirmed_by', 'cancelled_at',
+        'paid_at', 'confirm_deadline', 'confirmed_at', 'handed_over_at', 'returned_at', 'return_requested_at', 'return_confirmed_by', 'cancelled_at', 'cancel_reason',
         'refund_percent', 'refund_amount', 'payout_status', 'gps_consent_at', 'rating', 'review',
     ];
 
