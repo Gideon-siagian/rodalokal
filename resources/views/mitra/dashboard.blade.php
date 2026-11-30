@@ -28,7 +28,7 @@
         @endforeach
     </div>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <div class="mt-6 grid gap-6 2xl:grid-cols-[1.2fr_1fr]">
         <section class="grid content-start gap-3">
             <h2 class="text-base font-bold">Pesanan masuk <span class="font-medium text-muted">({{ $pending->count() }})</span></h2>
             @forelse ($pending as $booking)

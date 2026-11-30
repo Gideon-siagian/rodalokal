@@ -1,7 +1,7 @@
 @use('App\Enums\BookingStatus')
 @php($pending = $booking->status === BookingStatus::MenungguKonfirmasi)
 <div @class([
-    'grid gap-4 rounded-2xl border border-line bg-white p-3 sm:grid-cols-[96px_minmax(0,1fr)] xl:grid-cols-[96px_minmax(0,1fr)_auto] xl:items-center',
+    'grid gap-4 rounded-2xl border border-line bg-white p-3 sm:grid-cols-[96px_minmax(0,1fr)]',
     'border-l-4 border-l-accent' => $pending,
 ])>
     <div class="relative hidden h-[72px] w-24 place-items-center overflow-hidden rounded-[10px] bg-brand-soft/60 text-brand sm:grid">
@@ -35,12 +35,12 @@
         @endif
     </div>
     @if ($pending)
-        <div class="flex flex-wrap gap-2 sm:col-start-2 xl:col-start-auto">
+        <div class="flex flex-wrap gap-2 sm:col-start-2">
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'terima']) }}">@csrf<button class="btn btn-sm">Terima pesanan</button></form>
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'tolak']) }}" onsubmit="return confirm('Tolak pesanan ini? Penyewa mendapat uang kembali 100%.')">@csrf<button class="btn-danger btn-sm">Tolak</button></form>
         </div>
     @elseif (in_array($booking->status, BookingStatus::inRental(), true))
-        <div class="flex flex-wrap gap-2 sm:col-start-2 xl:col-start-auto">
+        <div class="flex flex-wrap gap-2 sm:col-start-2">
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'kembali']) }}" onsubmit="return confirm('Konfirmasi kendaraan sudah kembali dalam kondisi baik? Dana sewa akan dicairkan dan deposit dikembalikan.')">@csrf<button class="btn btn-sm">Konfirmasi kendaraan kembali</button></form>
             <a class="btn-out btn-sm" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
         </div>

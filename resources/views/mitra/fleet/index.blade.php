@@ -26,7 +26,7 @@
                 <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
                     <div class="relative grid aspect-[16/10] place-items-center overflow-hidden bg-brand-soft/60 text-brand">
                         <x-vehicle-photo :vehicle="$vehicle" icon-class="w-1/2" />
-                        <a class="btn btn-sm absolute left-3 top-3" href="{{ route('mitra.vehicles.edit', $vehicle) }}">Ubah</a>
+                        <a class="btn btn-sm absolute left-3 top-3" aria-label="Ubah {{ $vehicle->model }}" href="{{ route('mitra.vehicles.edit', $vehicle) }}">Ubah</a>
                         <span class="plate absolute bottom-3 left-3">{{ $vehicle->plate }}</span>
                     </div>
                     <div class="grid gap-2 p-4">
@@ -39,7 +39,7 @@
                             <form method="POST" action="{{ route('mitra.vehicles.toggle', $vehicle) }}">
                                 @csrf @method('PATCH')
                                 <button class="inline-flex items-center gap-2 text-sm font-semibold {{ $vehicle->is_available ? 'text-emerald-700' : 'text-red-700' }}" title="Ubah ketersediaan">
-                                    <span class="h-3.5 w-3.5 rounded {{ $vehicle->is_available ? 'bg-emerald-600' : 'bg-red-600' }}"></span>
+                                    <span aria-hidden="true" class="h-3.5 w-3.5 rounded {{ $vehicle->is_available ? 'bg-emerald-600' : 'bg-red-600' }}"></span>
                                     {{ $vehicle->is_available ? 'Tersedia' : 'Tidak tersedia' }}
                                 </button>
                             </form>
@@ -51,7 +51,7 @@
                         </div>
                         <form method="POST" action="{{ route('mitra.vehicles.gps', $vehicle) }}" class="flex items-center gap-2 border-t border-line pt-3">
                             @csrf
-                            <input name="gps_device_id" class="input py-2 text-xs" placeholder="ID perangkat GPS" value="{{ $vehicle->gps_device_id }}" required aria-label="ID perangkat GPS {{ $vehicle->model }}">
+                            <input name="gps_device_id" class="input min-w-0 py-2 text-xs" placeholder="ID perangkat GPS" value="{{ $vehicle->gps_device_id }}" required aria-label="ID perangkat GPS {{ $vehicle->model }}">
                             <button class="btn-out btn-sm whitespace-nowrap">{{ $vehicle->gps_device_id ? 'Buat token baru' : 'Pasang GPS' }}</button>
                         </form>
                     </div>

@@ -38,7 +38,7 @@
 
     <div class="lg:pl-64">
         <x-flash />
-        <main class="px-4 py-7 sm:px-8 lg:px-10">{{ $slot }}</main>
+        <main class="px-4 py-7 sm:px-8 lg:px-10"><div class="mx-auto max-w-[1400px]">{{ $slot }}</div></main>
     </div>
 </body>
 </html>

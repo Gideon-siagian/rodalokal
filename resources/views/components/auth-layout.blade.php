@@ -21,7 +21,7 @@
 
     <div data-auth-layout class="lg:grid lg:min-h-[calc(100vh-72px)] lg:grid-cols-[3fr_9fr]">
         <aside class="relative hidden overflow-hidden bg-brand px-9 pb-72 pt-14 lg:block">
-            <h1 class="text-[38px] font-extrabold leading-[1.15] text-white drop-shadow">{{ $heading }}</h1>
+            <p class="text-[38px] font-extrabold leading-[1.15] text-white drop-shadow">{{ $heading }}</p>
             @if ($note)<p class="mt-3.5 text-sm leading-relaxed text-brand-soft">{{ $note }}</p>@endif
             <div class="absolute inset-x-7 bottom-7 h-56 overflow-hidden rounded-[18px] border-4 border-white/35">
                 <img src="{{ asset('images/kendaraan/'.$photo.'.jpg') }}" alt="" class="h-full w-full object-cover">

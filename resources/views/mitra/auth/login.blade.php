@@ -14,6 +14,7 @@
         <div>
             <x-input-label for="password" value="Kata sandi" />
             <x-text-input id="password" type="password" name="password" required autocomplete="current-password" />
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
         <label for="remember" class="inline-flex items-center gap-2 text-sm">
             <input id="remember" type="checkbox" name="remember" class="rounded border-slate-300 text-brand focus:ring-brand"> Ingat saya

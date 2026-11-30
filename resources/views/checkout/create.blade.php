@@ -65,12 +65,12 @@
                     @else
                         <p class="text-sm text-muted">Cukup sekali untuk semua sewa berikutnya. Rental hanya melihat nama dan status terverifikasi, bukan foto KTP-mu.</p>
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <label class="grid gap-1 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm">
+                            <label class="grid gap-1 rounded-xl border-2 border-dashed border-line p-3 text-sm">
                                 <b>Foto KTP</b>
                                 <input type="file" name="ktp" accept="image/*" required class="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
                                 <x-input-error :messages="$errors->get('ktp')" />
                             </label>
-                            <label class="grid gap-1 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm">
+                            <label class="grid gap-1 rounded-xl border-2 border-dashed border-line p-3 text-sm">
                                 <b>Selfie dengan KTP</b>
                                 <input type="file" name="selfie" accept="image/*" required class="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
                                 <x-input-error :messages="$errors->get('selfie')" />
@@ -83,7 +83,7 @@
                     <h2 class="flex items-center gap-2.5 text-lg font-bold"><span class="step-n">3</span> Pembayaran</h2>
                     <div class="grid gap-2">
                         @foreach (['qris' => ['QRIS', 'Semua e-wallet & m-banking'], 'va' => ['Virtual Account', 'BCA, BNI, BRI, Mandiri'], 'ewallet' => ['E-wallet', 'GoPay, OVO, DANA, ShopeePay']] as $value => [$label, $hint])
-                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-300 px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
                                 <input type="radio" name="payment_method" value="{{ $value }}" @checked(old('payment_method') === $value) class="text-brand focus:ring-brand" required>
                                 <span><b>{{ $label }}</b><br><span class="text-sm text-muted">{{ $hint }}</span></span>
                             </label>
