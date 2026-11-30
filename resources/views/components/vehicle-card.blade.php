@@ -21,6 +21,7 @@
     </div>
     <div class="flex flex-1 flex-col px-1 pt-3">
         <p class="text-xl font-extrabold tabular-nums text-ink">{{ rupiah($vehicle->price_per_day) }} <span class="text-[13px] font-medium text-muted">/hari</span></p>
+        <p class="text-xs tabular-nums text-muted">{{ $days }} hari {{ rupiah($vehicle->price_per_day * $days) }}</p>
         <a href="{{ route('vehicles.show', $vehicle) }}" class="mt-0.5 text-[15px] font-bold after:absolute after:inset-0 after:content-['']">{{ $vehicle->model }} · {{ $vehicle->year }}</a>
         <p class="mt-0.5 text-[13px] text-muted">{{ $partner->name }} · {{ $partner->area }} · {{ km($vehicle->distance_km) }}</p>
         <hr class="my-2.5 border-slate-300">
