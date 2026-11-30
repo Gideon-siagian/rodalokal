@@ -59,10 +59,15 @@
                 </section>
 
                 <section class="grid gap-3">
-                    <h2 class="flex items-center gap-2.5 text-lg font-bold"><span @class(['step-n', 'is-done' => $user->isKycVerified()])>2</span> Verifikasi identitas</h2>
+                    <h2 class="flex items-center gap-2.5 text-lg font-bold"><span @class(['step-n', 'is-done' => ! $user->needsKycUpload()])>2</span> Verifikasi identitas</h2>
                     @if ($user->isKycVerified())
                         <div class="flex gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm"><x-icon name="check" class="mt-0.5 text-emerald-700" /> Identitasmu sudah terverifikasi.</div>
+                    @elseif ($user->isKycPending())
+                        <div class="flex gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm"><x-icon name="id" class="mt-0.5 text-amber-700" /> <span><b>KTP-mu sedang diperiksa admin.</b> Kamu tetap bisa memesan; rental bisa menerima pesanan setelah KTP disetujui.</span></div>
                     @else
+                        @if ($user->isKycRejected())
+                            <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800"><b>Verifikasi KTP sebelumnya ditolak:</b> {{ $user->kyc_rejection_reason }}. Unggah ulang foto yang jelas.</div>
+                        @endif
                         <p class="text-sm text-muted">Cukup sekali untuk semua sewa berikutnya. Rental hanya melihat nama dan status terverifikasi, bukan foto KTP-mu.</p>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label class="grid gap-1 rounded-xl border-2 border-dashed border-line p-3 text-sm">

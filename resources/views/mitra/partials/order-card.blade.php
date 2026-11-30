@@ -1,5 +1,6 @@
 @use('App\Enums\BookingStatus')
 @php($pending = $booking->status === BookingStatus::MenungguKonfirmasi)
+@php($kycOk = $booking->user->isKycVerified())
 <div @class([
     'grid gap-4 rounded-2xl border border-line bg-white p-3 sm:grid-cols-[96px_minmax(0,1fr)]',
     'border-l-4 border-l-accent' => $pending,
@@ -19,7 +20,7 @@
             @endif
         </div>
         <p class="text-[13px] text-muted">
-            <span class="text-ink">{{ $booking->user->name }}</span> · <span class="font-semibold text-emerald-700">KTP terverifikasi</span> · {{ $booking->code }} ·
+            <span class="text-ink">{{ $booking->user->name }}</span> · @if ($kycOk)<span class="font-semibold text-emerald-700">KTP terverifikasi</span>@else<span class="font-semibold text-amber-700">KTP sedang diperiksa</span>@endif · {{ $booking->code }} ·
             {{ $booking->start_date->translatedFormat('D, j M') }} – {{ $booking->end_date->translatedFormat('D, j M') }} · {{ $booking->days }} hari ·
             {{ $booking->deliver ? 'Diantar ke '.$booking->delivery_address : 'Ambil di lokasi' }}
         </p>
@@ -36,8 +37,9 @@
     </div>
     @if ($pending)
         <div class="flex flex-wrap gap-2 sm:col-start-2">
-            <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'terima']) }}">@csrf<button class="btn btn-sm">Terima pesanan</button></form>
+            <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'terima']) }}">@csrf<button class="btn btn-sm disabled:cursor-not-allowed disabled:opacity-50" @disabled(! $kycOk)>Terima pesanan</button></form>
             <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'tolak']) }}" onsubmit="return confirm('Tolak pesanan ini? Penyewa mendapat uang kembali 100%.')">@csrf<button class="btn-danger btn-sm">Tolak</button></form>
+            @unless ($kycOk)<p class="w-full text-xs text-amber-800">Bisa diterima setelah admin menyetujui KTP penyewa.</p>@endunless
         </div>
     @elseif (in_array($booking->status, BookingStatus::inRental(), true))
         <div class="flex flex-wrap gap-2 sm:col-start-2">

@@ -63,7 +63,7 @@ class CheckoutTest extends TestCase
         $this->assertSame('Hotel Tugu, kamar 12', $booking->delivery_address);
 
         $user->refresh();
-        $this->assertTrue($user->isKycVerified());
+        $this->assertSame('pending', $user->kyc_status);
         $this->assertSame('0812 1111 2222', $user->phone);
         Storage::disk('local')->assertExists($user->ktp_path);
         Storage::disk('local')->assertExists($user->selfie_path);

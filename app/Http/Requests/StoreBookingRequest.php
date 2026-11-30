@@ -15,7 +15,7 @@ class StoreBookingRequest extends FormRequest
 
     public function rules(): array
     {
-        $needsKyc = ! $this->user()->isKycVerified();
+        $needsKyc = $this->user()->needsKycUpload();
 
         $endRules = ['required', 'date', 'after:start_date'];
         try {

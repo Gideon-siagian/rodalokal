@@ -34,12 +34,13 @@ class CheckoutController extends Controller
         $user = $request->user();
         $user->fill(['name' => $request->input('name'), 'phone' => $request->input('phone')]);
 
-        if (! $user->isKycVerified() && $request->hasFile('ktp') && $request->hasFile('selfie')) {
+        if ($user->needsKycUpload() && $request->hasFile('ktp') && $request->hasFile('selfie')) {
             $user->fill([
                 'ktp_path' => $request->file('ktp')->store("kyc/{$user->id}", 'local'),
                 'selfie_path' => $request->file('selfie')->store("kyc/{$user->id}", 'local'),
-                'kyc_status' => 'verified', // tahap 1: verifikasi otomatis (simulasi)
-                'kyc_verified_at' => now(),
+                'kyc_status' => 'pending',
+                'kyc_rejection_reason' => null,
+                'kyc_reviewed_at' => null,
             ]);
         }
         $user->save();
@@ -58,7 +59,8 @@ class CheckoutController extends Controller
             return back()->withInput()->withErrors(['booking' => $e->getMessage()]);
         }
 
-        return redirect()->route('bookings.show', $booking)
-            ->with('success', 'Pembayaran diterima (simulasi). Menunggu konfirmasi rental, paling lama 60 menit.');
+        return redirect()->route('bookings.show', $booking)->with('success', $user->isKycPending()
+            ? 'Pembayaran diterima (simulasi). KTP-mu sedang diperiksa admin; rental bisa menerima pesanan setelah KTP disetujui.'
+            : 'Pembayaran diterima (simulasi). Menunggu konfirmasi rental, paling lama 60 menit.');
     }
 }

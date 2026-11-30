@@ -48,6 +48,9 @@
                 @switch ($booking->status)
                     @case (BookingStatus::MenungguKonfirmasi)
                         <div class="flex gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm"><x-icon name="lock" class="mt-0.5 text-amber-700" /> Kontak dan alamat lengkap rental dibuka setelah rental menerima pesanan.</div>
+                        @if ($booking->user->isKycPending())
+                            <div class="flex gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm"><x-icon name="id" class="mt-0.5 text-amber-700" /> <span><b>KTP-mu sedang diperiksa admin.</b> Rental bisa menerima pesanan ini setelah KTP disetujui.</span></div>
+                        @endif
                         <form method="POST" action="{{ route('bookings.action', [$booking, 'batal']) }}" onsubmit="return confirm('Batalkan pesanan ini? Uang kembali 100%.')">
                             @csrf
                             <button class="btn-danger">Batalkan (uang kembali 100%)</button>
@@ -110,7 +113,7 @@
 
                     @default
                         <div class="flex gap-3 rounded-xl bg-brand-soft px-4 py-3 text-sm"><x-icon name="refund" class="mt-0.5 text-brand" />
-                            <span>{{ $booking->status === BookingStatus::Ditolak ? 'Rental tidak bisa melayani tanggal ini.' : ($booking->status === BookingStatus::Kedaluwarsa ? 'Rental tidak menjawab dalam 60 menit.' : 'Pesanan dibatalkan.') }}
+                            <span>{{ $booking->cancel_reason ? $booking->cancel_reason.'.' : ($booking->status === BookingStatus::Ditolak ? 'Rental tidak bisa melayani tanggal ini.' : ($booking->status === BookingStatus::Kedaluwarsa ? 'Rental tidak menjawab dalam 60 menit.' : 'Pesanan dibatalkan.')) }}
                                 @if ($booking->refund_amount > 0)
                                     {{ rupiah($booking->refund_amount) }} ({{ $booking->refund_percent }}%) dikembalikan ke metode pembayaranmu dalam 1×24 jam.
                                 @else

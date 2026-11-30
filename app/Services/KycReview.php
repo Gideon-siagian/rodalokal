@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\BookingStatus;
+use App\Exceptions\InvalidReviewAction;
+use App\Models\Booking;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+class KycReview
+{
+    public function __construct(private BookingService $bookings) {}
+
+    public function approve(User $user): void
+    {
+        $this->ensurePending($user);
+
+        $user->forceFill([
+            'kyc_status' => 'verified',
+            'kyc_verified_at' => now(),
+            'kyc_reviewed_at' => now(),
+            'kyc_rejection_reason' => null,
+        ])->save();
+    }
+
+    /** @return int jumlah pesanan menunggu yang dibatalkan */
+    public function reject(User $user, string $reason): int
+    {
+        $this->ensurePending($user);
+
+        return DB::transaction(function () use ($user, $reason) {
+            $user->forceFill([
+                'kyc_status' => 'rejected',
+                'kyc_rejection_reason' => $reason,
+                'kyc_reviewed_at' => now(),
+            ])->save();
+
+            $waiting = $user->bookings()->where('status', BookingStatus::MenungguKonfirmasi)->get();
+            $waiting->each(fn (Booking $booking) => $this->bookings->cancelForRejectedKyc($booking, $reason));
+
+            return $waiting->count();
+        });
+    }
+
+    private function ensurePending(User $user): void
+    {
+        if (! $user->isKycPending()) {
+            throw new InvalidReviewAction('KTP ini tidak sedang menunggu pemeriksaan.');
+        }
+    }
+}

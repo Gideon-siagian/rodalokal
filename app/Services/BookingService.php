@@ -26,7 +26,7 @@ class BookingService
         if (! $vehicle->is_available) {
             throw new BookingNotAllowed('Kendaraan ini sedang tidak tersedia.');
         }
-        if (! $user->isKycVerified()) {
+        if ($user->needsKycUpload()) {
             throw new BookingNotAllowed('Verifikasi identitas (foto KTP dan selfie) dulu sebelum memesan.');
         }
         if (empty($data['gps_consent'])) {
@@ -77,6 +77,9 @@ class BookingService
     public function accept(Booking $booking): void
     {
         $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
+        if (! $booking->user->isKycVerified()) {
+            throw new InvalidBookingTransition('KTP penyewa masih diperiksa admin. Pesanan bisa diterima setelah KTP disetujui.');
+        }
         if ($booking->confirm_deadline->isPast()) {
             throw new InvalidBookingTransition('Batas waktu konfirmasi sudah lewat. Pesanan akan kedaluwarsa otomatis.');
         }
@@ -100,6 +103,13 @@ class BookingService
         $this->guard($booking, [BookingStatus::MenungguKonfirmasi, BookingStatus::Dikonfirmasi]);
         $percent = $booking->status === BookingStatus::MenungguKonfirmasi ? 100 : $this->refundPercent($booking, now());
         $this->closeWithRefund($booking, BookingStatus::Dibatalkan, $percent);
+    }
+
+    /** Dipakai KycReview saat admin menolak KTP penyewa. */
+    public function cancelForRejectedKyc(Booking $booking, string $reason): void
+    {
+        $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
+        $this->closeWithRefund($booking, BookingStatus::Dibatalkan, 100, 'Verifikasi KTP ditolak: '.$reason);
     }
 
     public function handOver(Booking $booking): void
@@ -211,11 +221,12 @@ class BookingService
         }
     }
 
-    private function closeWithRefund(Booking $booking, BookingStatus $status, int $percent): void
+    private function closeWithRefund(Booking $booking, BookingStatus $status, int $percent, ?string $reason = null): void
     {
         $booking->update([
             'status' => $status,
             'cancelled_at' => now(),
+            'cancel_reason' => $reason,
             'refund_percent' => $percent,
             'refund_amount' => (int) round($booking->total * $percent / 100),
         ]);

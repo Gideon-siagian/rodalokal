@@ -4,6 +4,12 @@
     <div class="wrap grid max-w-3xl gap-5 pb-10 pt-4">
         <div class="panel sm:p-8">
             <div class="max-w-xl">
+                @include('profile.partials.kyc-status')
+            </div>
+        </div>
+
+        <div class="panel sm:p-8">
+            <div class="max-w-xl">
                 @include('profile.partials.update-profile-information-form')
             </div>
         </div>
