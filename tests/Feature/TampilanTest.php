@@ -65,4 +65,22 @@ class TampilanTest extends TestCase
             ->assertSee('Profil rental')
             ->assertDontSee('fonts.googleapis.com');
     }
+
+    public function test_search_page_has_photo_banner_rental_band_and_asetkita_cards(): void
+    {
+        $vehicle = \App\Models\Vehicle::factory()->create([
+            'model' => 'Honda Scoopy', 'photo_path' => 'images/kendaraan/honda-scoopy.jpg',
+        ]);
+
+        $this->get(route('search', $vehicle->city))
+            ->assertOk()
+            ->assertSee('data-hero-banner', false)
+            ->assertSee('images/kendaraan/honda-scoopy.jpg')
+            ->assertSee('Rekomendasi di '.$vehicle->city->name)
+            ->assertSee('Rental di '.$vehicle->city->name)
+            ->assertSee($vehicle->partner->name)
+            ->assertSee('Cara sewa di Rodalokal')
+            ->assertSee('data-card-specs', false)
+            ->assertSee($vehicle->rentLabel());
+    }
 }
