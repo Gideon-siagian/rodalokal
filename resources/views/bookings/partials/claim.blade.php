@@ -20,13 +20,17 @@
                 @csrf
                 <button class="btn w-full">Terima potongan</button>
             </form>
-            <form method="POST" action="{{ route('claims.respond', [$booking, 'bantah']) }}" class="grid gap-2">
-                @csrf
-                <label for="claim-note" class="field-label">Alasan bantahan</label>
-                <textarea id="claim-note" name="note" rows="3" maxlength="500" required class="input" placeholder="mis. Kerusakan itu sudah ada saat serah terima">{{ old('note') }}</textarea>
-                <x-input-error :messages="$errors->get('note')" />
-                <button class="btn-danger w-fit">Bantah klaim</button>
-            </form>
+            @if (now()->greaterThan($claim->responseDeadline()))
+                <p class="text-muted">Batas waktu menanggapi sudah lewat; klaim akan diterima otomatis.</p>
+            @else
+                <form method="POST" action="{{ route('claims.respond', [$booking, 'bantah']) }}" class="grid gap-2">
+                    @csrf
+                    <label for="claim-note" class="field-label">Alasan bantahan</label>
+                    <textarea id="claim-note" name="note" rows="3" maxlength="500" required class="input" placeholder="mis. Kerusakan itu sudah ada saat serah terima">{{ old('note') }}</textarea>
+                    <x-input-error :messages="$errors->get('note')" />
+                    <button class="btn-danger w-fit">Bantah klaim</button>
+                </form>
+            @endif
         </div>
     @else
         @if ($claim->customer_note)

@@ -100,6 +100,7 @@ Saat mengonfirmasi pengembalian, mitra bisa memilih **Ada kerusakan** (hanya unt
 - Potongan masuk ke pendapatan mitra; sisa deposit kembali ke pelanggan.
 - Foto bukti disimpan privat dan hanya bisa dibuka pelanggan pesanan itu, mitra pemiliknya, dan admin.
 - Data demo: akun `pelanggan@rodalokal.test` punya klaim Yamaha NMAX (Rp150.000) yang menunggu tanggapan; ada juga klaim Toyota Avanza yang sudah dibantah untuk dicoba admin. Foto buktinya gambar contoh polos.
+- Mengunggah 4 foto @ 4 MB membutuhkan PHP `upload_max_filesize` ≥ 4M dan `post_max_size` ≥ 20M.
 
 ## Keamanan & privasi (sudah diterapkan)
 

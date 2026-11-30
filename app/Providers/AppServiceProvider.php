@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('components.admin-layout', function ($view) {
             $view->with('pendingKycCount', User::where('kyc_status', 'pending')->count());
             $view->with('pendingPartnerCount', \App\Models\Partner::where('status', 'pending')->count());
-            $view->with('disputedClaimCount', \App\Models\DamageClaim::where('status', 'dibantah')->count());
+            $view->with('disputedClaimCount', \App\Models\DamageClaim::where('status', \App\Enums\DamageClaimStatus::Dibantah)->count());
         });
 
         View::composer('components.mitra-layout', function ($view) {

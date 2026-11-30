@@ -65,11 +65,14 @@
             @endforelse
 
             @if ($claims->isNotEmpty())
-                <h2 class="mt-4 text-base font-bold">Klaim kerusakan <span class="font-medium text-muted">({{ $claims->count() }})</span></h2>
+                <h2 class="mt-4 text-base font-bold">Klaim kerusakan</h2>
                 @foreach ($claims as $claim)
                     <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white px-4 py-3 text-sm">
                         <span><b>{{ $claim->booking->vehicle->model }}</b> · {{ $claim->booking->user->name }} · {{ rupiah($claim->amount) }} <span class="text-muted">· {{ $claim->booking->code }}</span></span>
                         <span class="chip {{ $claim->status->chipClass() }}">{{ $claim->status->label() }}</span>
+                        @if (! $claim->status->isOpen())
+                            <p class="w-full text-xs text-muted">potongan {{ rupiah($claim->approved_amount) }}@if ($claim->admin_note) · {{ $claim->admin_note }}@endif</p>
+                        @endif
                     </div>
                 @endforeach
             @endif
@@ -91,7 +94,7 @@
                                 <td>{{ $booking->vehicle->model }}</td>
                                 <td class="text-right">{{ rupiah($booking->subtotal + $booking->delivery_fee) }}</td>
                                 <td class="text-right">−{{ rupiah($booking->commission_amount) }}</td>
-                                <td class="text-right font-semibold">{{ rupiah($booking->partner_payout + $booking->deposit_deduction) }}@if ($booking->deposit_deduction)<span class="block text-xs font-normal text-muted">termasuk potongan deposit {{ rupiah($booking->deposit_deduction) }}</span>@endif</td>
+                                <td class="text-right font-semibold">{{ rupiah($booking->partner_payout + $booking->deposit_deduction) }}@if ($booking->deposit_deduction)<span class="block text-xs font-normal text-muted">termasuk potongan deposit {{ rupiah($booking->deposit_deduction) }}</span>@endif @if ($booking->depositHeld())<span class="block text-xs font-normal text-muted">deposit ditahan (klaim berjalan)</span>@endif</td>
                                 <td>
                                     @if ($booking->payout_status === 'released')
                                         <span class="chip chip-ok">Dicairkan</span>

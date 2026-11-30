@@ -69,6 +69,9 @@ class DamageClaimService
         DB::transaction(function () use ($claim, $note) {
             $locked = $this->lock($claim);
             $this->ensure($locked, DamageClaimStatus::Diajukan);
+            if (now()->greaterThan($locked->responseDeadline())) {
+                throw new InvalidClaimAction('Batas waktu menanggapi klaim sudah lewat.');
+            }
             $locked->update(['status' => DamageClaimStatus::Dibantah, 'customer_note' => $note, 'responded_at' => now()]);
         });
         $claim->refresh();

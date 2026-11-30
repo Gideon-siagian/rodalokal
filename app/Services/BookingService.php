@@ -144,16 +144,21 @@ class BookingService
             throw new \InvalidArgumentException("Nilai return_confirmed_by tidak dikenal: {$by}");
         }
 
-        $this->guard($booking, BookingStatus::inRental());
-        $booking->update([
-            'status' => BookingStatus::Selesai,
-            'returned_at' => now(),
-            'payout_status' => 'released',
-            'return_confirmed_by' => $by,
-            'deposit_deduction' => 0,
-            'deposit_settled_at' => now(),
-        ]);
-        $booking->alerts()->open()->update(['status' => 'resolved', 'resolved_at' => now()]);
+        DB::transaction(function () use ($booking, $by) {
+            $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            $this->guard($locked, BookingStatus::inRental());
+            $locked->update([
+                'status' => BookingStatus::Selesai,
+                'returned_at' => now(),
+                'payout_status' => 'released',
+                'return_confirmed_by' => $by,
+                'deposit_deduction' => 0,
+                'deposit_settled_at' => now(),
+            ]);
+            $locked->alerts()->open()->update(['status' => 'resolved', 'resolved_at' => now()]);
+        });
+
+        $booking->refresh();
     }
 
     public function autoConfirmReturns(): int

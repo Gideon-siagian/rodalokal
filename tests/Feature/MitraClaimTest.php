@@ -71,10 +71,50 @@ class MitraClaimTest extends TestCase
         $admin->forceFill(['is_admin' => true])->save();
         $url = route('claims.photo', [$claim, 0]);
 
-        $this->actingAs($booking->user)->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->actingAs($booking->user)->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->actingAs($admin)->get($url)->assertOk();
         $this->actingAs($admin)->get(route('claims.photo', [$claim, 5]))->assertNotFound();
         $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $this->get($url)->assertForbidden();
+    }
+
+    public function test_photos_are_reencoded_as_jpeg(): void
+    {
+        Storage::fake('local');
+        $booking = Booking::factory()->returnRequested()->create(['deposit' => 300000]);
+        $this->actingAs($booking->partner, 'partner');
+
+        $this->post(route('mitra.claims.store', $booking), [
+            'amount' => 150000,
+            'description' => 'Lecet di bodi samping kiri.',
+            'photos' => [UploadedFile::fake()->image('a.png', 800, 600)],
+        ])->assertRedirect('/mitra')->assertSessionHas('success');
+
+        $claim = DamageClaim::firstOrFail();
+        $this->assertStringEndsWith('.jpg', $claim->photos[0]);
+        $this->assertStringStartsWith("claims/{$booking->id}/", $claim->photos[0]);
+        Storage::disk('local')->assertExists($claim->photos[0]);
+        $this->assertSame('image/jpeg', Storage::disk('local')->mimeType($claim->photos[0]));
+    }
+
+    public function test_partner_dashboard_shows_decided_claim_outcome(): void
+    {
+        $claim = DamageClaim::factory()->disputed()->create();
+        app(\App\Services\DamageClaimService::class)->decide($claim, 50000, 'Hanya bemper yang terbukti rusak baru.');
+
+        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra')
+            ->assertSee('Diputuskan admin')
+            ->assertSee('potongan '.rupiah(50000))
+            ->assertSee('Hanya bemper yang terbukti rusak baru.');
+    }
+
+    public function test_history_marks_deposit_held_while_claim_open(): void
+    {
+        $claim = DamageClaim::factory()->create();
+
+        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra')->assertSee('deposit ditahan (klaim berjalan)');
     }
 
     public function test_duplicate_claim_is_rejected_and_photos_removed(): void

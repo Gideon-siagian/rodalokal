@@ -6,6 +6,7 @@ use App\Enums\DamageClaimStatus;
 use App\Models\Booking;
 use App\Models\DamageClaim;
 use App\Models\User;
+use App\Services\DamageClaimService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,7 +16,7 @@ class CustomerClaimTest extends TestCase
 
     public function test_customer_sees_claim_and_accepts(): void
     {
-        $claim = DamageClaim::factory()->create(['amount' => 150000, 'description' => 'Spion kanan retak parah.']);
+        $claim = DamageClaim::factory()->create(['amount' => 120000, 'description' => 'Spion kanan retak parah.']);
         $booking = $claim->booking;
         $this->actingAs($booking->user);
 
@@ -28,7 +29,20 @@ class CustomerClaimTest extends TestCase
 
         $this->post(route('claims.respond', [$booking, 'terima']))->assertRedirect(route('bookings.show', $booking))->assertSessionHas('success');
         $this->assertSame(DamageClaimStatus::DiterimaPelanggan, $claim->fresh()->status);
-        $this->get(route('bookings.show', $booking))->assertSee('Deposit '.rupiah(150000).' dikembalikan (dipotong '.rupiah(150000).')');
+        $this->get(route('bookings.show', $booking))->assertSee('Deposit '.rupiah(180000).' dikembalikan (dipotong '.rupiah(120000).')');
+    }
+
+    public function test_full_deduction_and_zero_decision_texts(): void
+    {
+        $full = DamageClaim::factory()->create(['amount' => 300000]);
+        $this->actingAs($full->booking->user)->post(route('claims.respond', [$full->booking, 'terima']))
+            ->assertSessionHas('success', 'Potongan diterima. Seluruh deposit dipakai untuk klaim kerusakan.');
+        $this->get(route('bookings.show', $full->booking))->assertSee('Deposit '.rupiah(300000).' dipakai seluruhnya untuk klaim kerusakan.');
+
+        $rejected = DamageClaim::factory()->disputed()->create();
+        app(DamageClaimService::class)->decide($rejected, 0, 'Foto serah terima menunjukkan kerusakan lama.');
+        $this->actingAs($rejected->booking->user)->get(route('bookings.show', $rejected->booking))
+            ->assertSee('Deposit '.rupiah(300000).' dikembalikan.');
     }
 
     public function test_customer_disputes_with_note(): void

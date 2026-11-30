@@ -98,6 +98,8 @@
                                 @if ($booking->deposit)
                                     @if ($booking->depositHeld())
                                         Deposit {{ rupiah($booking->deposit) }} ditahan sampai klaim selesai.
+                                    @elseif ($booking->deposit_deduction && $booking->depositRefund() <= 0)
+                                        Deposit {{ rupiah($booking->deposit) }} dipakai seluruhnya untuk klaim kerusakan.
                                     @elseif ($booking->deposit_deduction)
                                         Deposit {{ rupiah($booking->depositRefund()) }} dikembalikan (dipotong {{ rupiah($booking->deposit_deduction) }}).
                                     @else

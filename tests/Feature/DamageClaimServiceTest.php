@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\BookingStatus;
 use App\Enums\DamageClaimStatus;
+use App\Exceptions\InvalidBookingTransition;
 use App\Exceptions\InvalidClaimAction;
 use App\Models\Booking;
 use App\Models\DamageClaim;
@@ -132,5 +133,27 @@ class DamageClaimServiceTest extends TestCase
         $this->assertSame($old->amount, $old->booking->fresh()->deposit_deduction);
         $this->assertSame(DamageClaimStatus::Diajukan, $new->fresh()->status);
         $this->assertSame(DamageClaimStatus::Dibantah, $disputed->fresh()->status);
+    }
+
+    public function test_stale_confirm_return_cannot_settle_deposit_after_claim_filed(): void
+    {
+        $booking = Booking::factory()->returnRequested()->create(['deposit' => 300000]);
+        $stale = Booking::find($booking->id);
+
+        $claim = $this->service()->fileClaim($booking, 150000, 'Lecet di bodi samping kiri.', ['claims/x/1.jpg']);
+
+        $this->assertThrows(fn () => app(BookingService::class)->confirmReturn($stale, 'otomatis'), InvalidBookingTransition::class);
+        $this->assertNull($booking->fresh()->deposit_settled_at);
+        $this->assertSame(DamageClaimStatus::Diajukan, $claim->fresh()->status);
+    }
+
+    public function test_cannot_dispute_after_response_deadline_but_can_accept(): void
+    {
+        $late = DamageClaim::factory()->create(['created_at' => now()->subHours(49)]);
+        $this->assertThrows(fn () => $this->service()->dispute($late, 'Kerusakan sudah ada sebelumnya.'), InvalidClaimAction::class);
+        $this->assertSame(DamageClaimStatus::Diajukan, $late->fresh()->status);
+
+        $this->service()->accept($late);
+        $this->assertSame(DamageClaimStatus::DiterimaPelanggan, $late->fresh()->status);
     }
 }

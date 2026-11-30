@@ -41,7 +41,7 @@
             <h2 class="text-base font-bold">Keputusan admin</h2>
             <label>
                 <span class="field-label">Potongan deposit yang disetujui (Rp0 – {{ rupiah($claim->amount) }})</span>
-                <input type="number" name="approved_amount" min="0" max="{{ $claim->amount }}" step="1000" class="input" value="{{ old('approved_amount', $claim->amount) }}">
+                <input type="number" name="approved_amount" min="0" max="{{ $claim->amount }}" step="1" class="input" value="{{ old('approved_amount', $claim->amount) }}">
                 <x-input-error :messages="$errors->get('approved_amount')" class="mt-1" />
             </label>
             <label>

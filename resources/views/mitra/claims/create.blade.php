@@ -11,7 +11,7 @@
         @csrf
         <label>
             <span class="field-label">Nilai potongan deposit (Rp, maksimal {{ rupiah($booking->deposit) }})</span>
-            <input type="number" name="amount" min="1000" max="{{ $booking->deposit }}" step="1000" required class="input" value="{{ old('amount') }}">
+            <input type="number" name="amount" min="1000" max="{{ $booking->deposit }}" step="1" required class="input" value="{{ old('amount') }}">
             <x-input-error :messages="$errors->get('amount')" class="mt-1" />
         </label>
         <label>

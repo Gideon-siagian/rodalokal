@@ -12,14 +12,17 @@ class ClaimController extends Controller
 {
     public function update(Request $request, Booking $booking, string $aksi, DamageClaimService $claims): RedirectResponse
     {
-        abort_unless($request->user()->id === $booking->user_id, 403);
+        abort_unless((int) $request->user()->id === (int) $booking->user_id, 403);
         $claim = $booking->claim;
         abort_if($claim === null, 404);
 
         try {
             if ($aksi === 'terima') {
                 $claims->accept($claim);
-                $message = 'Potongan diterima. Sisa deposit '.rupiah($booking->fresh()->depositRefund()).' dikembalikan ke metode pembayaranmu dalam 1×24 jam.';
+                $refund = $booking->fresh()->depositRefund();
+                $message = $refund > 0
+                    ? 'Potongan diterima. Sisa deposit '.rupiah($refund).' dikembalikan ke metode pembayaranmu dalam 1×24 jam.'
+                    : 'Potongan diterima. Seluruh deposit dipakai untuk klaim kerusakan.';
             } else {
                 $note = $request->validate(
                     ['note' => ['required', 'string', 'min:10', 'max:500']],

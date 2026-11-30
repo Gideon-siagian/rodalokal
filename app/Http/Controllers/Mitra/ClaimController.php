@@ -8,9 +8,11 @@ use App\Exceptions\InvalidClaimAction;
 use App\Http\Requests\Mitra\FileClaimRequest;
 use App\Models\Booking;
 use App\Services\DamageClaimService;
+use App\Services\PhotoProcessor;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ClaimController extends MitraController
@@ -26,13 +28,27 @@ class ClaimController extends MitraController
         return view('mitra.claims.create', ['booking' => $booking->load(['vehicle', 'user'])]);
     }
 
-    public function store(FileClaimRequest $request, Booking $booking, DamageClaimService $claims): RedirectResponse
+    public function store(FileClaimRequest $request, Booking $booking, DamageClaimService $claims, PhotoProcessor $processor): RedirectResponse
     {
         $this->ensureOwns($booking->partner_id);
 
-        $paths = collect($request->file('photos'))->map(fn ($file) => $file->store("claims/{$booking->id}", 'local'))->all();
+        $paths = [];
 
         try {
+            foreach ($request->file('photos') as $file) {
+                $bytes = $processor->toJpeg($file);
+                if ($bytes === null) {
+                    continue;
+                }
+                $path = "claims/{$booking->id}/".Str::random(40).'.jpg';
+                Storage::disk('local')->put($path, $bytes);
+                $paths[] = $path;
+            }
+
+            if ($paths === []) {
+                return back()->withInput()->with('error', 'Foto bukti tidak bisa dibaca. Coba foto lain.');
+            }
+
             $claims->fileClaim($booking, (int) $request->input('amount'), $request->input('description'), $paths);
         } catch (UniqueConstraintViolationException) {
             Storage::disk('local')->delete($paths);

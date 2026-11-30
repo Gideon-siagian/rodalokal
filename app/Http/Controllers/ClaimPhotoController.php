@@ -15,8 +15,8 @@ class ClaimPhotoController extends Controller
         $user = Auth::guard('web')->user();
         $partner = Auth::guard('partner')->user();
 
-        $allowed = ($user && ($user->id === $booking->user_id || $user->is_admin))
-            || ($partner && $partner->id === $booking->partner_id);
+        $allowed = ($user && ((int) $user->id === (int) $booking->user_id || $user->is_admin))
+            || ($partner && (int) $partner->id === (int) $booking->partner_id);
         abort_unless($allowed, 403);
 
         $path = $claim->photos[$index] ?? null;
