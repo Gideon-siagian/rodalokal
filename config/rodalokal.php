@@ -13,6 +13,9 @@ return [
     // Batas waktu mitra menjawab pesanan baru.
     'confirm_minutes' => 60,
 
+    // Pesanan dari pelanggan yang KTP-nya belum diperiksa batal otomatis setelah sekian jam (atau saat tanggal ambil tiba).
+    'kyc_hold_hours' => (int) env('RODALOKAL_KYC_HOLD_HOURS', 24),
+
     // Sewa berjalan tanpa posisi GPS selama ini dianggap "sinyal hilang".
     'signal_loss_minutes' => (int) env('RODALOKAL_SIGNAL_LOSS_MINUTES', 10),
 

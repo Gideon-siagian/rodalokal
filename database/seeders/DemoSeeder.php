@@ -173,7 +173,7 @@ class DemoSeeder extends Seeder
             'selfie_path' => $this->sampleKycImage("kyc/{$sari->id}/selfie-contoh.png", 'CONTOH SELFIE - DATA PALSU'),
         ])->save();
         $this->booking($sari, $vehicles['AB 4821 KJ'], today()->addDays(4), today()->addDays(6), BookingStatus::MenungguKonfirmasi, [
-            'paid_at' => now()->subMinutes(10), 'confirm_deadline' => now()->addMinutes(50), 'created_at' => now()->subMinutes(10),
+            'paid_at' => now()->subMinutes(10), 'confirm_deadline' => null, 'created_at' => now()->subMinutes(10),
         ]);
 
         $gili = new Partner([

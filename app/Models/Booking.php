@@ -80,9 +80,28 @@ class Booking extends Model
         return in_array($this->status, BookingStatus::contactUnlocked(), true);
     }
 
-    public function minutesLeftToConfirm(): int
+    /** Null bila belum ada batas jawab (pesanan masih menunggu verifikasi KTP penyewa). */
+    public function minutesLeftToConfirm(): ?int
     {
-        return max(0, (int) floor(now()->diffInMinutes($this->confirm_deadline, false)));
+        return $this->confirm_deadline
+            ? max(0, (int) floor(now()->diffInMinutes($this->confirm_deadline, false)))
+            : null;
+    }
+
+    public function isAwaitingKyc(): bool
+    {
+        return $this->status === BookingStatus::MenungguKonfirmasi && $this->confirm_deadline === null;
+    }
+
+    /** Kapan pesanan tertahan KTP batal otomatis: 24 jam setelah dibuat, atau tanggal ambil bila lebih dulu. */
+    public function kycHoldExpiresAt(): ?\Illuminate\Support\Carbon
+    {
+        if (! $this->isAwaitingKyc()) {
+            return null;
+        }
+
+        return $this->created_at->copy()->addHours((int) config('rodalokal.kyc_hold_hours'))
+            ->min($this->start_date->copy()->startOfDay());
     }
 
     public function paymentLabel(): string

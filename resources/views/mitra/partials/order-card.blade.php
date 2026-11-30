@@ -12,7 +12,11 @@
         <div class="flex flex-wrap items-center gap-2">
             <b class="text-[15px]">{{ $booking->vehicle->model }}</b> <span class="plate">{{ $booking->vehicle->maskedPlate() }}</span>
             @if ($pending)
-                <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">Jawab dalam {{ $booking->minutesLeftToConfirm() }} menit</span>
+                @if ($booking->isAwaitingKyc())
+                    <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">Menunggu verifikasi KTP penyewa</span>
+                @else
+                    <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">Jawab dalam {{ $booking->minutesLeftToConfirm() }} menit</span>
+                @endif
             @elseif ($booking->status === BookingStatus::Dikonfirmasi)
                 <span class="chip chip-brand">Siap diambil</span>
             @else

@@ -67,7 +67,8 @@ class BookingService
                         'status' => BookingStatus::MenungguKonfirmasi,
                         'payment_method' => $data['payment_method'],
                         'paid_at' => now(),
-                        'confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes')),
+                        // KTP masih diperiksa: batas jawab baru dimulai saat admin menyetujui KTP.
+                        'confirm_deadline' => $user->isKycVerified() ? now()->addMinutes((int) config('rodalokal.confirm_minutes')) : null,
                         'gps_consent_at' => now(),
                     ]);
                 })
@@ -86,7 +87,7 @@ class BookingService
         if (! $booking->user->isKycVerified()) {
             throw new InvalidBookingTransition('KTP penyewa masih diperiksa admin. Pesanan bisa diterima setelah KTP disetujui.');
         }
-        if ($booking->confirm_deadline->isPast()) {
+        if ($booking->confirm_deadline?->isPast()) {
             throw new InvalidBookingTransition('Batas waktu konfirmasi sudah lewat. Pesanan akan kedaluwarsa otomatis.');
         }
         $booking->update(['status' => BookingStatus::Dikonfirmasi, 'confirmed_at' => now()]);
@@ -214,6 +215,31 @@ class BookingService
                 } catch (InvalidBookingTransition) {
                     // diterima/dibatalkan bersamaan; lewati
                 }
+            });
+
+        return $expired;
+    }
+
+    /** Tutup pesanan tertahan KTP yang terlalu lama (lewat batas jam, atau tanggal ambil sudah tiba). */
+    public function expireStaleKycHolds(): int
+    {
+        $expired = 0;
+
+        Booking::where('status', BookingStatus::MenungguKonfirmasi)
+            ->whereNull('confirm_deadline')
+            ->whereHas('user', fn ($q) => $q->where('kyc_status', 'pending'))
+            ->where(fn ($q) => $q
+                ->where('created_at', '<=', now()->subHours((int) config('rodalokal.kyc_hold_hours')))
+                ->orWhereDate('start_date', '<=', today()->toDateString()))
+            ->get()
+            ->each(function (Booking $b) use (&$expired) {
+                $b->refresh();
+                if (! $b->isAwaitingKyc()) {
+                    return;
+                }
+
+                $this->closeWithRefund($b, BookingStatus::Kedaluwarsa, 100, 'Verifikasi KTP belum selesai sebelum batas waktu');
+                $expired++;
             });
 
         return $expired;

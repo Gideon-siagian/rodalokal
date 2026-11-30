@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
 
 Artisan::command('bookings:expire', function (BookingService $bookings) {
     $this->info($bookings->expireOverdue().' pesanan kedaluwarsa.');
-})->purpose('Tandai pesanan yang tidak dijawab rental dalam 60 menit sebagai kedaluwarsa (refund 100%).');
+    $this->info($bookings->expireStaleKycHolds().' pesanan tertahan KTP dibatalkan.');
+})->purpose('Tandai pesanan yang tidak dijawab rental dalam 60 menit, atau yang KTP penyewanya tidak selesai diperiksa, sebagai kedaluwarsa (refund 100%).');
 
 Artisan::command('tracking:detect-signal-loss', function (TrackingService $tracking) {
     $this->info($tracking->detectSignalLoss().' peringatan sinyal hilang dibuat.');

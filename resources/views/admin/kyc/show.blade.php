@@ -29,7 +29,8 @@
             <h2 class="text-base font-bold">Pesanan tertahan ({{ $held->count() }})</h2>
             <ul class="mt-2 grid gap-2 text-sm">
                 @foreach ($held as $booking)
-                    <li class="rounded-2xl border border-line bg-white px-4 py-3">{{ $booking->code }} · {{ $booking->vehicle->model }} · {{ $booking->vehicle->partner->name }} · {{ $booking->start_date->translatedFormat('j M') }} – {{ $booking->end_date->translatedFormat('j M') }} · {{ rupiah($booking->total) }}</li>
+                    <li class="rounded-2xl border border-line bg-white px-4 py-3">{{ $booking->code }} · {{ $booking->vehicle->model }} · {{ $booking->vehicle->partner->name }} · {{ $booking->start_date->translatedFormat('j M') }} – {{ $booking->end_date->translatedFormat('j M') }} · {{ rupiah($booking->total) }}
+                        @if ($booking->kycHoldExpiresAt()) · <span class="font-semibold text-amber-700">batal otomatis {{ $booking->kycHoldExpiresAt()->translatedFormat('j M H.i') }}</span>@endif</li>
                 @endforeach
             </ul>
         </section>

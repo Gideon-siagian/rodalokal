@@ -16,12 +16,20 @@ class KycReview
     {
         $this->ensurePending($user);
 
-        $user->forceFill([
-            'kyc_status' => 'verified',
-            'kyc_verified_at' => now(),
-            'kyc_reviewed_at' => now(),
-            'kyc_rejection_reason' => null,
-        ])->save();
+        DB::transaction(function () use ($user) {
+            $user->forceFill([
+                'kyc_status' => 'verified',
+                'kyc_verified_at' => now(),
+                'kyc_reviewed_at' => now(),
+                'kyc_rejection_reason' => null,
+            ])->save();
+
+            // Batas jawab rental untuk pesanan yang tertahan KTP dimulai sekarang.
+            $user->bookings()
+                ->where('status', BookingStatus::MenungguKonfirmasi)
+                ->whereNull('confirm_deadline')
+                ->update(['confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes'))]);
+        });
     }
 
     /** @return int jumlah pesanan menunggu yang dibatalkan */

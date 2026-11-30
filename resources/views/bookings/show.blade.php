@@ -9,7 +9,9 @@
     $steps = [
         ['Pembayaran diterima', rupiah($booking->total).' ditahan aman oleh payment gateway ('.$booking->paymentLabel().').'],
         ['Dikonfirmasi rental', $booking->status === BookingStatus::MenungguKonfirmasi
-            ? "Menunggu {$partner->name}. Batas jawab {$booking->minutesLeftToConfirm()} menit lagi."
+            ? ($booking->isAwaitingKyc()
+                ? 'Menunggu verifikasi KTP oleh admin. Batas jawab rental mulai setelah KTP disetujui.'
+                : "Menunggu {$partner->name}. Batas jawab {$booking->minutesLeftToConfirm()} menit lagi.")
             : 'Kontak dan alamat rental dibuka.'],
         ['Serah terima & sewa berjalan', 'Foto kondisi kendaraan bersama rental. GPS aktif selama sewa.'],
         ['Selesai', 'Dana diteruskan ke rental'.($booking->deposit ? ', deposit '.rupiah($booking->deposit).' kembali ke kamu' : '').'. GPS berhenti melacak.'],
