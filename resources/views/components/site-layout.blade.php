@@ -1,4 +1,5 @@
-@props(['title' => null])
+{{-- mobileBar: judul bar atas ringkas (tombol kembali + judul) yang menggantikan header situs di ponsel; footer ikut disembunyikan di ponsel. --}}
+@props(['title' => null, 'mobileBar' => null, 'backUrl' => null])
 @php
     // Kota untuk tautan nav & footer: kota yang sedang dilihat, atau kota pertama.
     $navCity = request()->route('city') instanceof \App\Models\City ? request()->route('city') : $siteCities->first();
@@ -25,7 +26,15 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <header data-site-header x-data="{ menu: false }" @keydown.escape.window="menu = false" class="sticky top-0 z-[1100] border-b border-line bg-white">
+    @if ($mobileBar)
+        <div class="sticky top-0 z-[1100] flex h-[60px] items-center gap-1 border-b border-line bg-white pl-1.5 pr-4 lg:hidden">
+            <a href="{{ $backUrl ?? 'javascript:history.back()' }}" aria-label="Kembali" class="grid h-11 w-11 place-items-center rounded-full text-ink focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30">
+                <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </a>
+            <h1 class="flex-1 text-lg font-semibold leading-[26px]">{{ $mobileBar }}</h1>
+        </div>
+    @endif
+    <header data-site-header x-data="{ menu: false }" @keydown.escape.window="menu = false" class="sticky top-0 z-[1100] border-b border-line bg-white {{ $mobileBar ? 'max-lg:hidden' : '' }}">
         <div class="mx-auto flex h-[60px] w-full max-w-[1232px] items-center gap-x-8 pl-4 pr-2 lg:h-auto lg:min-h-[68px] lg:px-6 lg:py-3">
             <a href="{{ route('home') }}" aria-label="Rodalokal, beranda" class="shrink-0"><x-logo pin="h-[30px] lg:h-[34px]" text="text-[19px] lg:text-[22px]" class="gap-1.5 lg:gap-2" /></a>
 
@@ -104,11 +113,11 @@
 
     <main>{{ $slot }}</main>
 
-    @if ($compareVehicles->isNotEmpty() && ! request()->routeIs('compare.index'))
+    @if ($compareVehicles->isNotEmpty() && ! request()->routeIs('compare.index', 'checkout.create'))
         @include('partials.compare-tray', ['items' => $compareVehicles])
     @endif
 
-    <footer data-site-footer class="mt-12 bg-brand-deep text-[#C5D3E3]">
+    <footer data-site-footer class="mt-12 bg-brand-deep text-[#C5D3E3] {{ $mobileBar ? 'max-lg:hidden' : '' }}">
         <div class="mx-auto flex w-full max-w-[1232px] flex-wrap gap-x-12 gap-y-8 px-4 py-10 text-sm lg:px-6">
             <div class="flex flex-[1_1_240px] flex-col gap-3">
                 <x-logo light pin="h-8" text="text-[22px]" />
