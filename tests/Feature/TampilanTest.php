@@ -17,15 +17,20 @@ class TampilanTest extends TestCase
         $this->get(route('search', $city))
             ->assertOk()
             ->assertSee('data-logo="rodalokal"', false)
-            ->assertSee('Daftarkan rental')
+            ->assertSee('data-site-header', false)
+            ->assertSee('Sewa motor')
+            ->assertSee('Sewa mobil')
+            ->assertSee('Cara kerja')
+            ->assertSee('Jadi mitra rental')
             ->assertSee('data-site-footer', false)
+            ->assertSee($city->name)
             ->assertDontSee('Mitra rental')
             ->assertDontSee('fonts.googleapis.com');
     }
 
     public function test_customer_auth_pages_use_auth_layout_in_indonesian_without_laravel_logo(): void
     {
-        foreach (['/login' => 'Lupa kata sandi?', '/register' => 'Ulangi kata sandi', '/forgot-password' => 'Kirim tautan reset'] as $url => $text) {
+        foreach (['/login' => 'Lupa sandi?', '/register' => 'Ulangi kata sandi', '/forgot-password' => 'Kirim tautan reset'] as $url => $text) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee('data-auth-layout', false)
@@ -78,8 +83,7 @@ class TampilanTest extends TestCase
             ->assertOk()
             ->assertSee('data-hero-banner', false)
             ->assertSee('images/kendaraan/honda-scoopy.jpg')
-            ->assertSee('Rekomendasi di '.$vehicle->city->name)
-            ->assertSee('Rental di '.$vehicle->city->name)
+            ->assertSee('Kendaraan di '.$vehicle->city->name)
             ->assertSee($vehicle->partner->name)
             ->assertSee('Cara sewa di Rodalokal')
             ->assertSee('data-card-specs', false)

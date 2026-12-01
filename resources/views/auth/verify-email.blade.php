@@ -1,5 +1,5 @@
-<x-auth-layout title="Verifikasi email" photo="honda-vario-125" background="mitsubishi-xpander" heading="Cek kotak masukmu">
-    <h1 class="text-2xl">Verifikasi email</h1>
+<x-auth-layout title="Verifikasi email" heading="Cek kotak masukmu">
+    <h2 class="text-xl">Verifikasi email</h2>
     <p class="mt-1 text-sm text-muted">Terima kasih sudah mendaftar. Klik tautan yang kami kirim ke emailmu untuk memverifikasi akun. Belum menerima? Kami bisa kirim ulang.</p>
 
     @if (session('status') == 'verification-link-sent')

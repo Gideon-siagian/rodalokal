@@ -37,7 +37,8 @@ class SearchTest extends TestCase
 
         $this->get('/sewa/yogyakarta')
             ->assertOk()
-            ->assertSee('1 kendaraan di Yogyakarta')
+            ->assertSee('1 kendaraan tersedia')
+            ->assertSee('Kendaraan di Yogyakarta')
             ->assertSee('Honda Scoopy')
             ->assertDontSee('Honda PCX 160')
             ->assertSee('AB 48•• KJ');
@@ -50,9 +51,21 @@ class SearchTest extends TestCase
         Vehicle::factory()->for($this->partner)->mobil()->create(['model' => 'Toyota Avanza']);
 
         $this->get('/sewa/yogyakarta?jenis=motor&urut=termurah')
-            ->assertSee('2 kendaraan di Yogyakarta')
+            ->assertSee('2 kendaraan tersedia')
+            ->assertSee('Motor di Yogyakarta')
             ->assertDontSee('Toyota Avanza')
             ->assertSeeInOrder(['Honda BeAT', 'Yamaha NMAX']);
+    }
+
+    public function test_card_total_matches_checkout_quote_without_delivery(): void
+    {
+        $vehicle = Vehicle::factory()->for($this->partner)->create(['model' => 'Honda Vario', 'price_per_day' => 85000]);
+        $start = today()->addDays(2);
+        $end = today()->addDays(5);
+        $quote = app(\App\Services\PricingService::class)->quote($vehicle, $start, $end, false);
+
+        $this->get('/sewa/yogyakarta?mulai='.$start->toDateString().'&selesai='.$end->toDateString())
+            ->assertSee(rupiah($quote->total));
     }
 
     public function test_booked_vehicle_is_marked_full_for_overlapping_dates(): void

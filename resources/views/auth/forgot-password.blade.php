@@ -1,6 +1,6 @@
-<x-auth-layout title="Lupa kata sandi" photo="honda-vario-125" background="mitsubishi-xpander" heading="Tenang, akunmu aman" note="Tautan untuk membuat kata sandi baru hanya dikirim ke email yang terdaftar.">
+<x-auth-layout title="Lupa kata sandi" heading="Tenang, akunmu aman" note="Tautan untuk membuat kata sandi baru hanya dikirim ke email yang terdaftar.">
     <p class="text-right text-sm"><a class="link" href="{{ route('login') }}">Kembali ke halaman masuk</a></p>
-    <h1 class="mt-4 text-2xl">Lupa kata sandi</h1>
+    <h2 class="mt-4 text-xl">Lupa kata sandi</h2>
     <p class="mt-1 text-sm text-muted">Masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.</p>
 
     <x-auth-session-status class="mt-5" :status="session('status')" />

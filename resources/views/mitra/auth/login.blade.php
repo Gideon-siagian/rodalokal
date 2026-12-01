@@ -1,25 +1,30 @@
-<x-auth-layout title="Masuk mitra" photo="toyota-innova-reborn" background="honda-adv-160" heading="Kelola rentalmu dari satu panel" note="Terima pesanan, atur armada, dan pantau posisi kendaraan yang sedang disewa.">
-    <p class="text-right text-sm">Belum jadi mitra? <a class="link" href="{{ route('mitra.register') }}">Daftar</a></p>
-    <x-auth-roles active="mitra" class="mt-4" />
-    <h1 class="mt-4 text-2xl">Masuk sebagai mitra rental</h1>
-    <p class="mt-1 text-sm text-muted">Kelola pesanan, armada, dan pelacakan kendaraanmu.</p>
+<x-auth-layout title="Masuk mitra" heading="Masuk sebagai mitra rental" note="Jawab pesanan baru dan pantau armadamu.">
+    <x-auth-roles active="mitra" />
 
-    <form method="POST" action="{{ route('mitra.login') }}" class="mt-6 grid gap-4">
+    <form method="POST" action="{{ route('mitra.login') }}" class="mt-4 flex flex-col gap-4" x-data="{ show: false }">
         @csrf
-        <div>
+        <div class="flex flex-col">
             <x-input-label for="email" value="Email" />
             <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
-        <div>
+        <div class="flex flex-col">
             <x-input-label for="password" value="Kata sandi" />
-            <x-text-input id="password" type="password" name="password" required autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <div class="relative">
+                <x-text-input id="password" type="password" x-bind:type="show ? 'text' : 'password'" name="password" required autocomplete="current-password" class="pr-[52px]" />
+                <button type="button" @click="show = !show" :aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" :aria-pressed="show" class="absolute right-0.5 top-0.5 grid h-11 w-11 place-items-center rounded-[10px] text-muted focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30">
+                    <x-icon name="eye" class="h-5 w-5 [stroke-width:1.8]" x-show="!show" />
+                    <x-icon name="eye-off" class="h-5 w-5 [stroke-width:1.8]" x-show="show" x-cloak />
+                </button>
+            </div>
+            <x-input-error :messages="$errors->get('password')" />
         </div>
-        <label for="remember" class="inline-flex items-center gap-2 text-sm">
-            <input id="remember" type="checkbox" name="remember" class="rounded border-slate-300 text-brand focus:ring-brand"> Ingat saya
+        <label for="remember" class="-my-1.5 inline-flex min-h-11 items-center gap-2 text-sm">
+            <input id="remember" type="checkbox" name="remember" class="h-4 w-4 rounded border-line-strong text-brand focus:ring-brand"> Ingat saya
         </label>
-        <x-primary-button class="h-12 w-full">Masuk</x-primary-button>
+        <x-primary-button class="!min-h-[52px] w-full !rounded-xl !text-base">Masuk</x-primary-button>
+        <p class="text-center text-sm leading-5 text-muted">Punya rental dan belum terdaftar? <a class="font-semibold text-brand underline" href="{{ route('mitra.register') }}">Daftar jadi mitra</a></p>
     </form>
-    <x-demo-accounts role="mitra" />
+
+    <x-slot:below><x-demo-accounts role="mitra" /></x-slot:below>
 </x-auth-layout>

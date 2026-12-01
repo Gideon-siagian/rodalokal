@@ -1,32 +1,37 @@
-<x-auth-layout title="Masuk" photo="honda-scoopy" background="toyota-rush" heading="Sewa kendaraan dari rental lokal dalam sekejap" note="Bandingkan harga, lihat lokasi di peta, bayar aman.">
-    <p class="text-right text-sm">Belum punya akun? <a class="link" href="{{ route('register') }}">Daftar sekarang</a></p>
-    <x-auth-roles active="pelanggan" class="mt-4" />
-    <h1 class="mt-4 text-2xl">Masuk sebagai pelanggan ke <span class="text-brand">rodalokal</span></h1>
-    <p class="mt-1 text-sm text-muted">Pakai email yang kamu daftarkan.</p>
+<x-auth-layout title="Masuk" heading="Masuk ke Rodalokal" note="Lanjutkan pesanan dan pantau status sewamu.">
+    <x-auth-roles active="pelanggan" />
 
-    <x-auth-session-status class="mt-5" :status="session('status')" />
+    <x-auth-session-status class="mt-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}" class="mt-6 grid gap-4">
+    <form method="POST" action="{{ route('login') }}" class="mt-4 flex flex-col gap-4" x-data="{ show: false }">
         @csrf
-        <div>
+        <div class="flex flex-col">
             <x-input-label for="email" value="Email" />
             <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
-        <div>
-            <div class="flex items-baseline justify-between">
-                <x-input-label for="password" value="Kata sandi" />
+        <div class="flex flex-col">
+            <div class="mb-1.5 flex items-center justify-between">
+                <x-input-label for="password" value="Kata sandi" class="!mb-0" />
                 @if (Route::has('password.request'))
-                    <a class="link text-[13px]" href="{{ route('password.request') }}">Lupa kata sandi?</a>
+                    <a class="-my-3 inline-flex min-h-11 items-center text-[13px] font-semibold text-brand underline" href="{{ route('password.request') }}">Lupa sandi?</a>
                 @endif
             </div>
-            <x-text-input id="password" type="password" name="password" required autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <div class="relative">
+                <x-text-input id="password" type="password" x-bind:type="show ? 'text' : 'password'" name="password" required autocomplete="current-password" class="pr-[52px]" />
+                <button type="button" @click="show = !show" :aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" :aria-pressed="show" class="absolute right-0.5 top-0.5 grid h-11 w-11 place-items-center rounded-[10px] text-muted focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30">
+                    <x-icon name="eye" class="h-5 w-5 [stroke-width:1.8]" x-show="!show" />
+                    <x-icon name="eye-off" class="h-5 w-5 [stroke-width:1.8]" x-show="show" x-cloak />
+                </button>
+            </div>
+            <x-input-error :messages="$errors->get('password')" />
         </div>
-        <label for="remember_me" class="inline-flex items-center gap-2 text-sm">
-            <input id="remember_me" type="checkbox" name="remember" class="rounded border-slate-300 text-brand focus:ring-brand"> Ingat saya
+        <label for="remember_me" class="-my-1.5 inline-flex min-h-11 items-center gap-2 text-sm">
+            <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-line-strong text-brand focus:ring-brand"> Ingat saya
         </label>
-        <x-primary-button class="h-12 w-full">Masuk</x-primary-button>
+        <x-primary-button class="!min-h-[52px] w-full !rounded-xl !text-base">Masuk</x-primary-button>
+        <p class="text-center text-sm leading-5 text-muted">Belum punya akun? <a class="font-semibold text-brand underline" href="{{ route('register') }}">Daftar</a></p>
     </form>
-    <x-demo-accounts role="pelanggan" />
+
+    <x-slot:below><x-demo-accounts role="pelanggan" /></x-slot:below>
 </x-auth-layout>

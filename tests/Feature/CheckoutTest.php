@@ -42,7 +42,21 @@ class CheckoutTest extends TestCase
         $this->actingAs($user)->get(route('checkout.create', Vehicle::factory()->create()))
             ->assertOk()
             ->assertSee('Foto KTP')
-            ->assertSee('Saya setuju kendaraan dilacak GPS');
+            ->assertSee('setuju kendaraan dilacak GPS')
+            ->assertSee('Aturan batal')
+            ->assertSee('Bayar');
+    }
+
+    public function test_form_shows_partner_rating_from_rated_bookings(): void
+    {
+        $vehicle = Vehicle::factory()->create();
+        Booking::factory()->for($vehicle)->create(['rating' => 5]);
+        Booking::factory()->for($vehicle)->create(['rating' => 4]);
+
+        $this->actingAs(User::factory()->create())->get(route('checkout.create', $vehicle))
+            ->assertOk()
+            ->assertSee('★ 4,5', false)
+            ->assertDontSee('★ Baru', false);
     }
 
     public function test_first_booking_uploads_kyc_privately_and_creates_booking(): void

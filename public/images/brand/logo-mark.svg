@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="21 9 78 106" role="img" aria-label="Roda Lokal">
+  <path d="M60,114 L28.93,69.88 A38,38 0 1,1 91.07,69.88 Z" fill="#16324F"/>
+  <circle cx="60" cy="48" r="24" fill="#FFFFFF"/>
+  <g stroke="#16324F" stroke-width="5">
+    <line x1="60" y1="40" x2="60" y2="23"/>
+    <line x1="67.61" y1="45.53" x2="83.78" y2="40.27"/>
+    <line x1="64.70" y1="54.47" x2="74.69" y2="68.22"/>
+    <line x1="55.30" y1="54.47" x2="45.31" y2="68.22"/>
+    <line x1="52.39" y1="45.53" x2="36.22" y2="40.27"/>
+  </g>
+  <circle cx="60" cy="48" r="9" fill="#F26B1D"/>
+</svg>

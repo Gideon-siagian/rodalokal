@@ -28,7 +28,7 @@ blockquote {
 }
 
 a {
-    color: #0B7A5C;
+    color: #16324F;
 }
 
 a img {
@@ -239,11 +239,11 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #0B7A5C;
-    border-bottom: 8px solid #0B7A5C;
-    border-left: 18px solid #0B7A5C;
-    border-right: 18px solid #0B7A5C;
-    border-top: 8px solid #0B7A5C;
+    background-color: #16324F;
+    border-bottom: 8px solid #16324F;
+    border-left: 18px solid #16324F;
+    border-right: 18px solid #16324F;
+    border-top: 8px solid #16324F;
 }
 
 .button-green,
