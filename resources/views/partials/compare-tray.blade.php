@@ -1,21 +1,33 @@
-<div class="h-20 sm:h-24" aria-hidden="true"></div>
-<div class="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-    <div class="wrap pointer-events-auto flex items-center gap-3 rounded-2xl bg-brand-deep px-4 py-2.5 text-white shadow-[0_8px_28px_rgba(0,0,0,.25)] sm:py-3">
-        <span class="shrink-0 whitespace-nowrap text-sm font-semibold">Bandingkan ({{ $items->count() }}/3)</span>
-        <div class="hidden min-w-0 flex-1 gap-2 overflow-hidden sm:flex">
-            @foreach ($items as $v)
-                <form method="POST" action="{{ route('compare.remove', $v) }}" class="inline-flex min-w-0 max-w-[16rem] items-center gap-1.5 rounded-full bg-white/15 py-1 pl-3 pr-1 text-sm">
-                    @csrf @method('DELETE')
-                    <span class="truncate whitespace-nowrap" title="{{ $v->model }} · {{ $v->partner->name }}">{{ $v->model }} · {{ $v->partner->name }}</span>
-                    <button class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-brand-deep" aria-label="Hapus {{ $v->model }} dari perbandingan">×</button>
-                </form>
-            @endforeach
-        </div>
-        <div class="ml-auto shrink-0">
+@php
+    $onSearch = request()->routeIs('search');
+    $removeUrls = $items->map(fn ($v) => route('compare.remove', $v))->values();
+@endphp
+<div class="h-24" aria-hidden="true"></div>
+<div class="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div class="mx-auto max-w-[1232px] lg:px-6">
+        <div class="pointer-events-auto flex items-center gap-2.5 rounded-2xl bg-brand-deep py-2.5 pl-4 pr-2.5 text-white shadow-hero lg:gap-4 lg:pl-5 lg:pr-3 {{ $onSearch ? 'lg:max-w-[800px]' : '' }}"
+            x-data="{ busy: false, async clear() {
+                this.busy = true;
+                const token = document.querySelector('meta[name=csrf-token]')?.content ?? '';
+                try {
+                    for (const url of @js($removeUrls)) {
+                        await fetch(url, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': token }, credentials: 'same-origin' });
+                    }
+                } finally {
+                    window.location.reload();
+                }
+            } }">
+            <x-icon name="cols" class="hidden h-[22px] w-[22px] [stroke-width:1.8] lg:block" />
+            <p class="min-w-0 flex-1 text-sm leading-5 lg:truncate lg:text-[15px] lg:leading-[22px]">
+                <b class="font-semibold">{{ $items->count() }}<span class="hidden lg:inline"> dari 3</span> dipilih</b>
+                <span class="hidden text-[#C5D3E3] lg:inline">· {{ $items->map(fn ($v) => $v->model)->join(', ') }}</span>
+                <span class="block text-xs leading-4 text-[#C5D3E3] lg:hidden">{{ $items->count() >= 2 ? 'Maks. 3 kendaraan' : 'Pilih minimal 2 kendaraan' }}</span>
+            </p>
+            <button type="button" @click="clear()" :disabled="busy" class="hidden h-11 rounded-[10px] px-3.5 text-sm font-semibold text-white hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 disabled:opacity-50 lg:block">Kosongkan</button>
             @if ($items->count() >= 2)
-                <a href="{{ route('compare.index') }}" class="btn-accent whitespace-nowrap">Bandingkan sekarang</a>
+                <a href="{{ route('compare.index') }}" class="btn-accent whitespace-nowrap !px-[18px] font-bold lg:!px-5">Bandingkan</a>
             @else
-                <span class="btn-accent pointer-events-none whitespace-nowrap opacity-60" aria-disabled="true">Pilih 1 lagi</span>
+                <span class="btn-accent pointer-events-none whitespace-nowrap !px-[18px] font-bold opacity-60 lg:!px-5" aria-disabled="true">Bandingkan</span>
             @endif
         </div>
     </div>

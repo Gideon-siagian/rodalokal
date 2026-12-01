@@ -4,8 +4,8 @@ const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const BRAND = '#16324F';
 
-function baseMap(el, lat, lng, zoom) {
-    const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], zoom);
+function baseMap(el, lat, lng, zoom, options = {}) {
+    const map = L.map(el, { scrollWheelZoom: false, ...options }).setView([lat, lng], zoom);
     L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTR }).addTo(map);
     return map;
 }
@@ -29,14 +29,17 @@ export function registerMaps(Alpine) {
     Alpine.data('searchMap', (cfg) => {
         // Objek Leaflet disimpan di luar state reaktif Alpine (proxy merusak Leaflet).
         let map = null;
+        let area = null;
+        let points = [];
         const markers = {};
 
         return {
             selected: null,
             init() {
-                map = baseMap(this.$refs.map, cfg.center.lat, cfg.center.lng, 12);
+                map = baseMap(this.$refs.map, cfg.center.lat, cfg.center.lng, 12, { zoomControl: false });
+                L.control.zoom({ position: 'topright', zoomInTitle: 'Perbesar peta', zoomOutTitle: 'Perkecil peta' }).addTo(map);
                 centerMarker(map, cfg.center);
-                const points = [[cfg.center.lat, cfg.center.lng]];
+                points = [[cfg.center.lat, cfg.center.lng]];
                 cfg.pins.forEach((pin) => {
                     const marker = L.marker([pin.lat, pin.lng], { icon: this.pinIcon(pin, false), title: pin.name }).addTo(map);
                     marker.on('click', () => this.select(pin.partnerId));
@@ -45,12 +48,26 @@ export function registerMaps(Alpine) {
                 });
                 if (points.length > 1) map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
             },
+            // Label ringkas gaya desain: "Rp225rb" atau "Rp225rb · 2" bila rental punya beberapa kendaraan.
+            pinText(pin) {
+                const price = String(pin.label).replace(/^mulai\s+/, '');
+                return `Rp${price}${pin.count > 1 ? ` · ${pin.count}` : ''}`;
+            },
             pinIcon(pin, active) {
-                return htmlIcon(`<span class="map-pill${active ? ' is-active' : ''}">${escapeHtml(pin.label)}</span>`);
+                return htmlIcon(`<span class="map-pill${active ? ' is-active' : ''}">${escapeHtml(this.pinText(pin))}</span>`);
             },
             select(id) {
                 this.selected = this.selected === id ? null : id;
                 Object.values(markers).forEach(({ marker, pin }) => marker.setIcon(this.pinIcon(pin, pin.partnerId === this.selected)));
+                // Lingkaran perkiraan jingga putus-putus untuk rental yang dipilih (titiknya sudah dikaburkan server).
+                if (area) {
+                    area.remove();
+                    area = null;
+                }
+                const m = markers[this.selected];
+                if (m) {
+                    area = L.circle([m.pin.lat, m.pin.lng], { radius: 400, color: '#F26B1D', weight: 1.5, dashArray: '4 4', fillColor: '#F26B1D', fillOpacity: 0.14, interactive: false }).addTo(map);
+                }
                 this.$dispatch('rental-selected', { id: this.selected });
             },
             selectedText() {
@@ -58,7 +75,10 @@ export function registerMaps(Alpine) {
                 return m ? `${m.pin.name} · ${m.pin.count} kendaraan · ${m.pin.distance} dari ${cfg.center.label}` : '';
             },
             resize() {
-                this.$nextTick(() => map.invalidateSize());
+                this.$nextTick(() => {
+                    map.invalidateSize();
+                    if (points.length > 1) map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
+                });
             },
         };
     });

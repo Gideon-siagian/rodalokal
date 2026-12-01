@@ -37,7 +37,8 @@ class SearchTest extends TestCase
 
         $this->get('/sewa/yogyakarta')
             ->assertOk()
-            ->assertSee('1 kendaraan di Yogyakarta')
+            ->assertSee('1 kendaraan tersedia')
+            ->assertSee('Kendaraan di Yogyakarta')
             ->assertSee('Honda Scoopy')
             ->assertDontSee('Honda PCX 160')
             ->assertSee('AB 48•• KJ');
@@ -50,7 +51,8 @@ class SearchTest extends TestCase
         Vehicle::factory()->for($this->partner)->mobil()->create(['model' => 'Toyota Avanza']);
 
         $this->get('/sewa/yogyakarta?jenis=motor&urut=termurah')
-            ->assertSee('2 kendaraan di Yogyakarta')
+            ->assertSee('2 kendaraan tersedia')
+            ->assertSee('Motor di Yogyakarta')
             ->assertDontSee('Toyota Avanza')
             ->assertSeeInOrder(['Honda BeAT', 'Yamaha NMAX']);
     }
