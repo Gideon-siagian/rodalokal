@@ -10,6 +10,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ClaimPhotoController;
 use App\Http\Controllers\CompareController;
+use App\Http\Controllers\DevMailController;
 use App\Http\Controllers\KycFileController;
 use App\Http\Controllers\Mitra\AlertController as MitraAlertController;
 use App\Http\Controllers\Mitra\AuthController as MitraAuthController;
@@ -34,6 +35,11 @@ Route::get('/bandingkan', [CompareController::class, 'index'])->name('compare.in
 Route::post('/bandingkan/{vehicle}', [CompareController::class, 'store'])->name('compare.add');
 Route::delete('/bandingkan/{vehicle}', [CompareController::class, 'destroy'])->name('compare.remove');
 Route::view('/kredit-foto', 'photo-credits')->name('photo-credits');
+Route::prefix('dev/surat')->name('dev.mails.')->group(function () {
+    Route::get('/', [DevMailController::class, 'index'])->name('index');
+    Route::post('/kosongkan', [DevMailController::class, 'clear'])->name('clear');
+    Route::get('/{demoMail}', [DevMailController::class, 'show'])->name('show');
+});
 Route::get('/klaim/{claim}/foto/{index}', ClaimPhotoController::class)->whereNumber('index')->name('claims.photo');
 
 Route::middleware('auth')->group(function () {

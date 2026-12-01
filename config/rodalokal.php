@@ -27,4 +27,7 @@ return [
 
     // Lama checkout menunggu kunci kendaraan yang sedang dipakai checkout lain.
     'booking_lock_wait_seconds' => (int) env('RODALOKAL_BOOKING_LOCK_WAIT_SECONDS', 5),
+
+    // Kotak surat demo /dev/surat: simpan & tampilkan email terkirim. Bawaan: aktif hanya di APP_ENV=local.
+    'mail_preview' => (bool) env('RODALOKAL_MAIL_PREVIEW', env('APP_ENV', 'production') === 'local'),
 ];
