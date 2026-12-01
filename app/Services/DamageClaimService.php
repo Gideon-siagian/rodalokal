@@ -7,6 +7,11 @@ use App\Enums\DamageClaimStatus;
 use App\Exceptions\InvalidClaimAction;
 use App\Models\Booking;
 use App\Models\DamageClaim;
+use App\Notifications\KlaimDiajukan;
+use App\Notifications\KlaimDibantah;
+use App\Notifications\KlaimDitanggapi;
+use App\Notifications\KlaimSelesaiMitra;
+use App\Notifications\KlaimSelesaiPelanggan;
 use Illuminate\Support\Facades\DB;
 
 class DamageClaimService
@@ -51,6 +56,9 @@ class DamageClaimService
 
         $booking->refresh();
 
+        $created->load('booking');
+        $created->booking->user->notify(new KlaimDiajukan($created));
+
         return $created;
     }
 
@@ -61,7 +69,10 @@ class DamageClaimService
             $this->ensure($locked, DamageClaimStatus::Diajukan);
             $this->approve($locked, DamageClaimStatus::DiterimaPelanggan);
         });
-        $claim->refresh();
+        $claim->refresh()->load('booking');
+
+        $claim->booking->partner->notify(new KlaimDitanggapi($claim));
+        $claim->booking->partner->notify(new KlaimSelesaiMitra($claim));
     }
 
     public function dispute(DamageClaim $claim, string $note): void
@@ -74,7 +85,10 @@ class DamageClaimService
             }
             $locked->update(['status' => DamageClaimStatus::Dibantah, 'customer_note' => $note, 'responded_at' => now()]);
         });
-        $claim->refresh();
+        $claim->refresh()->load('booking');
+
+        $claim->booking->partner->notify(new KlaimDitanggapi($claim));
+        AdminNotifier::send(new KlaimDibantah($claim));
     }
 
     public function decide(DamageClaim $claim, int $approvedAmount, string $note): void
@@ -94,7 +108,10 @@ class DamageClaimService
             ]);
             $this->settle($locked);
         });
-        $claim->refresh();
+        $claim->refresh()->load('booking');
+
+        $claim->booking->user->notify(new KlaimSelesaiPelanggan($claim));
+        $claim->booking->partner->notify(new KlaimSelesaiMitra($claim));
     }
 
     public function autoAcceptExpired(): int
@@ -117,6 +134,9 @@ class DamageClaimService
                 });
                 if ($done) {
                     $accepted++;
+                    $claim->refresh()->load('booking');
+                    $claim->booking->user->notify(new KlaimSelesaiPelanggan($claim));
+                    $claim->booking->partner->notify(new KlaimSelesaiMitra($claim));
                 }
             });
 
