@@ -1,7 +1,7 @@
-@props(['light' => false])
+@props(['light' => false, 'pin' => 'h-9', 'text' => 'text-[24px]'])
 {{-- Logo Roda Lokal: pin peta berisi roda, tulisan "roda" (Sora 800) + "lokal" (Sora 600, jingga). --}}
 <span data-logo="rodalokal" {{ $attributes->merge(['class' => 'inline-flex items-center gap-2']) }}>
-    <svg class="h-9 w-auto shrink-0" viewBox="21 9 78 106" aria-hidden="true">
+    <svg class="{{ $pin }} w-auto shrink-0" viewBox="21 9 78 106" aria-hidden="true">
         @if ($light)
             {{-- Versi gelap: pin putih, muka roda berlubang agar latar terlihat. --}}
             <path d="M60,114 L28.93,69.88 A38,38 0 1,1 91.07,69.88 Z M84,48 A24,24 0 1,0 36,48 A24,24 0 1,0 84,48 Z" fill="#FFFFFF" fill-rule="evenodd" />
@@ -18,5 +18,5 @@
         </g>
         <circle cx="60" cy="48" r="9" fill="#F26B1D" />
     </svg>
-    <span class="font-logo text-[24px] leading-none tracking-[-0.04em]"><span @class(['font-extrabold', 'text-brand' => ! $light, 'text-white' => $light])>roda</span><span class="font-semibold text-accent">lokal</span></span>
+    <span class="font-logo {{ $text }} leading-none tracking-[-0.04em]"><span @class(['font-extrabold', 'text-brand' => ! $light, 'text-white' => $light])>roda</span><span class="font-semibold text-accent">lokal</span></span>
 </span>

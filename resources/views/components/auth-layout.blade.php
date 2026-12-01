@@ -1,4 +1,5 @@
-@props(['title', 'photo' => 'honda-scoopy', 'background' => 'toyota-rush', 'heading', 'note' => null, 'wide' => false])
+{{-- photo & background tidak dipakai lagi (desain baru tanpa foto); tetap diterima agar view lama tidak error. --}}
+@props(['title', 'photo' => null, 'background' => null, 'heading', 'note' => null, 'wide' => false, 'below' => null])
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,34 +11,28 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <header class="bg-brand-tint">
-        <div class="wrap flex h-[72px] items-center justify-between gap-4">
-            <a href="{{ route('home') }}"><x-logo /></a>
-            <nav class="flex items-center gap-5 text-sm font-semibold text-brand-deep">
-                <a href="{{ route('home') }}" class="hidden hover:text-brand sm:inline">Cari kendaraan</a>
-                <a href="{{ route('mitra.register') }}" class="rounded-full border border-brand/40 bg-white/60 px-3.5 py-1.5 hover:border-brand hover:bg-white">Daftarkan rental</a>
-            </nav>
+    <div data-auth-layout class="min-h-screen bg-mint pb-10">
+        <div class="bg-brand px-6 pb-14 pt-7">
+            <div @class(['mx-auto flex flex-col gap-[18px]', 'max-w-[440px]' => ! $wide, 'max-w-2xl' => $wide])>
+                <a href="{{ route('home') }}" aria-label="Rodalokal, beranda" class="self-start"><x-logo light pin="h-[34px]" text="text-[21px]" class="gap-2" /></a>
+                <div>
+                    <h1 class="text-[26px] font-semibold leading-[34px] text-white">{{ $heading }}</h1>
+                    @if ($note)<p class="mt-1 text-sm leading-5 text-brand-tint">{{ $note }}</p>@endif
+                </div>
+            </div>
         </div>
-    </header>
 
-    <div data-auth-layout class="lg:grid lg:min-h-[calc(100vh-72px)] lg:grid-cols-[3fr_9fr]">
-        <aside class="relative hidden overflow-hidden bg-brand px-9 pb-72 pt-14 lg:block">
-            <p class="text-[38px] font-extrabold leading-[1.15] text-white drop-shadow">{{ $heading }}</p>
-            @if ($note)<p class="mt-3.5 text-sm leading-relaxed text-brand-soft">{{ $note }}</p>@endif
-            <div class="absolute inset-x-7 bottom-7 h-56 overflow-hidden rounded-[18px] border-4 border-white/35">
-                <img src="{{ asset('images/kendaraan/'.$photo.'.jpg') }}" alt="" class="h-full w-full object-cover">
-            </div>
-        </aside>
-        <main class="relative bg-cover bg-center px-4 py-8 sm:px-8 lg:flex lg:items-center lg:py-14" style="background-image: url('{{ asset('images/kendaraan/'.$background.'.jpg') }}')">
-            <div class="absolute inset-0 bg-white/75"></div>
-            <div @class([
-                'relative mx-auto w-full rounded-[22px] border border-line bg-white/85 px-6 py-9 shadow-[0_18px_50px_rgba(20,27,38,.12)] backdrop-blur sm:px-12 sm:py-11',
-                'max-w-xl' => ! $wide,
-                'max-w-2xl' => $wide,
-            ])>
-                {{ $slot }}
-            </div>
+        <main @class([
+            '-mt-9 mx-4 rounded-[20px] bg-white p-5 shadow-[0_6px_20px_rgba(20,27,38,.10)] sm:mx-auto sm:p-7',
+            'sm:max-w-[440px]' => ! $wide,
+            'sm:max-w-2xl' => $wide,
+        ])>
+            {{ $slot }}
         </main>
+
+        @if ($below)
+            <div @class(['mx-4 mt-4 sm:mx-auto', 'sm:max-w-[440px]' => ! $wide, 'sm:max-w-2xl' => $wide])>{{ $below }}</div>
+        @endif
     </div>
 </body>
 </html>

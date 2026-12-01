@@ -1,5 +1,5 @@
-<x-auth-layout title="Konfirmasi kata sandi" photo="honda-vario-125" background="mitsubishi-xpander" heading="Area aman">
-    <h1 class="text-2xl">Konfirmasi kata sandi</h1>
+<x-auth-layout title="Konfirmasi kata sandi" heading="Area aman">
+    <h2 class="text-xl">Konfirmasi kata sandi</h2>
     <p class="mt-1 text-sm text-muted">Masukkan kata sandimu untuk melanjutkan.</p>
 
     <form method="POST" action="{{ route('password.confirm') }}" class="mt-6 grid gap-4">

@@ -46,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('components.site-layout', function ($view) {
             $view->with('compareVehicles', app(CompareList::class)->vehicles());
             $view->with('unreadCount', Auth::guard('web')->user()?->unreadNotifications()->count() ?? 0);
+            $view->with('siteCities', \App\Models\City::orderBy('id')->get());
         });
 
         View::composer(['components.vehicle-card', 'vehicles.show'], function ($view) {

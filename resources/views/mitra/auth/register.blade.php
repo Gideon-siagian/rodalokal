@@ -1,9 +1,5 @@
-<x-auth-layout title="Daftar mitra" photo="toyota-hiace-premio" background="honda-pcx-160" heading="Armadamu tampil di depan penyewa" :note="'Komisi '.(int) round(config('rodalokal.commission_rate') * 100).'% dari nilai sewa, hanya saat ada pesanan. Tanpa biaya bulanan.'" wide>
-    <p class="text-right text-sm">Sudah terdaftar? <a class="link" href="{{ route('mitra.login') }}">Masuk</a></p>
-    <h1 class="mt-4 text-2xl">Daftar mitra rental</h1>
-    <p class="mt-1 text-sm text-muted">Komisi {{ (int) round(config('rodalokal.commission_rate') * 100) }}% dari nilai sewa, hanya saat ada pesanan.</p>
-
-    <form method="POST" action="{{ route('mitra.register') }}" class="mt-6 grid gap-4 sm:grid-cols-2">
+<x-auth-layout title="Daftar mitra" heading="Daftar mitra rental" :note="'Komisi '.(int) round(config('rodalokal.commission_rate') * 100).'% dari nilai sewa, hanya saat ada pesanan. Tanpa biaya bulanan.'" wide>
+    <form method="POST" action="{{ route('mitra.register') }}" class="grid gap-4 sm:grid-cols-2">
         @csrf
         @foreach ([
             ['name', 'Nama rental', 'text', 'organization'],
@@ -46,6 +42,7 @@
             <x-input-label for="password_confirmation" value="Ulangi kata sandi" />
             <x-text-input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" />
         </div>
-        <x-primary-button class="h-12 w-full sm:col-span-2">Daftar</x-primary-button>
+        <x-primary-button class="!min-h-[52px] w-full !rounded-xl !text-base sm:col-span-2">Daftar</x-primary-button>
+        <p class="text-center text-sm leading-5 text-muted sm:col-span-2">Sudah terdaftar? <a class="font-semibold text-brand underline" href="{{ route('mitra.login') }}">Masuk</a></p>
     </form>
 </x-auth-layout>

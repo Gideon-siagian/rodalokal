@@ -1,5 +1,5 @@
-<x-auth-layout title="Kata sandi baru" photo="honda-vario-125" background="mitsubishi-xpander" heading="Satu langkah lagi" note="Buat kata sandi baru, lalu masuk seperti biasa.">
-    <h1 class="text-2xl">Buat kata sandi baru</h1>
+<x-auth-layout title="Kata sandi baru" heading="Satu langkah lagi" note="Buat kata sandi baru, lalu masuk seperti biasa.">
+    <h2 class="text-xl">Buat kata sandi baru</h2>
 
     <form method="POST" action="{{ route('password.store') }}" class="mt-6 grid gap-4">
         @csrf

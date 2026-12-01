@@ -137,7 +137,7 @@
     </section>
     @endif
 
-    <section class="wrap py-12" aria-label="Cara kerja">
+    <section id="cara" class="wrap scroll-mt-20 py-12" aria-label="Cara kerja">
         <div class="section-head">
             <div>
                 <h2>Cara sewa di Rodalokal</h2>
