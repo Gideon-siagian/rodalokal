@@ -20,8 +20,8 @@ class CustomerBookingTest extends TestCase
 
         $this->actingAs($mine->user)->get(route('bookings.index'))
             ->assertOk()
-            ->assertSee($mine->code)
-            ->assertDontSee($other->code);
+            ->assertSee(route('bookings.show', $mine))
+            ->assertDontSee(route('bookings.show', $other));
     }
 
     public function test_cannot_open_someone_elses_booking(): void

@@ -1,5 +1,5 @@
 {{-- mobileBar: judul bar atas ringkas (tombol kembali + judul) yang menggantikan header situs di ponsel; footer ikut disembunyikan di ponsel. --}}
-@props(['title' => null, 'mobileBar' => null, 'backUrl' => null])
+@props(['title' => null, 'mobileBar' => null, 'backUrl' => null, 'mobileSub' => null])
 @php
     // Kota untuk tautan nav & footer: kota yang sedang dilihat, atau kota pertama.
     $navCity = request()->route('city') instanceof \App\Models\City ? request()->route('city') : $siteCities->first();
@@ -31,7 +31,11 @@
             <a href="{{ $backUrl ?? 'javascript:history.back()' }}" aria-label="Kembali" class="grid h-11 w-11 place-items-center rounded-full text-ink focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30">
                 <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </a>
-            <h1 class="flex-1 text-lg font-semibold leading-[26px]">{{ $mobileBar }}</h1>
+            @if ($mobileSub)
+                <div class="min-w-0 flex-1"><h1 class="text-[17px] font-semibold leading-6">{{ $mobileBar }}</h1><p class="text-xs leading-4 tabular-nums text-muted">{{ $mobileSub }}</p></div>
+            @else
+                <h1 class="flex-1 text-lg font-semibold leading-[26px]">{{ $mobileBar }}</h1>
+            @endif
         </div>
     @endif
     <header data-site-header x-data="{ menu: false }" @keydown.escape.window="menu = false" class="sticky top-0 z-[1100] border-b border-line bg-white {{ $mobileBar ? 'max-lg:hidden' : '' }}">
