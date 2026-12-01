@@ -66,6 +66,25 @@ class NotificationBellTest extends TestCase
         $this->assertSame(0, $partner->unreadNotifications()->count());
     }
 
+    public function test_open_ignores_external_urls(): void
+    {
+        $user = User::factory()->create();
+        $partner = Partner::factory()->create();
+
+        foreach (['https://evil.example/x', '//evil.example/x'] as $bad) {
+            foreach ([$user, $partner] as $who) {
+                $n = $who->notifications()->create([
+                    'id' => (string) \Illuminate\Support\Str::uuid(),
+                    'type' => 'App\\Notifications\\Uji',
+                    'data' => ['title' => 'Uji', 'body' => 'x', 'url' => $bad],
+                ]);
+                $route = $who instanceof User ? route('notifications.open', $n->id) : route('mitra.notifications.open', $n->id);
+                $this->actingAs($who, $who instanceof User ? 'web' : 'partner')->get($route)
+                    ->assertRedirect($who instanceof User ? route('home') : route('mitra.dashboard'));
+            }
+        }
+    }
+
     public function test_guest_sees_no_bell(): void
     {
         // 'home' mengalihkan ke kota (butuh data kota), jadi pakai halaman publik yang memakai layout situs.

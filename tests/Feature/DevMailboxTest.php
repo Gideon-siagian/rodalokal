@@ -37,7 +37,7 @@ class DevMailboxTest extends TestCase
         $this->assertStringContainsString('Halo, Rina Uji', $mail->html);
 
         $this->get('/dev/surat')->assertOk()->assertSee('Uji kotak surat · Rodalokal')->assertSee('rina@uji.test');
-        $this->get(route('dev.mails.show', $mail))->assertOk()->assertSee('sandbox', false);
+        $this->get(route('dev.mails.show', $mail))->assertOk()->assertSee('sandbox=""', false);
         // 'home' mengalihkan ke kota (butuh data kota), jadi pakai halaman publik yang memakai layout situs.
         $this->get(route('photo-credits'))->assertSee(route('dev.mails.index'));
 
@@ -53,6 +53,12 @@ class DevMailboxTest extends TestCase
 
         $this->assertSame(0, DemoMail::count());
         $this->get('/dev/surat')->assertNotFound();
+
+        $mail = DemoMail::create(['to' => 'a@uji.test', 'subject' => 'Lama', 'html' => '<p>x</p>']);
+        $this->get(route('dev.mails.show', $mail))->assertNotFound();
+        $this->post(route('dev.mails.clear'))->assertNotFound();
+        $this->assertSame(1, DemoMail::count());
+
         $this->get(route('photo-credits'))->assertOk()->assertDontSee('/dev/surat');
     }
 

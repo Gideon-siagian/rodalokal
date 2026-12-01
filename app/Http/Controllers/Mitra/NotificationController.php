@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Mitra;
 
+use App\Http\Controllers\Concerns\ResolvesNotificationUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class NotificationController extends MitraController
 {
+    use ResolvesNotificationUrl;
+
     public function index(): View
     {
         return view('mitra.notifications.index', ['notifications' => $this->partner()->notifications()->latest()->limit(30)->get()]);
@@ -17,7 +20,7 @@ class NotificationController extends MitraController
         $notification = $this->partner()->notifications()->whereKey($id)->firstOrFail();
         $notification->markAsRead();
 
-        return redirect()->to($notification->data['url'] ?? route('mitra.dashboard'));
+        return redirect()->to($this->safeUrl($notification->data['url'] ?? null, route('mitra.dashboard')));
     }
 
     public function readAll(): RedirectResponse

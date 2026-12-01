@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Exceptions\InvalidReviewAction;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\PesananBaru;
 use Illuminate\Support\Facades\DB;
 
 class KycReview
@@ -16,7 +17,12 @@ class KycReview
     {
         $this->ensurePending($user);
 
-        DB::transaction(function () use ($user) {
+        $held = collect();
+
+        DB::transaction(function () use ($user, &$held) {
+            // Pesanan yang tertahan KTP: rental baru diberi tahu setelah KTP disetujui.
+            $held = $user->bookings()->where('status', BookingStatus::MenungguKonfirmasi)->whereNull('confirm_deadline')->get();
+
             $user->forceFill([
                 'kyc_status' => 'verified',
                 'kyc_verified_at' => now(),
@@ -30,6 +36,11 @@ class KycReview
                 ->whereNull('confirm_deadline')
                 ->update(['confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes'))]);
         });
+
+        foreach ($held as $booking) {
+            $booking->refresh();
+            $booking->partner->notify(new PesananBaru($booking));
+        }
     }
 
     /** @return int jumlah pesanan menunggu yang dibatalkan */

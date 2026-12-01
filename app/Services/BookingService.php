@@ -8,6 +8,12 @@ use App\Exceptions\InvalidBookingTransition;
 use App\Models\Booking;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Notifications\KendaraanDikembalikan;
+use App\Notifications\PesananBaru;
+use App\Notifications\PesananDibatalkanPelanggan;
+use App\Notifications\PesananDiterima;
+use App\Notifications\PesananDitutup;
+use App\Notifications\SewaSelesai;
 use DateTimeInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Carbon;
@@ -41,7 +47,7 @@ class BookingService
         $deliver = (bool) ($data['deliver'] ?? false) && $vehicle->delivery_fee !== null;
 
         try {
-            return Cache::lock("pesan-kendaraan:{$vehicle->id}", 10)->block(
+            $booking = Cache::lock("pesan-kendaraan:{$vehicle->id}", 10)->block(
                 (int) config('rodalokal.booking_lock_wait_seconds'),
                 fn () => DB::transaction(function () use ($user, $vehicle, $data, $start, $end, $deliver) {
                     // Di MySQL mengunci baris kendaraan; di SQLite diabaikan (penulisan sudah berurutan).
@@ -76,6 +82,13 @@ class BookingService
         } catch (LockTimeoutException) {
             throw new BookingNotAllowed('Kendaraan ini sedang dipesan orang lain. Coba lagi sebentar.');
         }
+
+        // Pesanan tertahan KTP baru diberitahukan ke rental saat KTP disetujui (lihat KycReview::approve).
+        if ($user->isKycVerified()) {
+            $booking->partner->notify(new PesananBaru($booking));
+        }
+
+        return $booking;
     }
 
     public function accept(Booking $booking): void
@@ -91,18 +104,21 @@ class BookingService
             throw new InvalidBookingTransition('Batas waktu konfirmasi sudah lewat. Pesanan akan kedaluwarsa otomatis.');
         }
         $booking->update(['status' => BookingStatus::Dikonfirmasi, 'confirmed_at' => now()]);
+        $booking->user->notify(new PesananDiterima($booking));
     }
 
     public function reject(Booking $booking): void
     {
         $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
         $this->closeWithRefund($booking, BookingStatus::Ditolak, 100);
+        $booking->user->notify(new PesananDitutup($booking));
     }
 
     public function expire(Booking $booking): void
     {
         $this->guard($booking, [BookingStatus::MenungguKonfirmasi]);
         $this->closeWithRefund($booking, BookingStatus::Kedaluwarsa, 100);
+        $booking->user->notify(new PesananDitutup($booking));
     }
 
     public function cancelByCustomer(Booking $booking): void
@@ -110,6 +126,7 @@ class BookingService
         $this->guard($booking, [BookingStatus::MenungguKonfirmasi, BookingStatus::Dikonfirmasi]);
         $percent = $booking->status === BookingStatus::MenungguKonfirmasi ? 100 : $this->refundPercent($booking, now());
         $this->closeWithRefund($booking, BookingStatus::Dibatalkan, $percent);
+        $booking->partner->notify(new PesananDibatalkanPelanggan($booking));
     }
 
     /** Dipakai KycReview saat admin menolak KTP penyewa. */
@@ -135,10 +152,11 @@ class BookingService
     {
         $this->guard($booking, [BookingStatus::Berjalan]);
         $booking->update(['status' => BookingStatus::MenungguKonfirmasiKembali, 'return_requested_at' => now()]);
+        $booking->partner->notify(new KendaraanDikembalikan($booking));
     }
 
     /** @param  'mitra'|'otomatis'  $by */
-    public function confirmReturn(Booking $booking, string $by): void
+    public function confirmReturn(Booking $booking, string $by, bool $notify = true): void
     {
         if (! in_array($by, ['mitra', 'otomatis'], true)) {
             throw new \InvalidArgumentException("Nilai return_confirmed_by tidak dikenal: {$by}");
@@ -159,6 +177,10 @@ class BookingService
         });
 
         $booking->refresh();
+
+        if ($notify) {
+            $booking->user->notify(new SewaSelesai($booking));
+        }
     }
 
     public function autoConfirmReturns(): int
@@ -246,6 +268,7 @@ class BookingService
                 }
 
                 $this->closeWithRefund($b, BookingStatus::Kedaluwarsa, 100, 'Verifikasi KTP belum selesai sebelum batas waktu');
+                $b->user->notify(new PesananDitutup($b));
                 $expired++;
             });
 

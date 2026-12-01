@@ -38,7 +38,7 @@ class DamageClaimService
                 throw new InvalidClaimAction('Pesanan ini sudah punya klaim kerusakan.');
             }
 
-            $this->bookings->confirmReturn($locked, 'mitra');
+            $this->bookings->confirmReturn($locked, 'mitra', notify: false);
             $locked->update(['deposit_deduction' => 0, 'deposit_settled_at' => null]);
 
             return $locked->claim()->create([
