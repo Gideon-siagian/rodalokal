@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Exceptions\BookingNotAllowed;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Vehicle;
+use App\Notifications\KtpMenunggu;
+use App\Services\AdminNotifier;
 use App\Services\BookingService;
 use App\Services\PricingService;
 use App\Support\SearchFilters;
@@ -39,6 +41,7 @@ class CheckoutController extends Controller
         $user->fill(['name' => $request->input('name'), 'phone' => $request->input('phone')]);
 
         $oldFiles = [];
+        $uploadedKyc = false;
         if ($user->needsKycUpload() && $request->hasFile('ktp') && $request->hasFile('selfie')) {
             if ($user->isKycRejected()) {
                 $oldFiles = array_filter([$user->ktp_path, $user->selfie_path]);
@@ -50,8 +53,13 @@ class CheckoutController extends Controller
                 'kyc_rejection_reason' => null,
                 'kyc_reviewed_at' => null,
             ]);
+            $uploadedKyc = true;
         }
         $user->save();
+
+        if ($uploadedKyc) {
+            AdminNotifier::send(new KtpMenunggu($user));
+        }
 
         // Foto KTP/selfie yang ditolak tidak perlu disimpan lagi setelah yang baru tersimpan.
         $obsolete = array_diff($oldFiles, [$user->ktp_path, $user->selfie_path]);

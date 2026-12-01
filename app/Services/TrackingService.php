@@ -10,6 +10,7 @@ use App\Models\Booking;
 use App\Models\GpsPosition;
 use App\Models\TrackingAlert;
 use App\Models\Vehicle;
+use App\Notifications\PeringatanLacak;
 use DateTimeInterface;
 use DomainException;
 use Illuminate\Support\Carbon;
@@ -49,7 +50,7 @@ class TrackingService
         $outside = ! $vehicle->city->containsPoint($lat, $lng);
         $hasOpenZoneAlert = $booking->alerts()->open()->where('type', AlertType::KeluarZona)->exists();
         if ($outside && ! $hasOpenZoneAlert) {
-            TrackingAlert::create([
+            $alert = TrackingAlert::create([
                 'vehicle_id' => $vehicle->id,
                 'booking_id' => $booking->id,
                 'type' => AlertType::KeluarZona,
@@ -57,6 +58,7 @@ class TrackingService
                 'lng' => $lng,
                 'speed_kmh' => $speed,
             ]);
+            $vehicle->partner->notify(new PeringatanLacak($alert));
         }
 
         if ($speed === 0) {
@@ -90,7 +92,7 @@ class TrackingService
                     return;
                 }
 
-                TrackingAlert::create([
+                $alert = TrackingAlert::create([
                     'vehicle_id' => $booking->vehicle_id,
                     'booking_id' => $booking->id,
                     'type' => AlertType::SinyalHilang,
@@ -98,6 +100,7 @@ class TrackingService
                     'lng' => $last?->lng ?? $booking->partner->lng,
                     'speed_kmh' => 0,
                 ]);
+                $booking->partner->notify(new PeringatanLacak($alert));
                 $created++;
             });
 

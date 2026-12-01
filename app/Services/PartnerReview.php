@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\PartnerStatus;
 use App\Exceptions\InvalidReviewAction;
 use App\Models\Partner;
+use App\Notifications\StatusMitraBerubah;
 
 class PartnerReview
 {
@@ -36,5 +37,6 @@ class PartnerReview
         }
 
         $partner->forceFill(['status' => $to, 'status_reason' => $reason, 'reviewed_at' => now()])->save();
+        $partner->notify(new StatusMitraBerubah($partner));
     }
 }

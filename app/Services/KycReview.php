@@ -6,6 +6,8 @@ use App\Enums\BookingStatus;
 use App\Exceptions\InvalidReviewAction;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\KtpDisetujui;
+use App\Notifications\KtpDitolak;
 use App\Notifications\PesananBaru;
 use Illuminate\Support\Facades\DB;
 
@@ -37,6 +39,8 @@ class KycReview
                 ->update(['confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes'))]);
         });
 
+        $user->notify(new KtpDisetujui);
+
         foreach ($held as $booking) {
             $booking->refresh();
             $booking->partner->notify(new PesananBaru($booking));
@@ -48,7 +52,7 @@ class KycReview
     {
         $this->ensurePending($user);
 
-        return DB::transaction(function () use ($user, $reason) {
+        $cancelled = DB::transaction(function () use ($user, $reason) {
             $user->forceFill([
                 'kyc_status' => 'rejected',
                 'kyc_rejection_reason' => $reason,
@@ -60,6 +64,10 @@ class KycReview
 
             return $waiting->count();
         });
+
+        $user->notify(new KtpDitolak($reason, $cancelled));
+
+        return $cancelled;
     }
 
     private function ensurePending(User $user): void
