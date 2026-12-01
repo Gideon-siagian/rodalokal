@@ -138,5 +138,8 @@ class BookingNotificationsTest extends TestCase
         $this->assertStringContainsString('(50%)', $html);
         $this->assertStringContainsString('1×24 jam', $html);
         $this->assertStringNotContainsString('\\', strip_tags($html));
+        $this->assertStringContainsString('salin dan tempel', $html);
+        $this->assertStringContainsString('Hak cipta dilindungi.', $html);
+        $this->assertStringNotContainsString('trouble clicking', $html);
     }
 }
