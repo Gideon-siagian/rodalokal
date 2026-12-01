@@ -37,6 +37,6 @@ class PartnerReview
         }
 
         $partner->forceFill(['status' => $to, 'status_reason' => $reason, 'reviewed_at' => now()])->save();
-        $partner->notify(new StatusMitraBerubah($partner));
+        $partner->notify(new StatusMitraBerubah($partner, $to, $reason));
     }
 }

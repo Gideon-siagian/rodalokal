@@ -71,7 +71,7 @@ class NotificationBellTest extends TestCase
         $user = User::factory()->create();
         $partner = Partner::factory()->create();
 
-        foreach (['https://evil.example/x', '//evil.example/x'] as $bad) {
+        foreach (['https://evil.example/x', '//evil.example/x', "/\t/evil.example"] as $bad) {
             foreach ([$user, $partner] as $who) {
                 $n = $who->notifications()->create([
                     'id' => (string) \Illuminate\Support\Str::uuid(),

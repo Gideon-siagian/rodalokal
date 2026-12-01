@@ -9,7 +9,7 @@ trait ResolvesNotificationUrl
     /** Tujuan tersimpan hanya dipakai bila relatif atau satu host dengan aplikasi; selain itu pakai $fallback. */
     private function safeUrl(mixed $url, string $fallback): string
     {
-        if (! is_string($url) || $url === '' || str_contains($url, '\\')) {
+        if (! is_string($url) || $url === '' || str_contains($url, '\\') || preg_match('/[\x00-\x20\x7F]/', $url)) {
             return $fallback;
         }
 

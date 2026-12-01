@@ -35,10 +35,16 @@ abstract class RodalokalNotification extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject($this->subject().' · Rodalokal')
-            ->greeting('Halo, '.$notifiable->name)
-            ->line($this->body())
+            ->greeting('Halo, '.static::md($notifiable->name))
+            ->line(static::md($this->body()))
             ->action($this->actionText(), $this->url())
             ->salutation('Salam, tim Rodalokal');
+    }
+
+    /** Email dirender sebagai Markdown; escape agar teks pengguna tidak menjadi tautan/gambar. */
+    protected static function md(string $text): string
+    {
+        return preg_replace('/([\\\\`*_{}\[\]()#+\-!|<>~])/', '\\\\$1', $text);
     }
 
     public function toArray(object $notifiable): array

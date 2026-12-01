@@ -95,6 +95,30 @@ class AccountNotificationsTest extends TestCase
         Notification::assertSentTo($partner, StatusMitraBerubah::class, fn ($n) => str_contains($n->toArray($partner)['body'], 'Banyak keluhan pelanggan'));
     }
 
+    public function test_partner_status_text_is_frozen_at_dispatch(): void
+    {
+        $partner = Partner::factory()->create();
+        $notification = new StatusMitraBerubah($partner, \App\Enums\PartnerStatus::Suspended, 'Banyak keluhan');
+
+        $partner->forceFill(['status' => \App\Enums\PartnerStatus::Active, 'status_reason' => null])->save();
+        $data = $notification->toArray($partner);
+
+        $this->assertStringContainsString('ditangguhkan', $data['title']);
+        $this->assertStringContainsString('Banyak keluhan', $data['body']);
+    }
+
+    public function test_kyc_rejection_with_waiting_booking_sends_only_ktp_ditolak(): void
+    {
+        Notification::fake();
+        $user = User::factory()->kycPending()->create();
+        Booking::factory()->create(['user_id' => $user->id]);
+
+        app(KycReview::class)->reject($user, 'Foto KTP buram');
+
+        Notification::assertSentToTimes($user, KtpDitolak::class, 1);
+        Notification::assertNotSentTo($user, \App\Notifications\PesananDitutup::class);
+    }
+
     public function test_signal_loss_alert_notifies_partner(): void
     {
         Notification::fake();

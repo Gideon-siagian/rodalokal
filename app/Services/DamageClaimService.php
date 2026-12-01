@@ -71,8 +71,7 @@ class DamageClaimService
         });
         $claim->refresh()->load('booking');
 
-        $claim->booking->partner->notify(new KlaimDitanggapi($claim));
-        $claim->booking->partner->notify(new KlaimSelesaiMitra($claim));
+        $claim->booking->partner->notify(new KlaimDitanggapi($claim, false));
     }
 
     public function dispute(DamageClaim $claim, string $note): void
@@ -87,7 +86,7 @@ class DamageClaimService
         });
         $claim->refresh()->load('booking');
 
-        $claim->booking->partner->notify(new KlaimDitanggapi($claim));
+        $claim->booking->partner->notify(new KlaimDitanggapi($claim, true, $note));
         AdminNotifier::send(new KlaimDibantah($claim));
     }
 

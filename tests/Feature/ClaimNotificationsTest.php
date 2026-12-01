@@ -47,12 +47,25 @@ class ClaimNotificationsTest extends TestCase
         $claim = DamageClaim::factory()->create();
         $service->accept($claim);
         Notification::assertSentTo($claim->booking->partner, KlaimDitanggapi::class, fn ($n) => str_contains($n->toArray($claim->booking->partner)['title'], 'diterima'));
-        Notification::assertSentTo($claim->booking->partner, KlaimSelesaiMitra::class);
+        Notification::assertNotSentTo($claim->booking->partner, KlaimSelesaiMitra::class);
+        Notification::assertSentTo($claim->booking->partner, KlaimDitanggapi::class, fn ($n) => str_contains($n->toArray($claim->booking->partner)['body'], 'masuk ke pendapatanmu, dicairkan 1×24 jam.'));
 
         $old = DamageClaim::factory()->create(['created_at' => now()->subHours(49)]);
         $service->autoAcceptExpired();
         Notification::assertSentTo($old->booking->user, KlaimSelesaiPelanggan::class);
         Notification::assertSentTo($old->booking->partner, KlaimSelesaiMitra::class);
+    }
+
+    public function test_responded_text_is_frozen_at_dispatch(): void
+    {
+        $claim = DamageClaim::factory()->create();
+        $notification = new KlaimDitanggapi($claim, true, 'Retak itu sudah ada.');
+
+        $claim->update(['status' => \App\Enums\DamageClaimStatus::Diputuskan]);
+        $data = $notification->toArray($claim->booking->partner);
+
+        $this->assertStringContainsString('dibantah', $data['title']);
+        $this->assertStringContainsString('Retak itu sudah ada', $data['body']);
     }
 
     public function test_completed_claim_mail_states_refunded_deposit(): void

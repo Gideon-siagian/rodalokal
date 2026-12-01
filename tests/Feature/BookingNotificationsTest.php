@@ -100,4 +100,43 @@ class BookingNotificationsTest extends TestCase
         $this->assertSame("Pesanan {$booking->code} diterima rental · Rodalokal", $mail->subject);
         $this->assertSame('Halo, '.$booking->user->name, $mail->greeting);
     }
+
+    public function test_expire_overdue_notifies_once_and_is_idempotent(): void
+    {
+        Notification::fake();
+        $booking = Booking::factory()->create(['confirm_deadline' => now()->subMinute()]);
+
+        $this->service()->expireOverdue();
+        Notification::assertSentToTimes($booking->user, PesananDitutup::class, 1);
+
+        $this->service()->expireOverdue();
+        Notification::assertSentToTimes($booking->user, PesananDitutup::class, 1);
+    }
+
+    public function test_mail_escapes_user_markdown_but_keeps_normal_text_clean(): void
+    {
+        $claim = \App\Models\DamageClaim::factory()->create(['description' => '[klik](https://evil.example) ![x](https://evil.example/t.png)']);
+        $user = $claim->booking->user;
+        $user->name = '[x](https://evil.example)';
+
+        $html = (string) (new \App\Notifications\KlaimDiajukan($claim->load('booking')))->toMail($user)->render();
+
+        $this->assertStringNotContainsString('href="https://evil.example', $html);
+        $this->assertStringNotContainsString('<img src="https://evil.example', $html);
+        $this->assertStringContainsString('https://evil.example', $html);
+
+        // Teks bell tidak di-escape.
+        $this->assertStringContainsString('[klik](https://evil.example)', (new \App\Notifications\KlaimDiajukan($claim))->toArray($user)['body']);
+    }
+
+    public function test_normal_mail_renders_without_stray_backslashes(): void
+    {
+        $booking = Booking::factory()->create(['cancel_reason' => null, 'refund_amount' => 150000, 'refund_percent' => 50, 'status' => \App\Enums\BookingStatus::Ditolak]);
+        $html = (string) (new PesananDitutup($booking->load('partner', 'user')))->toMail($booking->user)->render();
+
+        $this->assertStringContainsString('Rp150.000', $html);
+        $this->assertStringContainsString('(50%)', $html);
+        $this->assertStringContainsString('1×24 jam', $html);
+        $this->assertStringNotContainsString('\\', strip_tags($html));
+    }
 }
