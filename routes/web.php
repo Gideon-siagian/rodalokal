@@ -18,9 +18,11 @@ use App\Http\Controllers\Mitra\BookingController as MitraBookingController;
 use App\Http\Controllers\Mitra\ChatController as MitraChatController;
 use App\Http\Controllers\Mitra\ClaimController as MitraClaimController;
 use App\Http\Controllers\Mitra\DashboardController as MitraDashboardController;
+use App\Http\Controllers\Mitra\NotificationController as MitraNotificationController;
 use App\Http\Controllers\Mitra\ProfileController as MitraProfileController;
 use App\Http\Controllers\Mitra\TrackingController as MitraTrackingController;
 use App\Http\Controllers\Mitra\VehicleController as MitraVehicleController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\VehicleController;
@@ -54,6 +56,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/pesanan/{booking:code}/{aksi}', [BookingController::class, 'action'])
         ->whereIn('aksi', ['batal', 'serah-terima', 'kembali', 'nilai'])
         ->name('bookings.action');
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notifikasi/{id}', [NotificationController::class, 'open'])->name('notifications.open');
     Route::get('/kyc/{user}/{jenis}', KycFileController::class)->whereIn('jenis', ['ktp', 'selfie'])->name('kyc.file');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -72,6 +77,9 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::middleware(['auth:partner', 'partner.not-suspended'])->group(function () {
         Route::post('/logout', [MitraAuthController::class, 'logout'])->name('logout');
         Route::get('/', [MitraDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/notifikasi', [MitraNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifikasi/baca-semua', [MitraNotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::get('/notifikasi/{id}', [MitraNotificationController::class, 'open'])->name('notifications.open');
         Route::get('/pesanan/{booking}/klaim', [MitraClaimController::class, 'create'])->name('claims.create');
         Route::post('/pesanan/{booking}/klaim', [MitraClaimController::class, 'store'])->name('claims.store');
         Route::post('/pesanan/{booking}/{aksi}', [MitraBookingController::class, 'update'])->whereIn('aksi', ['terima', 'tolak', 'kembali'])->name('bookings.update');

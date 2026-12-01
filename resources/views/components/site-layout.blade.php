@@ -27,6 +27,7 @@
             </nav>
             <div class="ml-auto flex items-center gap-3 sm:ml-0">
                 @auth
+                    <x-notification-bell :href="route('notifications.index')" :count="$unreadCount" />
                     <a href="{{ route('profile.edit') }}" class="text-sm font-semibold text-brand-deep hover:text-brand">{{ Str::before(auth()->user()->name, ' ') }}</a>
                     <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-ghost btn-sm">Keluar</button></form>
                 @else

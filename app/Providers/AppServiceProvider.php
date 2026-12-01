@@ -45,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('components.site-layout', function ($view) {
             $view->with('compareVehicles', app(CompareList::class)->vehicles());
+            $view->with('unreadCount', Auth::guard('web')->user()?->unreadNotifications()->count() ?? 0);
         });
 
         View::composer(['components.vehicle-card', 'vehicles.show'], function ($view) {
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('components.admin-layout', function ($view) {
+            $view->with('unreadCount', Auth::guard('web')->user()?->unreadNotifications()->count() ?? 0);
             $view->with('pendingKycCount', User::where('kyc_status', 'pending')->count());
             $view->with('pendingPartnerCount', \App\Models\Partner::where('status', 'pending')->count());
             $view->with('disputedClaimCount', \App\Models\DamageClaim::where('status', \App\Enums\DamageClaimStatus::Dibantah)->count());
@@ -59,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('components.mitra-layout', function ($view) {
             $partner = Auth::guard('partner')->user();
+            $view->with('unreadCount', $partner ? $partner->unreadNotifications()->count() : 0);
             $view->with('openAlertCount', $partner
                 ? TrackingAlert::open()->whereHas('vehicle', fn ($q) => $q->where('partner_id', $partner->id))->count()
                 : 0);
