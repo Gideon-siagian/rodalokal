@@ -99,6 +99,11 @@ class BookingNotificationsTest extends TestCase
 
         $this->assertSame("Pesanan {$booking->code} diterima rental · Rodalokal", $mail->subject);
         $this->assertSame('Halo, '.$booking->user->name, $mail->greeting);
+
+        $html = (string) $mail->render();
+        $this->assertStringContainsString('images/brand/logo-mark-64.png', $html);
+        $this->assertStringContainsString('#16324F', $html);
+        $this->assertStringNotContainsString('#0B7A5C', $html);
     }
 
     public function test_expire_overdue_notifies_once_and_is_idempotent(): void

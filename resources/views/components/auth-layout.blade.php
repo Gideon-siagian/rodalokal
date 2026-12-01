@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Rodalokal</title>
+    @include('partials.head-icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -30,7 +31,7 @@
         <main class="relative bg-cover bg-center px-4 py-8 sm:px-8 lg:flex lg:items-center lg:py-14" style="background-image: url('{{ asset('images/kendaraan/'.$background.'.jpg') }}')">
             <div class="absolute inset-0 bg-white/75"></div>
             <div @class([
-                'relative mx-auto w-full rounded-[22px] border border-line bg-white/85 px-6 py-9 shadow-[0_18px_50px_rgba(15,42,34,.12)] backdrop-blur sm:px-12 sm:py-11',
+                'relative mx-auto w-full rounded-[22px] border border-line bg-white/85 px-6 py-9 shadow-[0_18px_50px_rgba(20,27,38,.12)] backdrop-blur sm:px-12 sm:py-11',
                 'max-w-xl' => ! $wide,
                 'max-w-2xl' => $wide,
             ])>

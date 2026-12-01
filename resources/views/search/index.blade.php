@@ -8,7 +8,7 @@
             @if ($heroVehicle) style="background-image: url('{{ $heroVehicle->photoUrl() }}')" @endif>
             <div class="absolute inset-0 rounded-b-[28px] bg-brand-deep/60 sm:bg-transparent sm:bg-gradient-to-r sm:from-brand-deep/75 sm:via-brand-deep/30 sm:to-transparent"></div>
             <h1 class="relative max-w-xl px-6 pt-10 text-[30px] font-extrabold leading-[1.12] text-white drop-shadow-lg sm:absolute sm:left-14 sm:top-16 sm:p-0 sm:text-[46px]">Sewa motor &amp; mobil dari rental lokal, dalam sekejap.</h1>
-            <form method="GET" action="{{ route('search.go') }}" class="relative mx-3 mt-6 max-w-[980px] rounded-2xl bg-brand-deep p-4 text-white shadow-[0_18px_40px_rgba(8,64,47,.25)] sm:absolute sm:inset-x-8 sm:-bottom-16 sm:mx-auto sm:mt-0 sm:px-5 sm:pb-5">
+            <form method="GET" action="{{ route('search.go') }}" class="relative mx-3 mt-6 max-w-[980px] rounded-2xl bg-brand-deep p-4 text-white shadow-[0_18px_40px_rgba(13,31,51,.25)] sm:absolute sm:inset-x-8 sm:-bottom-16 sm:mx-auto sm:mt-0 sm:px-5 sm:pb-5">
                 <p class="mb-3 text-center text-sm font-semibold sm:text-[17px]">Bandingkan harga rental di sekitarmu, bayar aman lewat Rodalokal</p>
                 <div class="grid gap-1 rounded-[10px] bg-white p-1.5 text-ink sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto] lg:gap-0">
                     <label class="px-3.5 py-1.5 lg:border-r lg:border-line">

@@ -2,7 +2,7 @@ import L from 'leaflet';
 
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const BRAND = '#0B7A5C';
+const BRAND = '#16324F';
 
 function baseMap(el, lat, lng, zoom) {
     const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], zoom);

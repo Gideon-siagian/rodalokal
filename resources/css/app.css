@@ -4,6 +4,16 @@
 
 [x-cloak] { display: none !important; }
 
+/* Sora untuk tulisan logo saja (variabel 400–800, subset latin; lisensi resources/fonts/Sora-OFL.txt) */
+@font-face {
+    font-family: 'Sora';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../fonts/sora-latin-wght.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @layer base {
     body { @apply bg-white font-sans text-ink antialiased; }
     h1, h2, h3 { @apply font-bold tracking-tight text-balance; }
@@ -43,12 +53,12 @@
 /* Penanda peta (dipakai dari resources/js/maps.js, di luar @layer agar tidak terbuang saat build) */
 .map-icon { background: transparent; border: 0; }
 .map-pill { display: inline-block; transform: translate(-50%, -125%); white-space: nowrap; background: #fff; border: 1px solid #c9d3da; border-radius: 999px; padding: 2px 10px; font: 700 12px Poppins, Arial, sans-serif; color: #18222c; box-shadow: 0 2px 6px rgba(0,0,0,.15); cursor: pointer; }
-.map-pill.is-active { background: #0B7A5C; border-color: #0B7A5C; color: #fff; }
-.map-letter { display: grid; place-items: center; width: 26px; height: 26px; transform: translate(-50%, -50%); border-radius: 999px; border: 2px solid #fff; background: #0B7A5C; color: #fff; font: 700 12px Poppins, Arial, sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.map-pill.is-active { background: #16324F; border-color: #16324F; color: #fff; }
+.map-letter { display: grid; place-items: center; width: 26px; height: 26px; transform: translate(-50%, -50%); border-radius: 999px; border: 2px solid #fff; background: #16324F; color: #fff; font: 700 12px Poppins, Arial, sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 .map-garage { display: grid; place-items: center; width: 24px; height: 24px; transform: translate(-50%, -50%); border-radius: 6px; background: #18222c; color: #fff; font: 700 11px Poppins, Arial, sans-serif; }
-.map-veh { position: relative; display: block; width: 18px; height: 18px; transform: translate(-50%, -50%); border-radius: 999px; border: 3px solid #fff; background: #0B7A5C; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.map-veh { position: relative; display: block; width: 18px; height: 18px; transform: translate(-50%, -50%); border-radius: 999px; border: 3px solid #fff; background: #16324F; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .map-veh b { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 11px Poppins, Arial, sans-serif; color: #18222c; background: rgba(255,255,255,.92); padding: 0 4px; border-radius: 4px; }
-.map-veh.is-ready { background: #F2A516; }
+.map-veh.is-ready { background: #F26B1D; }
 .map-veh.is-idle { width: 12px; height: 12px; border-width: 2px; background: #8a97a1; }
 .map-veh.is-alert { background: #C2372A; animation: rl-pulse 1.4s ease-out infinite; }
 .map-veh.is-lost { background: #fff; border: 3px dashed #8a97a1; }
