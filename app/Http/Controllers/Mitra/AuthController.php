@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Mitra\RegisterPartnerRequest;
 use App\Models\City;
 use App\Models\Partner;
+use App\Notifications\MitraBaru;
+use App\Services\AdminNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -71,6 +73,7 @@ class AuthController extends Controller
     {
         $partner = new Partner($request->validated());
         $partner->forceFill(['since_year' => now()->year, 'status' => PartnerStatus::Pending])->save();
+        AdminNotifier::send(new MitraBaru($partner));
 
         Auth::guard('partner')->login($partner);
         $request->session()->regenerate();

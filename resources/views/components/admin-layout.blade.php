@@ -11,7 +11,10 @@
 <body>
     <aside data-admin-sidebar class="z-[1100] bg-brand-deep text-brand-soft lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:overflow-y-auto">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:block lg:px-3.5 lg:py-5">
-            <a href="{{ route('admin.dashboard') }}" class="lg:mx-2 lg:block"><x-logo light /></a>
+            <div class="flex items-center justify-between gap-3 max-lg:contents lg:mx-2">
+                <a href="{{ route('admin.dashboard') }}"><x-logo light /></a>
+                <x-notification-bell :href="route('notifications.index')" :count="$unreadCount" :light="true" />
+            </div>
             <span class="text-xs font-semibold uppercase tracking-wider text-brand-tint/70 lg:mx-2 lg:mb-6 lg:mt-1 lg:block">Panel admin</span>
             <nav class="order-last -mx-4 flex w-full gap-1 overflow-x-auto px-4 lg:order-none lg:mx-0 lg:grid lg:w-auto lg:px-0" aria-label="Menu admin">
                 <x-admin-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">Ringkasan</x-admin-nav-link>

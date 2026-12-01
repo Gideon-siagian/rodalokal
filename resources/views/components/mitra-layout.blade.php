@@ -12,7 +12,10 @@
 <body>
     <aside data-mitra-sidebar class="z-[1100] bg-brand-tint lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:overflow-y-auto">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:block lg:px-3.5 lg:py-5">
-            <a href="{{ route('mitra.dashboard') }}" class="lg:mx-2 lg:mb-6 lg:block"><x-logo /></a>
+            <div class="flex items-center justify-between gap-3 max-lg:contents lg:mx-2 lg:mb-6">
+                <a href="{{ route('mitra.dashboard') }}"><x-logo /></a>
+                <x-notification-bell :href="route('mitra.notifications.index')" :count="$unreadCount" />
+            </div>
             <nav class="order-last -mx-4 flex w-full gap-1 overflow-x-auto px-4 lg:order-none lg:mx-0 lg:grid lg:w-auto lg:px-0" aria-label="Menu mitra">
                 <x-mitra-nav-link :href="route('mitra.dashboard')" :active="request()->routeIs('mitra.dashboard')">Pesanan</x-mitra-nav-link>
                 <x-mitra-nav-link :href="route('mitra.vehicles.index')" :active="request()->routeIs('mitra.vehicles.*')">Armada</x-mitra-nav-link>

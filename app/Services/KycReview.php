@@ -6,6 +6,9 @@ use App\Enums\BookingStatus;
 use App\Exceptions\InvalidReviewAction;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\KtpDisetujui;
+use App\Notifications\KtpDitolak;
+use App\Notifications\PesananBaru;
 use Illuminate\Support\Facades\DB;
 
 class KycReview
@@ -16,7 +19,12 @@ class KycReview
     {
         $this->ensurePending($user);
 
-        DB::transaction(function () use ($user) {
+        $held = collect();
+
+        DB::transaction(function () use ($user, &$held) {
+            // Pesanan yang tertahan KTP: rental baru diberi tahu setelah KTP disetujui.
+            $held = $user->bookings()->where('status', BookingStatus::MenungguKonfirmasi)->whereNull('confirm_deadline')->get();
+
             $user->forceFill([
                 'kyc_status' => 'verified',
                 'kyc_verified_at' => now(),
@@ -30,6 +38,13 @@ class KycReview
                 ->whereNull('confirm_deadline')
                 ->update(['confirm_deadline' => now()->addMinutes((int) config('rodalokal.confirm_minutes'))]);
         });
+
+        $user->notify(new KtpDisetujui);
+
+        foreach ($held as $booking) {
+            $booking->refresh();
+            $booking->partner->notify(new PesananBaru($booking));
+        }
     }
 
     /** @return int jumlah pesanan menunggu yang dibatalkan */
@@ -37,7 +52,7 @@ class KycReview
     {
         $this->ensurePending($user);
 
-        return DB::transaction(function () use ($user, $reason) {
+        $cancelled = DB::transaction(function () use ($user, $reason) {
             $user->forceFill([
                 'kyc_status' => 'rejected',
                 'kyc_rejection_reason' => $reason,
@@ -49,6 +64,10 @@ class KycReview
 
             return $waiting->count();
         });
+
+        $user->notify(new KtpDitolak($reason, $cancelled));
+
+        return $cancelled;
     }
 
     private function ensurePending(User $user): void

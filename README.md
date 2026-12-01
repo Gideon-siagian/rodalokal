@@ -25,10 +25,11 @@ Di Windows, jalankan perintah di atas lewat Git Bash. Di PowerShell/cmd, pakai `
 
 `.env.example` sudah mengatur `SESSION_ENCRYPT=true` dan `APP_LOCALE=id`.
 
-Lalu jalankan di tiga terminal terpisah:
+Lalu jalankan di empat terminal terpisah:
 
 ```bash
 php artisan serve              # http://127.0.0.1:8000
+php artisan queue:work         # kirim notifikasi email & lonceng (composer dev sudah menjalankan queue:listen)
 php artisan schedule:work      # pesanan kedaluwarsa, deteksi sinyal hilang, konfirmasi pengembalian otomatis — tiap menit
 php artisan gps:simulate       # posisi GPS palsu untuk sewa berjalan (opsional)
 ```
@@ -102,6 +103,14 @@ Saat mengonfirmasi pengembalian, mitra bisa memilih **Ada kerusakan** (hanya unt
 - Data demo: akun `pelanggan@rodalokal.test` punya klaim Yamaha NMAX (Rp150.000) yang menunggu tanggapan; ada juga klaim Toyota Avanza yang sudah dibantah untuk dicoba admin. Foto buktinya gambar contoh polos.
 - Mengunggah 4 foto @ 4 MB membutuhkan PHP `upload_max_filesize` ≥ 4M dan `post_max_size` ≥ 20M.
 
+## Notifikasi
+
+Kejadian penting dikirim lewat **email** dan muncul di **lonceng** (navbar pelanggan/admin, sidebar mitra): pesanan baru/diterima/ditolak/kedaluwarsa/dibatalkan, pengembalian, KTP disetujui/ditolak, status mitra, peringatan pelacakan, dan klaim kerusakan. Admin menerima kabar KTP baru, mitra baru, dan klaim yang dibantah.
+
+- Notifikasi dikirim lewat antrean setelah data tersimpan — jalankan `php artisan queue:work`.
+- **Kotak surat demo**: di lingkungan lokal, semua email yang "terkirim" bisa dibaca di `/dev/surat` (tautan di footer). Halaman ini mati di produksi; atur lewat `RODALOKAL_MAIL_PREVIEW`.
+- Untuk mengirim email sungguhan, isi `MAIL_MAILER`, `MAIL_HOST`, dll. di `.env` (mis. SMTP penyedia email).
+
 ## Keamanan & privasi (sudah diterapkan)
 
 - Peta publik hanya menampilkan lokasi perkiraan (±400 m). Alamat, telepon, dan titik persis rental baru terbuka setelah pesanan dikonfirmasi.
@@ -127,4 +136,4 @@ php artisan test
 
 - Midtrans Sandbox untuk pembayaran sungguhan.
 - Perintah kunci mesin ke alat GPS sungguhan lewat Traccar.
-- Notifikasi email/WhatsApp.
+- Notifikasi WhatsApp (email & lonceng sudah ada).

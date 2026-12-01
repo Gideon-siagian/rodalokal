@@ -27,6 +27,7 @@
             </nav>
             <div class="ml-auto flex items-center gap-3 sm:ml-0">
                 @auth
+                    <x-notification-bell :href="route('notifications.index')" :count="$unreadCount" />
                     <a href="{{ route('profile.edit') }}" class="text-sm font-semibold text-brand-deep hover:text-brand">{{ Str::before(auth()->user()->name, ' ') }}</a>
                     <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-ghost btn-sm">Keluar</button></form>
                 @else
@@ -54,6 +55,9 @@
                 <h4 class="mb-2 text-[15px] font-semibold text-white">Tentang</h4>
                 <p class="leading-relaxed">Rodalokal menghubungkan penyewa dengan rental lokal terverifikasi. Pembayaran ditahan sampai sewa selesai. Pembayaran dan pelacakan di versi ini masih simulasi.</p>
                 <a class="mt-2 inline-block font-semibold text-white hover:underline" href="{{ route('photo-credits') }}">Kredit foto</a>
+                @if (config('rodalokal.mail_preview'))
+                    <a class="ml-3 mt-2 inline-block font-semibold text-white hover:underline" href="{{ route('dev.mails.index') }}">Kotak surat demo</a>
+                @endif
             </div>
             <div>
                 <h4 class="mb-2 text-[15px] font-semibold text-white">Untuk rental</h4>
