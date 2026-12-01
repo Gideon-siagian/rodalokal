@@ -39,7 +39,7 @@
         </div>
     @endif
     <header data-site-header x-data="{ menu: false }" @keydown.escape.window="menu = false" class="sticky top-0 z-[1100] border-b border-line bg-white {{ $mobileBar ? 'max-lg:hidden' : '' }}">
-        <div class="mx-auto flex h-[60px] w-full max-w-[1232px] items-center gap-x-8 pl-4 pr-2 lg:h-auto lg:min-h-[68px] lg:px-6 lg:py-3">
+        <div class="mx-auto flex h-[60px] w-full max-w-[1232px] items-center gap-x-4 pl-4 xl:gap-x-8 pr-2 lg:h-auto lg:min-h-[68px] lg:px-6 lg:py-3">
             <a href="{{ route('home') }}" aria-label="Rodalokal, beranda" class="shrink-0"><x-logo pin="h-[30px] lg:h-[34px]" text="text-[19px] lg:text-[22px]" class="gap-1.5 lg:gap-2" /></a>
 
             <nav class="hidden flex-1 items-center gap-1 lg:flex" aria-label="Utama">
@@ -57,14 +57,14 @@
                     <x-notification-bell :href="route('notifications.index')" :count="$unreadCount" />
                     <a href="{{ route('bookings.index') }}" aria-label="Pesanan saya" class="grid h-11 w-11 place-items-center text-brand hover:text-brand-dark lg:hidden"><x-icon name="orders" class="h-[22px] w-[22px] [stroke-width:1.8]" /></a>
                     <a href="{{ route('bookings.index') }}" @if (request()->routeIs('bookings.*')) aria-current="page" @endif @class([
-                        'hidden min-h-[44px] items-center rounded-[10px] px-3 text-[15px] lg:flex',
+                        'hidden min-h-[44px] items-center whitespace-nowrap rounded-[10px] px-3 text-[15px] lg:flex',
                         'bg-brand-soft font-semibold text-brand' => request()->routeIs('bookings.*'),
                         'font-medium text-ink hover:bg-mint' => ! request()->routeIs('bookings.*'),
                     ])>Pesanan saya</a>
                     <div class="relative hidden lg:block" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                         <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true" class="flex min-h-[44px] items-center gap-1.5 rounded-[10px] border-[1.5px] border-line-strong px-3 text-[15px] font-semibold text-brand hover:border-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30">
-                            {{ $firstName }}
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            <span class="max-w-[6rem] truncate xl:max-w-[9rem]" title="{{ $firstName }}">{{ $firstName }}</span>
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                         <div x-show="open" x-cloak x-transition.opacity class="absolute right-0 top-full z-10 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-float">
                             <a href="{{ route('profile.edit') }}" class="flex min-h-[44px] items-center px-4 text-[15px] font-medium text-ink hover:bg-mint">Profil</a>
@@ -121,7 +121,8 @@
         @include('partials.compare-tray', ['items' => $compareVehicles])
     @endif
 
-    <footer data-site-footer class="mt-12 bg-brand-deep text-[#C5D3E3] {{ $mobileBar ? 'max-lg:hidden' : '' }}">
+    {{-- Halaman kendaraan punya bar "Pesan" tetap di ponsel: beri ruang di bawah footer agar tautan terakhir tidak tertutup. --}}
+    <footer data-site-footer class="mt-12 bg-brand-deep text-[#C5D3E3] {{ $mobileBar ? 'max-lg:hidden' : '' }} {{ request()->routeIs('vehicles.show') ? 'max-lg:pb-28' : '' }}">
         <div class="mx-auto flex w-full max-w-[1232px] flex-wrap gap-x-12 gap-y-8 px-4 py-10 text-sm lg:px-6">
             <div class="flex flex-[1_1_240px] flex-col gap-3">
                 <x-logo light pin="h-8" text="text-[22px]" />

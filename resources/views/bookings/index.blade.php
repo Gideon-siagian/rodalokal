@@ -7,6 +7,7 @@
     [$active, $history] = $bookings->partition(fn ($b) => in_array($b->status, $running, true));
     $active = $active->values();
     $history = $history->values();
+    $defaultTab = $active->isEmpty() && $history->isNotEmpty() ? 'history' : 'active';
 
     // Kota baru ditampilkan di baris rental bila berbeda dari kota yang paling sering dipesan.
     $homeCity = $bookings->groupBy(fn ($b) => $b->vehicle->city_id)->sortByDesc(fn ($g) => $g->count())->keys()->first();
@@ -48,7 +49,7 @@
     $actions = $actions->sortBy(fn ($a) => $a['until']?->timestamp ?? PHP_INT_MAX)->values();
 @endphp
 <x-site-layout title="Pesanan saya">
-    <div class="mx-auto w-full max-w-[760px] px-4 pb-6 pt-5 lg:pt-8" x-data="{ tab: @js($active->isEmpty() && $history->isNotEmpty() ? 'history' : 'active') }">
+    <div class="mx-auto w-full max-w-[760px] px-4 pb-6 pt-5 lg:pt-8" x-data="{ tab: @js($defaultTab) }">
         <h1 class="text-2xl font-semibold leading-8">Pesanan saya</h1>
 
         @if ($actions->isNotEmpty())
@@ -89,7 +90,7 @@
         </div>
 
         @foreach (['active' => $active, 'history' => $history] as $key => $list)
-            <div role="tabpanel" x-show="tab === '{{ $key }}'" @if ($key === 'history') x-cloak @endif class="mt-4 grid grid-cols-1 gap-3">
+            <div role="tabpanel" x-show="tab === '{{ $key }}'" @if ($key !== $defaultTab) x-cloak @endif class="mt-4 grid grid-cols-1 gap-3">
                 @forelse ($list as $booking)
                     @php
                         $claimStatus = $booking->claim?->status;

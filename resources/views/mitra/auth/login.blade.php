@@ -19,7 +19,7 @@
             </div>
             <x-input-error :messages="$errors->get('password')" />
         </div>
-        <label for="remember" class="inline-flex min-h-[32px] items-center gap-2 text-sm">
+        <label for="remember" class="-my-1.5 inline-flex min-h-11 items-center gap-2 text-sm">
             <input id="remember" type="checkbox" name="remember" class="h-4 w-4 rounded border-line-strong text-brand focus:ring-brand"> Ingat saya
         </label>
         <x-primary-button class="!min-h-[52px] w-full !rounded-xl !text-base">Masuk</x-primary-button>

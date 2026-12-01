@@ -48,10 +48,10 @@ export function registerMaps(Alpine) {
                 });
                 if (points.length > 1) map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
             },
-            // Label ringkas gaya desain: "Rp225rb" atau "Rp225rb · 2" bila rental punya beberapa kendaraan.
+            // Label ringkas: harga per hari ("Rp150rb/hr"), atau "mulai Rp150rb/hr · 3" bila rental punya beberapa kendaraan.
             pinText(pin) {
-                const price = String(pin.label).replace(/^mulai\s+/, '');
-                return `Rp${price}${pin.count > 1 ? ` · ${pin.count}` : ''}`;
+                const price = `Rp${String(pin.label).replace(/^mulai\s+/, '')}/hr`;
+                return pin.count > 1 ? `mulai ${price} · ${pin.count}` : price;
             },
             pinIcon(pin, active) {
                 return htmlIcon(`<span class="map-pill${active ? ' is-active' : ''}">${escapeHtml(this.pinText(pin))}</span>`);

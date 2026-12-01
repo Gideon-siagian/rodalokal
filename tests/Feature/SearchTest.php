@@ -57,6 +57,17 @@ class SearchTest extends TestCase
             ->assertSeeInOrder(['Honda BeAT', 'Yamaha NMAX']);
     }
 
+    public function test_card_total_matches_checkout_quote_without_delivery(): void
+    {
+        $vehicle = Vehicle::factory()->for($this->partner)->create(['model' => 'Honda Vario', 'price_per_day' => 85000]);
+        $start = today()->addDays(2);
+        $end = today()->addDays(5);
+        $quote = app(\App\Services\PricingService::class)->quote($vehicle, $start, $end, false);
+
+        $this->get('/sewa/yogyakarta?mulai='.$start->toDateString().'&selesai='.$end->toDateString())
+            ->assertSee(rupiah($quote->total));
+    }
+
     public function test_booked_vehicle_is_marked_full_for_overlapping_dates(): void
     {
         $vehicle = Vehicle::factory()->for($this->partner)->create();

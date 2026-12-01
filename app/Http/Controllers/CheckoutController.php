@@ -19,7 +19,8 @@ class CheckoutController extends Controller
 {
     public function create(Request $request, Vehicle $vehicle, PricingService $pricing): View
     {
-        $vehicle->load(['city', 'partner']);
+        // Rating partner hanya untuk tampilan ringkasan (sama seperti halaman kendaraan).
+        $vehicle->load(['city', 'partner' => fn ($q) => $q->withRatingStats()]);
         abort_unless($vehicle->partner->isActive(), 404);
         $filters = SearchFilters::fromRequest($request);
 

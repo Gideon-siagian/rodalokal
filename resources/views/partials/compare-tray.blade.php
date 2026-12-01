@@ -3,7 +3,8 @@
     $removeUrls = $items->map(fn ($v) => route('compare.remove', $v))->values();
 @endphp
 <div class="h-24" aria-hidden="true"></div>
-<div class="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+{{-- Di halaman kendaraan (ponsel) bar "Pesan" menempel di bawah (±90 px): bar bandingkan diangkat di atasnya. --}}
+<div class="pointer-events-none fixed inset-x-0 z-[1100] px-3 {{ request()->routeIs('vehicles.show') ? 'max-lg:bottom-[98px] bottom-0 pb-4 max-lg:pb-0' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))]' }}">
     <div class="mx-auto max-w-[1232px] lg:px-6">
         <div class="pointer-events-auto flex items-center gap-2.5 rounded-2xl bg-brand-deep py-2.5 pl-4 pr-2.5 text-white shadow-hero lg:gap-4 lg:pl-5 lg:pr-3 {{ $onSearch ? 'lg:max-w-[800px]' : '' }}"
             x-data="{ busy: false, async clear() {

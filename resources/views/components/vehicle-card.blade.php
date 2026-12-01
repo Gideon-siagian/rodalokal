@@ -60,7 +60,8 @@
         <div class="mt-auto flex items-end justify-between gap-3 border-t border-[#EEECE6] pt-3">
             <div>
                 <p class="text-xs leading-4 text-muted">Total {{ $days }} hari</p>
-                <p class="text-xl font-semibold leading-7 tabular-nums text-brand">{{ rupiah($vehicle->price_per_day * $days) }}</p>
+                {{-- Sama dengan PricingService tanpa antar: sewa + biaya layanan, jadi "harga sudah total" memang total yang dibayar. --}}
+                <p class="text-xl font-semibold leading-7 tabular-nums text-brand">{{ rupiah($vehicle->price_per_day * $days + (int) config("rodalokal.service_fee.{$vehicle->type}")) }}</p>
             </div>
             <p class="text-right text-xs leading-4 tabular-nums text-muted">{{ rupiah($vehicle->price_per_day) }}/hari<br>{{ $vehicle->deposit === 0 ? 'Tanpa deposit' : 'Deposit '.rupiah($vehicle->deposit) }}</p>
         </div>

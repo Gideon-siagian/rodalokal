@@ -14,7 +14,7 @@
             <div class="mb-1.5 flex items-center justify-between">
                 <x-input-label for="password" value="Kata sandi" class="!mb-0" />
                 @if (Route::has('password.request'))
-                    <a class="inline-flex min-h-[32px] items-center text-[13px] font-semibold text-brand underline" href="{{ route('password.request') }}">Lupa sandi?</a>
+                    <a class="-my-3 inline-flex min-h-11 items-center text-[13px] font-semibold text-brand underline" href="{{ route('password.request') }}">Lupa sandi?</a>
                 @endif
             </div>
             <div class="relative">
@@ -26,7 +26,7 @@
             </div>
             <x-input-error :messages="$errors->get('password')" />
         </div>
-        <label for="remember_me" class="inline-flex min-h-[32px] items-center gap-2 text-sm">
+        <label for="remember_me" class="-my-1.5 inline-flex min-h-11 items-center gap-2 text-sm">
             <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-line-strong text-brand focus:ring-brand"> Ingat saya
         </label>
         <x-primary-button class="!min-h-[52px] w-full !rounded-xl !text-base">Masuk</x-primary-button>

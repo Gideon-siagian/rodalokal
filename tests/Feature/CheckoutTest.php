@@ -47,6 +47,18 @@ class CheckoutTest extends TestCase
             ->assertSee('Bayar');
     }
 
+    public function test_form_shows_partner_rating_from_rated_bookings(): void
+    {
+        $vehicle = Vehicle::factory()->create();
+        Booking::factory()->for($vehicle)->create(['rating' => 5]);
+        Booking::factory()->for($vehicle)->create(['rating' => 4]);
+
+        $this->actingAs(User::factory()->create())->get(route('checkout.create', $vehicle))
+            ->assertOk()
+            ->assertSee('★ 4,5', false)
+            ->assertDontSee('★ Baru', false);
+    }
+
     public function test_first_booking_uploads_kyc_privately_and_creates_booking(): void
     {
         Storage::fake('local');

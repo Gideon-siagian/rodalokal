@@ -10,7 +10,7 @@
         ['Lepas kunci', $filters->sopir === 'lepas', ['sopir' => $filters->sopir === 'lepas' ? null : 'lepas']],
         ['Dengan sopir', $filters->sopir === 'sopir', ['sopir' => $filters->sopir === 'sopir' ? null : 'sopir']],
     ];
-    $fieldBox = 'flex flex-col gap-0.5 rounded-[10px] bg-mint px-3 py-2';
+    $fieldBox = 'flex flex-col gap-0.5 rounded-[10px] bg-mint px-3 py-2 focus-within:ring-4 focus-within:ring-brand/30';
     $fieldInput = 'h-7 w-full border-0 bg-transparent p-0 text-base font-semibold text-ink focus:ring-0';
 @endphp
 <x-site-layout :title="'Sewa motor & mobil di '.$city->name">
@@ -79,9 +79,9 @@
 
         {{-- Ponsel: baris filter bergulir --}}
         <div class="flex gap-2 overflow-x-auto border-b border-line bg-white px-4 py-3 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
-            <button type="button" @click="sheet = true" class="pill !min-h-10 shrink-0 !px-3.5"><x-icon name="sliders" class="h-4 w-4 [stroke-width:2]" />Filter · {{ $sorts[$filters->urut] }}</button>
+            <button type="button" @click="sheet = true" class="pill !min-h-11 shrink-0 !px-3.5"><x-icon name="sliders" class="h-4 w-4 [stroke-width:2]" />Filter · {{ $sorts[$filters->urut] }}</button>
             @foreach ($pills as [$label, $on, $override])
-                <a href="{{ $filters->url($city, $override) }}" @if ($on) aria-current="true" @endif @class(['pill !min-h-10 shrink-0 !px-3.5', 'pill-on' => $on])>{{ $label }}</a>
+                <a href="{{ $filters->url($city, $override) }}" @if ($on) aria-current="true" @endif @class(['pill !min-h-11 shrink-0 !px-3.5', 'pill-on' => $on])>{{ $label }}</a>
             @endforeach
         </div>
 
@@ -89,7 +89,8 @@
             {{-- Judul hasil --}}
             <div class="flex items-center justify-between gap-3 lg:items-end lg:gap-4">
                 <div>
-                    <h2 class="text-lg font-semibold leading-[26px] lg:hidden">{{ $available }} {{ $typeNoun }} {{ $filters->antar ? 'bisa diantar' : 'tersedia' }}</h2>
+                    {{-- h1 di ponsel (h1 hero hanya tampil di desktop), jadi tiap lebar layar punya tepat satu h1. --}}
+                    <h1 class="text-lg font-semibold leading-[26px] lg:hidden">{{ $available }} {{ $typeNoun }} {{ $filters->antar ? 'bisa diantar' : 'tersedia' }}</h1>
                     <p class="text-xs leading-4 text-muted lg:hidden">Harga sudah total {{ $filters->days() }} hari</p>
                     <h2 class="hidden text-2xl font-semibold leading-8 lg:block">{{ $filters->type === 'semua' ? 'Kendaraan' : ucfirst($typeNoun) }} di {{ $city->name }}</h2>
                     <p class="mt-0.5 hidden text-sm leading-5 text-muted lg:block">{{ $available }} kendaraan tersedia · {{ $range }} ({{ $filters->days() }} hari) · harga sudah total</p>
@@ -107,8 +108,8 @@
                     <noscript><button class="btn-ghost btn-sm">Urutkan</button></noscript>
                 </form>
                 <div role="group" aria-label="Tampilan" class="seg shrink-0 !rounded-[10px] !p-[3px] lg:hidden">
-                    <button type="button" class="seg-btn !min-h-[38px] flex-none !rounded-lg !px-3 !text-[13px]" :aria-pressed="view === 'list'" @click="view = 'list'"><x-icon name="list" class="h-4 w-4" />Daftar</button>
-                    <button type="button" class="seg-btn !min-h-[38px] flex-none !rounded-lg !px-3 !text-[13px]" :aria-pressed="view === 'map'" @click="view = 'map'; $dispatch('map-shown')"><x-icon name="map" class="h-4 w-4" />Peta</button>
+                    <button type="button" class="seg-btn !min-h-11 flex-none !rounded-lg !px-3 !text-[13px]" :aria-pressed="view === 'list'" @click="view = 'list'"><x-icon name="list" class="h-4 w-4" />Daftar</button>
+                    <button type="button" class="seg-btn !min-h-11 flex-none !rounded-lg !px-3 !text-[13px]" :aria-pressed="view === 'map'" @click="view = 'map'; $dispatch('map-shown')"><x-icon name="map" class="h-4 w-4" />Peta</button>
                 </div>
             </div>
 
@@ -142,8 +143,9 @@
                     @endif
                 </section>
 
-                <aside aria-label="Peta lokasi rental perkiraan" :class="view === 'list' && 'max-lg:hidden'"
-                    class="relative h-[calc(100svh-14rem)] min-h-[520px] overflow-hidden rounded-2xl border border-line bg-[#E9EEF1] lg:sticky lg:top-24 lg:h-[min(760px,calc(100svh-7rem))]"
+                {{-- Ponsel: peta tersembunyi dari server (tanpa kedip sebelum Alpine jalan); tombol "Peta" menampilkannya. --}}
+                <aside aria-label="Peta lokasi rental perkiraan" :class="view === 'map' && 'max-lg:!block'"
+                    class="relative max-lg:hidden h-[calc(100svh-14rem)] min-h-[520px] overflow-hidden rounded-2xl border border-line bg-[#E9EEF1] lg:sticky lg:top-24 lg:h-[min(760px,calc(100svh-7rem))]"
                     x-data="searchMap(@js($mapConfig))" @map-shown.window="resize()">
                     <div x-ref="map" class="absolute inset-0" role="region" aria-label="Peta lokasi rental di {{ $city->name }}"></div>
                     <div class="pointer-events-none absolute inset-x-3 bottom-3 z-[1000] flex flex-col gap-2">

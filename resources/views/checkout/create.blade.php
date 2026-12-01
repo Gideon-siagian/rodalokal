@@ -6,6 +6,15 @@
     $pickup = $filters->start->copy()->setTime(9, 0);
     $fullRefundUntil = $pickup->copy()->subHours(48);
     $zeroRefundFrom = $pickup->copy()->subHours(24);
+    $fullPast = now()->gte($fullRefundUntil);
+    $halfPast = now()->gte($zeroRefundFrom);
+    // Tingkat yang berlaku bila rental mengonfirmasi sekarang (patokan waktu yang sama).
+    $tierNow = $halfPast ? '0%' : ($fullPast ? '50%' : '100%');
+    $cancelTiers = [
+        ['> 48 jam sebelum ambil · s.d. '.$fullRefundUntil->translatedFormat('D j M H.i'), '100%', 'text-emerald-700', $fullPast],
+        ['24–48 jam sebelum ambil', '50%', 'text-[#92400E]', $halfPast],
+        ['< 24 jam · mulai '.$zeroRefundFrom->translatedFormat('D j M H.i'), '0%', 'text-red-700', false],
+    ];
     $methods = [
         'va' => ['Virtual account bank', 'Bayar dari m-banking atau ATM'],
         'qris' => ['QRIS', 'Pindai dengan aplikasi bank atau dompet digital'],
@@ -200,10 +209,14 @@
                 <h2 id="c-batal" class="text-base leading-6">Aturan batal</h2>
                 <ul class="grid gap-1.5 text-sm leading-5">
                     <li class="flex justify-between gap-2"><span>Sebelum rental menerima</span><b class="font-semibold text-emerald-700">100%</b></li>
-                    <li class="flex justify-between gap-2"><span>&gt; 48 jam sebelum ambil · s.d. {{ $fullRefundUntil->translatedFormat('D j M H.i') }}</span><b class="font-semibold text-emerald-700">100%</b></li>
-                    <li class="flex justify-between gap-2"><span>24–48 jam sebelum ambil</span><b class="font-semibold text-[#92400E]">50%</b></li>
-                    <li class="flex justify-between gap-2"><span>&lt; 24 jam · mulai {{ $zeroRefundFrom->translatedFormat('D j M H.i') }}</span><b class="font-semibold text-red-700">0%</b></li>
+                    @foreach ($cancelTiers as [$label, $pct, $color, $past])
+                        <li class="flex justify-between gap-2 {{ $past ? 'text-muted' : '' }}">
+                            <span><span @class(['line-through' => $past])>{{ $label }}</span>@if ($past) · sudah lewat @endif</span>
+                            <b @class(['font-semibold', $color => ! $past, 'line-through' => $past])>{{ $pct }}</b>
+                        </li>
+                    @endforeach
                 </ul>
+                <p class="rounded-[10px] bg-mint px-3 py-2 text-[13px] leading-[19px]">Begitu rental mengonfirmasi, batal dikenai <b class="font-semibold">pengembalian {{ $tierNow }}</b>{{ $fullPast ? ' — batas yang lebih longgar sudah lewat' : '' }}.</p>
                 <label class="flex min-h-[44px] cursor-pointer items-start gap-2.5 border-t border-[#EEECE6] pt-2.5 text-sm leading-5">
                     <input type="checkbox" name="gps_consent" value="1" x-model="consent" @checked(old('gps_consent')) class="mt-px h-5 w-5 shrink-0 rounded border-line-strong text-brand focus:ring-brand">
                     <span>Saya paham aturan batal &amp; deposit, dan setuju kendaraan dilacak GPS <b class="font-semibold">selama masa sewa</b>.</span>

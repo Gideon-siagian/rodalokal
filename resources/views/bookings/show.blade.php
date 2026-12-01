@@ -29,6 +29,17 @@
         }
     }
 
+    // Keterangan baris deposit di kartu harga, mengikuti keadaan deposit.
+    $depositLabel = 'kembali setelah selesai';
+    if ($status === BookingStatus::Selesai && $booking->deposit) {
+        $depositLabel = match (true) {
+            $booking->depositHeld() => 'ditahan sampai klaim selesai',
+            (bool) $booking->deposit_deduction && $booking->depositRefund() <= 0 => 'dipakai untuk klaim',
+            (bool) $booking->deposit_deduction => 'kembali '.rupiah($booking->depositRefund()).', dipotong '.rupiah($booking->deposit_deduction),
+            default => 'sudah dikembalikan',
+        };
+    }
+
     // ---- Kartu status (navy) ----
     $failedReason = $booking->cancel_reason
         ? rtrim($booking->cancel_reason, '.').'.'
@@ -125,7 +136,23 @@
         $steps[] = ['Serah terima', $booking->handed_over_at ? $stamp($booking->handed_over_at) : $handoverText, $stateOf('handover')];
         $steps[] = ['Sedang disewa', 'Kembalikan sebelum '.$day($returnAt).' · 09.00', $stateOf('rent')];
         $steps[] = ['Dikembalikan, dicek rental', $booking->returned_at ? $stamp($booking->returned_at) : "Otomatis beres bila rental diam {$returnHours} jam", $stateOf('return')];
-        $steps[] = [$booking->deposit ? 'Selesai · deposit kembali' : 'Selesai', '', $stateOf('finish')];
+        // Langkah terakhir mengikuti keadaan deposit: ditahan untuk klaim terbuka, dipotong, atau kembali penuh.
+        $finishState = $stateOf('finish');
+        if (! $booking->deposit) {
+            $finishTitle = 'Selesai';
+        } elseif ($status !== BookingStatus::Selesai) {
+            $finishTitle = 'Selesai · deposit kembali';
+        } elseif ($booking->depositHeld()) {
+            $finishTitle = 'Deposit ditahan sampai klaim selesai';
+            $finishState = 'now';
+        } elseif ($booking->deposit_deduction && $booking->depositRefund() <= 0) {
+            $finishTitle = 'Selesai · deposit dipakai untuk klaim';
+        } elseif ($booking->deposit_deduction) {
+            $finishTitle = 'Selesai · deposit kembali '.rupiah($booking->depositRefund()).' (dipotong '.rupiah($booking->deposit_deduction).')';
+        } else {
+            $finishTitle = 'Selesai · deposit kembali';
+        }
+        $steps[] = [$finishTitle, '', $finishState];
     }
 
     // ---- Batal ----
@@ -159,7 +186,7 @@
                 <section aria-label="Status sekarang" class="grid gap-3 rounded-2xl bg-brand p-[18px] text-white">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-[3px] text-[13px] font-semibold text-brand">
-                            <x-icon :name="$failed ? 'close' : 'check'" class="h-3.5 w-3.5 [stroke-width:2.6]" />{{ $status->label() }}
+                            <x-icon :name="$failed ? 'close' : (in_array($status, [BookingStatus::MenungguKonfirmasi, BookingStatus::MenungguKonfirmasiKembali], true) ? 'clock' : 'check')" class="h-3.5 w-3.5 [stroke-width:2.6]" />{{ $status->label() }}
                         </span>
                         @if ($countdown)
                             <span class="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-[3px] text-[13px] font-bold tabular-nums text-ink"><x-icon name="clock" class="h-3.5 w-3.5 [stroke-width:2.4]" />{{ $countdown }}</span>
@@ -244,7 +271,7 @@
                                     <p class="text-muted">{{ $partner->address }}</p>
                                     <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
                                         <span>WhatsApp/telepon: <b class="font-semibold">{{ $partner->phone }}</b></span>
-                                        <button type="button" class="btn-out btn-sm !min-h-[32px] !px-2.5 !py-0.5" @click="navigator.clipboard?.writeText(@js($partner->phone))?.then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
+                                        <button type="button" class="btn-out btn-sm !min-h-11 !px-3 !py-0.5" @click="navigator.clipboard?.writeText(@js($partner->phone))?.then(() => copied = true)" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
                                     </p>
                                 @else
                                     <p class="text-muted">{{ $partner->area }}</p>
@@ -330,7 +357,7 @@
                             <dt class="text-muted">Alamat antar</dt><dd class="text-right font-medium">{{ $booking->delivery_address }}</dd>
                         @endif
                     </dl>
-                    <x-price-summary :q="$booking->asQuote()" total-label="Sudah dibayar" class="border-t border-[#EEECE6] pt-3" />
+                    <x-price-summary :q="$booking->asQuote()" total-label="Sudah dibayar" :deposit-label="$depositLabel" class="border-t border-[#EEECE6] pt-3" />
                     @if ($booking->deposit && ! $failed && $status !== BookingStatus::Selesai)
                         <p class="flex gap-2.5 rounded-[10px] bg-brand-soft p-3 text-[13px] leading-[19px] text-brand"><x-icon name="refund" class="mt-0.5 h-[18px] w-[18px] [stroke-width:1.8]" /><span><b class="font-semibold">Deposit {{ rupiah($booking->deposit) }} kembali</b> paling lambat {{ $returnHours }} jam setelah kendaraan kembali, bila rental tidak mengajukan klaim.</span></p>
                     @endif
