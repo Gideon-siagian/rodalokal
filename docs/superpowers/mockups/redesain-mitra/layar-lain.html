@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Panel mitra · layar lain (arah A)</title><link rel="stylesheet" href="mock.css">
+<style>
+.map{position:relative;border-radius:16px;overflow:hidden;background:#E9EEF1;border:1px solid #E4E1DA}
+.road{position:absolute;background:#fff}
+.zone{position:absolute;border:2px dashed #16324F;border-radius:50%;opacity:.55}
+.veh{position:absolute;width:18px;height:18px;border-radius:99px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.veh b{position:absolute;top:18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:700;background:rgba(255,255,255,.92);padding:0 4px;border-radius:4px;color:#141B26}
+.tog{width:44px;height:26px;border-radius:99px;background:#16324F;position:relative;flex-shrink:0}.tog:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:99px;background:#fff}
+.tog.off{background:#D5D1C8}.tog.off:after{right:auto;left:3px}
+.menu a{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 4px;border-bottom:1px solid #EEECE6;font-size:15px;font-weight:500}
+.menu a:last-child{border-bottom:0}
+.menu .arw{margin-left:auto;color:#8C99A6}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;font-weight:600;color:#5A6A7F;text-align:left;padding:10px 12px;border-bottom:1px solid #E4E1DA}td{padding:12px;border-bottom:1px solid #EEECE6}
+</style>
+<script>
+const I={pesanan:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',armada:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-7h-3M15 6h2l2 8"/>',lacak:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',chat:'<path d="M4 5h16v11H8l-4 4z"/>',lain:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+function tab(on){const L=[['pesanan','Pesanan','<span class="bd">1</span>'],['armada','Armada',''],['lacak','Lacak','<span class="rd"></span>'],['chat','Chat',''],['lain','Lainnya','']];
+document.write('<div class="tabbar">'+L.map(([k,t,x])=>`<a class="${k===on?'on':''}">${x}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6A7F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>${t}</a>`).join('')+'</div>');}
+</script></head>
+<body>
+<div class="cap" style="margin-bottom:24px"><b>Panel mitra · arah A — layar lain</b>Armada, Lacak armada, Lainnya, dan Pendapatan di ponsel; lalu tampilan desktop dengan sidebar.</div>
+<div class="board">
+
+<!-- ARMADA -->
+<div class="col"><div class="cap"><b>Armada</b>Sakelar tersedia langsung di kartu; status GPS per kendaraan.</div>
+<div class="phone">
+  <div class="bar"><div style="flex:1"><h1>Armada</h1><div class="sub">5 kendaraan · 4 tampil di pencarian</div></div><button class="btn" style="flex:0 0 auto;height:40px;padding:0 14px;font-size:14px">+ Tambah</button></div>
+  <div class="scroll">
+    <div class="card"><div class="row"><img class="thumb" src="honda-vario-125.jpg"><div style="flex:1;min-width:0"><div class="t15">Honda Vario 125</div><div class="s13 muted">Matic · 2024 · <span class="plate">AB 48•• KJ</span></div><div class="s13" style="color:#16324F;font-weight:600;margin-top:2px">Rp85.000/hari · tanpa deposit</div></div></div>
+      <div class="hr"></div><div class="between"><span class="s13"><span class="chip c-ok">GPS aktif</span></span><span class="row s13" style="gap:8px">Tampil<span class="tog"></span></span></div></div>
+    <div class="card"><div class="row"><img class="thumb" src="yamaha-fazzio.jpg"><div style="flex:1"><div class="t15">Yamaha Fazzio</div><div class="s13 muted">Matic · 2024 · <span class="plate">AB 29•• TY</span></div><div class="s13" style="color:#16324F;font-weight:600;margin-top:2px">Rp95.000/hari · deposit Rp300.000</div></div></div>
+      <div class="hr"></div><div class="between"><span class="chip c-brand">Disewa s.d. 4 Des</span><span class="row s13" style="gap:8px">Tampil<span class="tog"></span></span></div></div>
+    <div class="card"><div class="row"><div class="thumb" style="display:grid;place-items:center;color:#8C99A6;font-size:11px;text-align:center">Belum<br>ada foto</div><div style="flex:1"><div class="t15">Honda BeAT</div><div class="s13 muted">Matic · 2022 · <span class="plate">AB 61•• MN</span></div><div class="s13" style="color:#16324F;font-weight:600;margin-top:2px">Rp60.000/hari</div></div></div>
+      <div class="hr"></div><div class="between"><span class="chip c-warn">Belum ada GPS</span><span class="row s13 muted" style="gap:8px">Disembunyikan<span class="tog off"></span></span></div></div>
+  </div>
+  <script>tab('armada')</script>
+</div></div>
+
+<!-- LACAK -->
+<div class="col"><div class="cap"><b>Lacak armada</b>Peringatan di atas peta dengan aksi langsung; daftar kendaraan di bawah.</div>
+<div class="phone">
+  <div class="bar"><div style="flex:1"><h1>Lacak armada</h1><div class="sub">Diperbarui tiap 5 detik</div></div></div>
+  <div class="scroll" style="gap:10px">
+    <div class="card" style="border:2px solid #FECACA;background:#FEF2F2">
+      <div class="between"><span class="lbl" style="color:#B91C1C">Keluar zona sewa</span><span class="small muted" style="color:#B91C1C">3 menit lalu</span></div>
+      <div class="t15" style="margin-top:6px">Yamaha Aerox 155 <span class="plate">AB 57•• RA</span></div>
+      <div class="s13 muted">Dewi Rahma · 6,2 km dari batas zona · 41 km/j</div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn out" style="height:44px;font-size:14px">Hubungi</button><button class="btn" style="height:44px;font-size:14px">Kunci mesin</button><button class="btn" style="height:44px;font-size:14px;background:#fff;color:#5A6A7F;border:1.5px solid #D5D1C8;flex:0 0 64px">Aman</button></div>
+    </div>
+    <div class="map" style="height:250px">
+      <div class="road" style="left:0;right:0;top:90px;height:8px"></div><div class="road" style="top:0;bottom:0;left:150px;width:8px"></div><div class="road" style="left:0;right:0;top:190px;height:6px;transform:rotate(-8deg)"></div><div class="road" style="top:0;bottom:0;left:260px;width:6px"></div>
+      <div class="zone" style="left:40px;top:30px;width:220px;height:190px"></div>
+      <span class="veh" style="left:120px;top:110px;background:#16324F"><b>AB 48•• KJ</b></span>
+      <span class="veh" style="left:300px;top:40px;background:#B91C1C"><b>AB 57•• RA</b></span>
+      <span class="veh" style="left:180px;top:160px;background:#F26B1D"><b>AB 29•• TY</b></span>
+    </div>
+    <div class="row small muted" style="gap:12px;flex-wrap:wrap"><span><span style="display:inline-block;width:9px;height:9px;border-radius:9px;background:#16324F"></span> Disewa</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:9px;background:#F26B1D"></span> Siap diambil</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:9px;background:#8C99A6"></span> Di garasi</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:9px;background:#B91C1C"></span> Perlu dicek</span></div>
+    <div class="card" style="padding:10px 14px"><div class="between"><div><div class="t15">Honda Vario 125</div><div class="s13 muted">Rina · bergerak 29 km/j</div></div><span class="chip c-brand">Disewa</span></div></div>
+  </div>
+  <script>tab('lacak')</script>
+</div></div>
+
+<!-- LAINNYA -->
+<div class="col"><div class="cap"><b>Lainnya</b>Menu sekunder: pendapatan, klaim, profil, notifikasi, bantuan.</div>
+<div class="phone">
+  <div class="bar"><div style="flex:1"><h1>Lainnya</h1></div></div>
+  <div class="scroll">
+    <div class="card row"><div style="width:48px;height:48px;border-radius:12px;background:#16324F;color:#fff;display:grid;place-items:center;font-weight:600">KM</div><div><div class="t15">Kaliurang Motor</div><div class="s13 muted">Ngaglik, Sleman · mitra sejak 2019</div><span class="chip c-ok" style="margin-top:4px">Aktif</span></div></div>
+    <div class="card menu" style="padding:4px 14px">
+      <a>Pendapatan & pencairan<span class="arw">Rp264.000 ›</span></a>
+      <a>Klaim kerusakan<span class="arw"><span class="chip c-warn" style="height:22px">1 terbuka</span> ›</span></a>
+      <a>Notifikasi<span class="arw"><span class="dot" style="position:static">3</span> ›</span></a>
+      <a>Profil & lokasi rental<span class="arw">›</span></a>
+      <a>Cara kerja & aturan<span class="arw">›</span></a>
+    </div>
+    <div class="card menu" style="padding:4px 14px"><a style="color:#B91C1C">Keluar</a></div>
+  </div>
+  <script>tab('lain')</script>
+</div></div>
+
+<!-- PENDAPATAN -->
+<div class="col"><div class="cap"><b>Pendapatan</b>Angka bulan ini + riwayat pencairan per pesanan (pindahan dari dashboard lama).</div>
+<div class="phone">
+  <div class="bar"><span style="font-size:20px">‹</span><div style="flex:1"><h1>Pendapatan</h1><div class="sub">Desember 2026</div></div></div>
+  <div class="scroll">
+    <div class="card navy" style="border:0">
+      <p style="font-size:13px;color:#D6DEE8">Pendapatan bersih bulan ini</p><div style="font-size:26px;line-height:34px;font-weight:600">Rp264.000</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px"><div class="stat" style="padding:8px"><p>Pesanan</p><b style="font-size:15px">2</b></div><div class="stat" style="padding:8px"><p>Nilai sewa</p><b style="font-size:15px">Rp300rb</b></div><div class="stat" style="padding:8px"><p>Rating</p><b style="font-size:15px">4,6</b></div></div>
+    </div>
+    <div class="note n-info">Dana dicairkan 1×24 jam setelah sewa selesai. Komisi 12% dari nilai sewa; biaya layanan pelanggan tidak mengurangi pendapatanmu.</div>
+    <div class="t15">Riwayat</div>
+    <div class="card" style="padding:12px 14px"><div class="between"><div><div class="t15" style="font-size:14px">Yamaha Fazzio · RL-AWDP3Q</div><div class="small muted">1–4 Des · komisi −Rp34.200</div></div><div style="text-align:right"><div class="t15" style="color:#16324F">Rp250.800</div><span class="chip c-warn" style="height:22px">Ditahan</span></div></div></div>
+    <div class="card" style="padding:12px 14px"><div class="between"><div><div class="t15" style="font-size:14px">Honda Vario 125 · RL-K2B8QF</div><div class="small muted">24–26 Nov · komisi −Rp20.400</div></div><div style="text-align:right"><div class="t15" style="color:#16324F">Rp149.600</div><span class="chip c-ok" style="height:22px">Dicairkan</span></div></div></div>
+  </div>
+  <script>tab('lain')</script>
+</div></div>
+</div>
+
+<!-- DESKTOP -->
+<div class="cap" style="margin:48px 0 12px"><b>Desktop · Pesanan (1280)</b>Sidebar putih dengan menu yang sama; pesanan baru di atas, angka bulan ini di kolom kanan.</div>
+<div class="desk">
+  <div class="side">
+    <div style="padding:0 8px 16px"><span class="logo" style="font-size:22px"><b>roda</b><i>lokal</i></span><div class="small muted" style="margin-top:4px">Panel mitra</div></div>
+    <a class="on">Pesanan<span class="bd2">1</span></a><a>Armada</a><a>Lacak armada<span class="rd2"></span></a><a>Chat</a><a>Pendapatan</a><a>Klaim kerusakan</a><a>Profil rental</a>
+    <div style="margin-top:auto" class="card"><div class="t15" style="font-size:14px">Kaliurang Motor</div><div class="small muted">Ngaglik, Sleman</div></div>
+  </div>
+  <div style="flex:1;padding:28px 32px;display:flex;gap:24px">
+    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+      <div class="between"><div><div style="font-size:24px;line-height:32px;font-weight:600">Pesanan</div><div class="muted">Jawab pesanan baru dalam 60 menit agar tidak kedaluwarsa.</div></div><div class="row"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16324F" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg><span class="dot">3</span></span></div></div>
+      <div class="card urgent"><div class="between"><span class="lbl" style="color:#C2410C">Pesanan baru</span><span class="timer">42 menit lagi</span></div>
+        <div class="row" style="margin-top:10px;gap:16px"><img class="thumb" style="width:88px;height:88px" src="honda-vario-125.jpg"><div style="flex:1"><div class="t17">Honda Vario 125 <span class="plate">AB 48•• KJ</span></div><div class="muted">Rina Wulandari · <span style="color:#047857;font-weight:600">KTP terverifikasi</span> · Sel 8 – Kam 10 Des · 2 hari · Ambil di lokasi</div><div class="muted s13">Nilai sewa Rp170.000 · komisi −Rp20.400</div></div><div style="text-align:right"><div class="s13 muted">Kamu terima</div><div class="money">Rp149.600</div></div></div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn red" style="flex:0 0 120px">Tolak</button><button class="btn" style="flex:0 0 200px">Terima pesanan</button></div></div>
+      <div class="seg" style="width:420px"><span class="on">Berjalan · 2</span><span>Kembali · 1</span><span>Klaim · 1</span></div>
+      <div class="card"><table><tr><th>Kendaraan</th><th>Penyewa</th><th>Jadwal</th><th>Status</th><th></th></tr>
+        <tr><td><b>Yamaha Aerox 155</b></td><td>Dewi Rahma</td><td>3–6 Des</td><td><span class="chip c-ok">Sedang disewa</span></td><td style="text-align:right"><a style="color:#16324F;font-weight:600">Lacak ›</a></td></tr>
+        <tr><td><b>Toyota Avanza</b></td><td>Andi P.</td><td>Mulai 7 Des</td><td><span class="chip c-brand">Dikonfirmasi</span></td><td style="text-align:right"><a style="color:#16324F;font-weight:600">Detail ›</a></td></tr></table></div>
+    </div>
+    <div style="width:300px;display:flex;flex-direction:column;gap:14px">
+      <div class="card navy" style="border:0"><p style="font-size:13px;color:#D6DEE8">Pendapatan bersih Desember</p><div style="font-size:26px;line-height:34px;font-weight:600">Rp264.000</div><div class="small" style="color:#D6DEE8;margin-top:4px">2 pesanan · rating 4,6 · terima 92%</div></div>
+      <div class="card"><div class="t15">Perlu perhatian</div><div class="s13" style="margin-top:8px;color:#B91C1C">● Aerox keluar zona sewa</div><div class="s13" style="margin-top:4px;color:#92400E">● Klaim NMAX menunggu pelanggan</div></div>
+    </div>
+  </div>
+</div>
+</body></html>
