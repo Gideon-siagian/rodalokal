@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'subtitle' => null, 'back' => null, 'actions' => null])
 @php($me = auth('partner')->user())
 <!DOCTYPE html>
 <html lang="id">
@@ -10,39 +10,40 @@
     @include('partials.head-icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <aside data-mitra-sidebar class="z-[1100] bg-brand-tint lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:overflow-y-auto">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:block lg:px-3.5 lg:py-5">
-            <div class="flex items-center justify-between gap-3 max-lg:contents lg:mx-2 lg:mb-6">
-                <a href="{{ route('mitra.dashboard') }}"><x-logo /></a>
-                <x-notification-bell :href="route('mitra.notifications.index')" :count="$unreadCount" />
-            </div>
-            <nav class="order-last -mx-4 flex w-full gap-1 overflow-x-auto px-4 lg:order-none lg:mx-0 lg:grid lg:w-auto lg:px-0" aria-label="Menu mitra">
-                <x-mitra-nav-link :href="route('mitra.dashboard')" :active="request()->routeIs('mitra.dashboard')">Pesanan</x-mitra-nav-link>
-                <x-mitra-nav-link :href="route('mitra.vehicles.index')" :active="request()->routeIs('mitra.vehicles.*')">Armada</x-mitra-nav-link>
-                <x-mitra-nav-link :href="route('mitra.chat.index')" :active="request()->routeIs('mitra.chat.*')">Chat</x-mitra-nav-link>
-                <x-mitra-nav-link :href="route('mitra.tracking.index')" :active="request()->routeIs('mitra.tracking.*')">
-                    <span>Lacak armada</span>
-                    @if ($openAlertCount)<span class="count count-bad">{{ $openAlertCount }}</span>@endif
-                </x-mitra-nav-link>
-                <x-mitra-nav-link :href="route('mitra.profile.edit')" :active="request()->routeIs('mitra.profile.*')">Profil rental</x-mitra-nav-link>
-                <form method="POST" action="{{ route('mitra.logout') }}">
-                    @csrf
-                    <button class="w-full whitespace-nowrap rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold text-muted hover:bg-white/60">Keluar</button>
-                </form>
-            </nav>
-            @if ($me)
-                <div class="ml-auto rounded-xl bg-white px-3.5 py-3 text-xs leading-relaxed text-slate-600 lg:ml-0 lg:mt-6">
-                    <b class="block text-[13px] text-brand-deep">{{ $me->name }}</b>
-                    <span class="hidden lg:inline">{{ $me->area }} · mitra sejak {{ $me->since_year }} · komisi {{ (int) round(config('rodalokal.commission_rate') * 100) }}% dari nilai sewa</span>
-                </div>
-            @endif
-        </div>
+<body class="bg-mint">
+    {{-- Desktop sidebar --}}
+    <aside data-mitra-sidebar class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-[1100] lg:flex lg:w-[248px] lg:flex-col lg:gap-1 lg:overflow-y-auto lg:border-r lg:border-line lg:bg-white lg:px-3.5 lg:py-5">
+        <a href="{{ route('mitra.dashboard') }}" class="mb-4 px-2"><x-logo pin="h-8" text="text-[21px]" /><span class="mt-1 block text-xs text-muted">Panel mitra</span></a>
+        <x-mitra-nav-link :href="route('mitra.dashboard')" :active="request()->routeIs('mitra.dashboard')">Pesanan @if ($incomingCount)<span class="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-ink">{{ $incomingCount }}</span>@endif</x-mitra-nav-link>
+        <x-mitra-nav-link :href="route('mitra.vehicles.index')" :active="request()->routeIs('mitra.vehicles.*')">Armada</x-mitra-nav-link>
+        <x-mitra-nav-link :href="route('mitra.tracking.index')" :active="request()->routeIs('mitra.tracking.*')">Lacak armada @if ($openAlertCount)<span data-alert-dot class="ml-auto h-2.5 w-2.5 rounded-full bg-red-700" aria-label="{{ $openAlertCount }} peringatan"></span>@endif</x-mitra-nav-link>
+        <x-mitra-nav-link :href="route('mitra.chat.index')" :active="request()->routeIs('mitra.chat.*')">Chat</x-mitra-nav-link>
+        <x-mitra-nav-link :href="route('mitra.earnings')" :active="request()->routeIs('mitra.earnings')">Pendapatan</x-mitra-nav-link>
+        <x-mitra-nav-link :href="route('mitra.claims.index')" :active="request()->routeIs('mitra.claims.*')">Klaim kerusakan</x-mitra-nav-link>
+        <x-mitra-nav-link :href="route('mitra.profile.edit')" :active="request()->routeIs('mitra.profile.*')">Profil rental</x-mitra-nav-link>
+        <form method="POST" action="{{ route('mitra.logout') }}">@csrf<button class="flex min-h-11 w-full items-center rounded-[10px] px-3 text-left text-[15px] font-medium text-muted hover:bg-mint">Keluar</button></form>
+        @if ($me)<div class="card mt-auto"><b class="block text-sm">{{ $me->name }}</b><span class="text-xs text-muted">{{ $me->area }}</span></div>@endif
     </aside>
 
-    <div class="lg:pl-64">
+    <div class="pb-[88px] lg:pb-0 lg:pl-[248px]">
+        {{-- Top bar --}}
+        <header class="sticky top-0 z-[1000] flex min-h-[60px] items-center gap-3 border-b border-line bg-white px-4 lg:px-8">
+            @if ($back)<a href="{{ $back }}" class="-ml-2 grid h-11 w-11 place-items-center rounded-full" aria-label="Kembali"><x-icon name="chevron-left" class="h-6 w-6" /></a>@endif
+            <div class="min-w-0 flex-1 py-2"><h1 class="truncate text-[17px] font-semibold leading-6 lg:text-xl">{{ $title }}</h1>@if ($subtitle)<p class="truncate text-xs text-muted">{{ $subtitle }}</p>@endif</div>
+            {{ $actions ?? '' }}
+            <x-notification-bell :href="route('mitra.notifications.index')" :count="$unreadCount" />
+        </header>
         <x-flash />
-        <main class="px-4 py-7 sm:px-8 lg:px-10"><div class="mx-auto max-w-[1400px]">{{ $slot }}</div></main>
+        <main class="px-4 py-4 lg:px-8 lg:py-6"><div class="mx-auto max-w-[1200px]">{{ $slot }}</div></main>
     </div>
+
+    {{-- Mobile bottom tab bar --}}
+    <nav data-mitra-tabbar data-incoming-count="{{ $incomingCount }}" aria-label="Menu mitra" class="fixed inset-x-0 bottom-0 z-[1000] flex h-[72px] border-t border-line bg-white px-1 pb-2 pt-1 shadow-bar lg:hidden">
+        <x-mitra-tab :href="route('mitra.dashboard')" :active="request()->routeIs('mitra.dashboard')" icon="orders" label="Pesanan">@if ($incomingCount)<span class="absolute left-1/2 top-1 ml-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-ink">{{ $incomingCount }}</span>@endif</x-mitra-tab>
+        <x-mitra-tab :href="route('mitra.vehicles.index')" :active="request()->routeIs('mitra.vehicles.*')" icon="fleet" label="Armada" />
+        <x-mitra-tab :href="route('mitra.tracking.index')" :active="request()->routeIs('mitra.tracking.*')" icon="pin" label="Lacak">@if ($openAlertCount)<span data-alert-dot class="absolute left-1/2 top-1.5 ml-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-700"></span>@endif</x-mitra-tab>
+        <x-mitra-tab :href="route('mitra.chat.index')" :active="request()->routeIs('mitra.chat.*')" icon="chat" label="Chat" />
+        <x-mitra-tab :href="route('mitra.more')" :active="request()->routeIs('mitra.more', 'mitra.earnings', 'mitra.claims.*', 'mitra.profile.*', 'mitra.notifications.*')" icon="menu" label="Lainnya" />
+    </nav>
 </body>
 </html>

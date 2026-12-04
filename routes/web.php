@@ -77,6 +77,10 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::middleware(['auth:partner', 'partner.not-suspended'])->group(function () {
         Route::post('/logout', [MitraAuthController::class, 'logout'])->name('logout');
         Route::get('/', [MitraDashboardController::class, 'index'])->name('dashboard');
+        // Sementara: diganti controller sungguhan di Task 3.
+        Route::get('/pendapatan', fn () => redirect()->route('mitra.dashboard'))->name('earnings');
+        Route::get('/klaim', fn () => redirect()->route('mitra.dashboard'))->name('claims.index');
+        Route::get('/lainnya', fn () => redirect()->route('mitra.dashboard'))->name('more');
         Route::get('/notifikasi', [MitraNotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifikasi/baca-semua', [MitraNotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::get('/notifikasi/{id}', [MitraNotificationController::class, 'open'])->name('notifications.open');
