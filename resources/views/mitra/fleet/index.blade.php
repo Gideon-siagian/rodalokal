@@ -61,11 +61,11 @@
                         </form>
                     </div>
 
-                    <div class="mt-2 flex items-center gap-2 border-t border-line pt-3">
+                    <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-3 sm:flex-nowrap">
                         <a class="btn-ghost btn-sm" aria-label="Ubah {{ $vehicle->model }}" href="{{ route('mitra.vehicles.edit', $vehicle) }}">Ubah</a>
-                        <form method="POST" action="{{ route('mitra.vehicles.gps', $vehicle) }}" class="flex min-w-0 flex-1 items-center gap-2">
+                        <form method="POST" action="{{ route('mitra.vehicles.gps', $vehicle) }}" class="flex min-w-0 flex-[1_1_100%] flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap">
                             @csrf
-                            <input name="gps_device_id" class="input min-w-0 py-2 text-xs" placeholder="ID perangkat GPS" value="{{ $vehicle->gps_device_id }}" required aria-label="ID perangkat GPS {{ $vehicle->model }}">
+                            <input name="gps_device_id" class="input min-w-0 flex-[1_1_100%] py-2 text-xs sm:flex-1" placeholder="ID perangkat GPS" value="{{ $vehicle->gps_device_id }}" required aria-label="ID perangkat GPS {{ $vehicle->model }}">
                             <button class="btn-ghost btn-sm whitespace-nowrap">{{ $vehicle->gps_device_id ? 'Buat token baru' : 'Pasang GPS' }}</button>
                         </form>
                     </div>
