@@ -17,6 +17,11 @@ use Illuminate\View\View;
 
 class ClaimController extends MitraController
 {
+    public function index(\App\Services\PartnerClaims $claims): View
+    {
+        return view('mitra.claims.index', ['claims' => $claims->forPartner($this->partner())]);
+    }
+
     public function create(Booking $booking): View|RedirectResponse
     {
         $this->ensureOwns($booking->partner_id);

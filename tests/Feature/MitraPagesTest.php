@@ -43,4 +43,60 @@ class MitraPagesTest extends TestCase
 
         $this->get('/mitra/armada')->assertSee('data-alert-dot', false);
     }
+
+    public function test_new_pages_require_partner_login(): void
+    {
+        foreach (['/mitra/pendapatan', '/mitra/klaim', '/mitra/lainnya'] as $url) {
+            $this->get($url)->assertRedirect(route('mitra.login'));
+        }
+    }
+
+    public function test_earnings_page_shows_payouts_and_status(): void
+    {
+        $partner = Partner::factory()->create();
+        $vehicle = Vehicle::factory()->for($partner)->create();
+        $done = Booking::factory()->for($vehicle)->completed()->create();
+
+        $this->actingAs($partner, 'partner')->get('/mitra/pendapatan')
+            ->assertOk()
+            ->assertSee($done->code)
+            ->assertSee(rupiah($done->partner_payout + $done->deposit_deduction))
+            ->assertSee('Dicairkan')
+            ->assertSee('Dana dicairkan 1×24 jam setelah sewa selesai');
+    }
+
+    public function test_earnings_marks_deposit_held_while_claim_open(): void
+    {
+        $claim = \App\Models\DamageClaim::factory()->create();
+
+        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra/pendapatan')
+            ->assertSee('deposit ditahan (klaim berjalan)');
+    }
+
+    public function test_claims_page_lists_only_own_claims_with_outcome(): void
+    {
+        $claim = \App\Models\DamageClaim::factory()->disputed()->create();
+        app(\App\Services\DamageClaimService::class)->decide($claim, 50000, 'Hanya bemper yang terbukti rusak baru.');
+        $other = \App\Models\DamageClaim::factory()->create();
+
+        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra/klaim')
+            ->assertOk()
+            ->assertSee('Diputuskan admin')
+            ->assertSee('potongan '.rupiah(50000))
+            ->assertSee('Hanya bemper yang terbukti rusak baru.')
+            ->assertDontSee($other->booking->code);
+    }
+
+    public function test_more_page_links_secondary_pages(): void
+    {
+        $partner = Partner::factory()->create();
+
+        $this->actingAs($partner, 'partner')->get('/mitra/lainnya')
+            ->assertOk()
+            ->assertSee(route('mitra.earnings'))
+            ->assertSee(route('mitra.claims.index'))
+            ->assertSee(route('mitra.profile.edit'))
+            ->assertSee(route('mitra.notifications.index'))
+            ->assertSee(route('mitra.logout'));
+    }
 }

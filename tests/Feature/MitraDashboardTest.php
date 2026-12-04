@@ -25,7 +25,9 @@ class MitraDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Rina Anggraini')
             ->assertSee('Jawab dalam')
-            ->assertSee('Kamu terima Rp224.400')
+            ->assertSee('Kamu terima Rp224.400');
+
+        $this->get('/mitra/pendapatan')
             ->assertSee('Rp255.000')
             ->assertSee('Dicairkan');
     }

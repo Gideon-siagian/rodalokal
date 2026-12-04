@@ -99,12 +99,12 @@ class MitraClaimTest extends TestCase
         $this->assertSame('image/jpeg', Storage::disk('local')->mimeType($claim->photos[0]));
     }
 
-    public function test_partner_dashboard_shows_decided_claim_outcome(): void
+    public function test_partner_claims_page_shows_decided_claim_outcome(): void
     {
         $claim = DamageClaim::factory()->disputed()->create();
         app(\App\Services\DamageClaimService::class)->decide($claim, 50000, 'Hanya bemper yang terbukti rusak baru.');
 
-        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra')
+        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra/klaim')
             ->assertSee('Diputuskan admin')
             ->assertSee('potongan '.rupiah(50000))
             ->assertSee('Hanya bemper yang terbukti rusak baru.');
@@ -114,7 +114,7 @@ class MitraClaimTest extends TestCase
     {
         $claim = DamageClaim::factory()->create();
 
-        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra')->assertSee('deposit ditahan (klaim berjalan)');
+        $this->actingAs($claim->booking->partner, 'partner')->get('/mitra/pendapatan')->assertSee('deposit ditahan (klaim berjalan)');
     }
 
     public function test_duplicate_claim_is_rejected_and_photos_removed(): void
