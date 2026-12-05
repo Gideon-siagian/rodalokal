@@ -69,6 +69,6 @@ class ClaimController extends MitraController
             throw $e;
         }
 
-        return redirect()->route('mitra.dashboard')->with('success', 'Pengembalian dikonfirmasi dan klaim kerusakan dikirim. Dana sewa dicairkan; deposit ditahan sampai pelanggan menanggapi (paling lama '.(int) config('rodalokal.claim_response_hours').' jam).');
+        return redirect()->route('mitra.claims.index')->with('success', 'Pengembalian dikonfirmasi dan klaim kerusakan dikirim. Dana sewa dicairkan; deposit ditahan sampai pelanggan menanggapi (paling lama '.(int) config('rodalokal.claim_response_hours').' jam).');
     }
 }

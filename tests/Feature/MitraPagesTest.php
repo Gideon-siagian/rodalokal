@@ -27,7 +27,33 @@ class MitraPagesTest extends TestCase
         $this->actingAs($partner, 'partner')->get('/mitra/armada')
             ->assertOk()
             ->assertSee('data-incoming-count="2"', false)
-            ->assertSee('data-mitra-tabbar', false);
+            ->assertSee('data-mitra-tabbar', false)
+            ->assertSeeInOrder(['data-mitra-tabbar', 'bg-accent px-1 text-[10px] font-bold text-ink">2</span>'], false);
+    }
+
+    public function test_dashboard_tab_query_preselects_panel_and_links_to_claims(): void
+    {
+        $partner = Partner::factory()->create();
+        $this->actingAs($partner, 'partner');
+
+        $this->get('/mitra?tab=klaim')->assertOk()
+            ->assertSee("x-data=\"{ tab: 'klaim' }\"", false)
+            ->assertSee(route('mitra.claims.index'));
+        $this->get('/mitra?tab=sembarang')->assertSee("x-data=\"{ tab: 'berjalan' }\"", false);
+        $this->get('/mitra')->assertSee("x-data=\"{ tab: 'berjalan' }\"", false);
+    }
+
+    public function test_suspended_partner_is_logged_out_from_new_pages(): void
+    {
+        foreach (['/mitra/pendapatan', '/mitra/klaim', '/mitra/lainnya'] as $url) {
+            $partner = Partner::factory()->create();
+            $this->actingAs($partner, 'partner')->get($url)->assertOk();
+
+            app(\App\Services\PartnerReview::class)->suspend($partner, 'Pelanggaran aturan');
+
+            $this->get($url)->assertRedirect(route('mitra.login'));
+            $this->assertGuest('partner');
+        }
     }
 
     public function test_tracking_tab_shows_alert_dot_only_with_open_alert(): void

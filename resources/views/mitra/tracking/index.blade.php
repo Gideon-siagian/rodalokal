@@ -19,11 +19,9 @@
                         <div>
                             <p class="text-[15px] font-bold">{{ $alert->vehicle->model }} <span class="plate">{{ $plate }}</span></p>
                             @if ($alert->type === AlertType::KeluarZona)
-                                <b class="text-red-800">{{ $plate }} keluar zona sewa</b>
-                                <p class="text-[13px] text-muted">{{ $alert->vehicle->model }} · penyewa {{ $customer->name }} · {{ $alert->created_at->format('H.i') }} · {{ $alert->speed_kmh }} km/j menjauh dari zona.</p>
+                                <p class="text-[13px] text-muted">{{ $customer->name }} · {{ $alert->created_at->format('H.i') }} · keluar zona sewa, {{ $alert->speed_kmh }} km/j menjauh dari zona.</p>
                             @else
-                                <b class="text-red-800">Sinyal GPS {{ $plate }} hilang</b>
-                                <p class="text-[13px] text-muted">{{ $alert->vehicle->model }} · penyewa {{ $customer->name }} · sejak {{ $alert->created_at->format('H.i') }}. Tracker mungkin dicabut atau kendaraan di area tanpa sinyal. Posisi terakhir ditandai di peta.</p>
+                                <p class="text-[13px] text-muted">{{ $customer->name }} · sejak {{ $alert->created_at->format('H.i') }}. Tracker mungkin dicabut atau kendaraan di area tanpa sinyal. Posisi terakhir ditandai di peta.</p>
                             @endif
                         </div>
                         @if ($alert->contact_revealed_at)
@@ -52,7 +50,7 @@
 
         {{-- Peta + legenda --}}
         <div class="grid content-start gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-[76px]">
-            <div x-ref="map" class="h-[260px] rounded-2xl border border-line lg:h-[calc(100vh-190px)]" role="region" aria-label="Peta posisi armada {{ $partner->name }}"></div>
+            <div x-ref="map" class="relative isolate z-0 h-[260px] rounded-2xl border border-line lg:h-[calc(100vh-190px)]" role="region" aria-label="Peta posisi armada {{ $partner->name }}"></div>
             <div class="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted">
                 <span class="inline-flex items-center gap-1.5"><i class="inline-block h-2.5 w-2.5 rounded-full bg-brand"></i> Disewa</span>
                 <span class="inline-flex items-center gap-1.5"><i class="inline-block h-2.5 w-2.5 rounded-full bg-accent"></i> Siap diambil</span>
@@ -87,12 +85,12 @@
             @endforeach
 
             <details class="card text-sm">
-                <summary class="min-h-[28px] cursor-pointer font-semibold">Dari mana posisi ini?</summary>
+                <summary class="flex min-h-11 cursor-pointer items-center font-semibold">Dari mana posisi ini?</summary>
                 <p class="mt-2 text-muted">Posisi berasal dari <b>GPS tracker yang terpasang di kendaraan</b>, bukan dari HP penyewa. Penyewa menyetujui pelacakan saat memesan, dan posisi hanya tampil selama masa sewa.</p>
             </details>
 
             <details class="card text-sm">
-                <summary class="min-h-[28px] cursor-pointer font-semibold">Mencoba tanpa alat GPS?</summary>
+                <summary class="flex min-h-11 cursor-pointer items-center font-semibold">Mencoba tanpa alat GPS?</summary>
                 <p class="mt-2 text-muted">Jalankan simulator di terminal proyek:</p>
                 <code class="mt-1 block rounded bg-mint px-2 py-1 font-mono text-xs">php artisan gps:simulate</code>
                 <p class="mt-2 text-muted">Tambahkan <code>--keluar-zona=KODE</code> untuk membuat kendaraan keluar zona, atau <code>--putus=KODE</code> untuk menghentikan sinyal satu pesanan.</p>

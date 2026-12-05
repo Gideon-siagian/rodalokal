@@ -25,6 +25,6 @@ class KlaimDitanggapi extends RodalokalNotification
 
     protected function url(): string
     {
-        return route('mitra.dashboard');
+        return route('mitra.claims.index');
     }
 }

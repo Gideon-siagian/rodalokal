@@ -29,7 +29,7 @@ class MitraClaimTest extends TestCase
             'amount' => 150000,
             'description' => 'Lecet di bodi samping kiri.',
             'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
-        ])->assertRedirect('/mitra')->assertSessionHas('success');
+        ])->assertRedirect(route('mitra.claims.index'))->assertSessionHas('success');
 
         $claim = DamageClaim::firstOrFail();
         $this->assertCount(2, $claim->photos);
@@ -90,7 +90,7 @@ class MitraClaimTest extends TestCase
             'amount' => 150000,
             'description' => 'Lecet di bodi samping kiri.',
             'photos' => [UploadedFile::fake()->image('a.png', 800, 600)],
-        ])->assertRedirect('/mitra')->assertSessionHas('success');
+        ])->assertRedirect(route('mitra.claims.index'))->assertSessionHas('success');
 
         $claim = DamageClaim::firstOrFail();
         $this->assertStringEndsWith('.jpg', $claim->photos[0]);

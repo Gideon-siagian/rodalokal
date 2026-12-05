@@ -46,10 +46,10 @@
     @if ($inRental)
         <div class="mt-3 flex flex-wrap gap-2">
             @if ($booking->deposit > 0)
-                <a class="btn-out {{ $returning ? '' : 'btn-sm' }}" href="{{ route('mitra.claims.create', $booking) }}">Ada kerusakan</a>
+                <a class="btn-out max-lg:min-h-11 {{ $returning ? '' : 'btn-sm' }}" href="{{ route('mitra.claims.create', $booking) }}">Ada kerusakan</a>
             @endif
-            <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'kembali']) }}" onsubmit="return confirm('Konfirmasi kendaraan sudah kembali dalam kondisi baik? Dana sewa akan dicairkan dan deposit dikembalikan.')" class="{{ $returning ? 'order-first basis-full' : '' }}">@csrf<button class="{{ $returning ? 'btn w-full' : 'btn-out btn-sm' }}">Konfirmasi kendaraan kembali</button></form>
-            <a class="btn-out btn-sm" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
+            <form method="POST" action="{{ route('mitra.bookings.update', [$booking, 'kembali']) }}" onsubmit="return confirm('Konfirmasi kendaraan sudah kembali dalam kondisi baik? Dana sewa akan dicairkan dan deposit dikembalikan.')" class="{{ $returning ? 'order-first basis-full' : '' }}">@csrf<button class="{{ $returning ? 'btn w-full' : 'btn-out btn-sm max-lg:min-h-11' }}">Konfirmasi kendaraan kembali</button></form>
+            <a class="btn-out btn-sm max-lg:min-h-11" href="{{ route('mitra.tracking.index') }}"><x-icon name="gps" /> Lacak di peta</a>
         </div>
     @endif
 </div>

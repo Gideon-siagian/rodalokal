@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\DamageClaim;
 use App\Models\Partner;
 use App\Models\Vehicle;
+use App\Services\DamageClaimService;
 use App\Services\PartnerClaims;
 use App\Services\PartnerEarnings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,11 +50,27 @@ class PartnerEarningsTest extends TestCase
     {
         $open = DamageClaim::factory()->create();
         $partner = $open->booking->partner;
+        $vehicle = $open->booking->vehicle;
         DamageClaim::factory()->create(); // mitra lain
+
+        $decided = function () use ($vehicle): DamageClaim {
+            return DamageClaim::factory()->disputed()
+                ->for(Booking::factory()->for($vehicle)->completed()->state(['deposit' => 300000, 'deposit_settled_at' => null]))
+                ->create();
+        };
+        $recent = $decided();
+        $old = $decided();
+        app(DamageClaimService::class)->decide($recent, 50000, 'Hanya bemper yang terbukti rusak.');
+        app(DamageClaimService::class)->decide($old, 50000, 'Hanya bemper yang terbukti rusak.');
+
+        // Klaim terbuka dibuat paling awal, jadi tanpa pengurutan "terbuka dulu" ia akan jatuh ke bawah.
+        $open->forceFill(['created_at' => now()->subDays(5)])->saveQuietly();
+        $old->forceFill(['updated_at' => now()->subDays(31)])->saveQuietly();
 
         $claims = app(PartnerClaims::class)->forPartner($partner);
 
-        $this->assertSame([$open->id], $claims->pluck('id')->all());
+        $this->assertSame([$open->id, $recent->id], $claims->pluck('id')->all());
+        $this->assertNotContains($old->id, $claims->pluck('id')->all());
         $this->assertTrue($claims->first()->relationLoaded('booking'));
     }
 }

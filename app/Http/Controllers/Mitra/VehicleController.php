@@ -19,7 +19,12 @@ class VehicleController extends MitraController
     {
         return view('mitra.fleet.index', [
             'vehicles' => $this->partner()->vehicles()
-                ->with(['bookings' => fn ($q) => $q->whereIn('status', [BookingStatus::Dikonfirmasi, BookingStatus::Berjalan])])
+                // Hanya sewa yang sedang berlangsung: Dikonfirmasi baru dihitung bila tanggal mulainya sudah tiba.
+                ->with(['bookings' => fn ($q) => $q
+                    ->where(fn ($w) => $w
+                        ->whereIn('status', BookingStatus::inRental())
+                        ->orWhere(fn ($c) => $c->where('status', BookingStatus::Dikonfirmasi)->whereDate('start_date', '<=', today())))
+                    ->orderBy('end_date')])
                 ->orderBy('id')->get(),
         ]);
     }
