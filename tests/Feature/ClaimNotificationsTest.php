@@ -56,6 +56,15 @@ class ClaimNotificationsTest extends TestCase
         Notification::assertSentTo($old->booking->partner, KlaimSelesaiMitra::class);
     }
 
+    public function test_partner_claim_notifications_link_to_claims_page(): void
+    {
+        $claim = DamageClaim::factory()->create();
+        $partner = $claim->booking->partner;
+
+        $this->assertSame(route('mitra.claims.index'), (new KlaimDitanggapi($claim, true, 'x'))->toArray($partner)['url']);
+        $this->assertSame(route('mitra.claims.index'), (new KlaimSelesaiMitra($claim))->toArray($partner)['url']);
+    }
+
     public function test_responded_text_is_frozen_at_dispatch(): void
     {
         $claim = DamageClaim::factory()->create();

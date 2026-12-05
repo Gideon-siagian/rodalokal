@@ -25,7 +25,9 @@ class MitraDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Rina Anggraini')
             ->assertSee('Jawab dalam')
-            ->assertSee('Kamu terima Rp224.400')
+            ->assertSee('Kamu terima Rp224.400');
+
+        $this->get('/mitra/pendapatan')
             ->assertSee('Rp255.000')
             ->assertSee('Dicairkan');
     }
@@ -102,6 +104,22 @@ class MitraDashboardTest extends TestCase
         $this->actingAs(Partner::factory()->create(), 'partner')
             ->post("/mitra/pesanan/{$booking->id}/kembali")
             ->assertForbidden();
+    }
+
+    public function test_new_order_card_and_tabs_on_orders_page(): void
+    {
+        $partner = Partner::factory()->create();
+        $vehicle = Vehicle::factory()->for($partner)->create();
+        $waiting = Booking::factory()->for($vehicle)->for(User::factory()->kycVerified())->create();
+        Booking::factory()->for($vehicle)->returnRequested()->create(['start_date' => today()->subDays(3), 'end_date' => today()->subDay()]);
+
+        $this->actingAs($partner, 'partner')->get('/mitra')
+            ->assertOk()
+            ->assertSee('data-incoming-card', false)
+            ->assertSee($waiting->code)
+            ->assertSee('Terima pesanan')
+            ->assertSeeInOrder(['Berjalan', 'Kembali', 'Klaim'])
+            ->assertDontSee('Riwayat &amp; pencairan', false);
     }
 
     public function test_location_banner_only_when_location_not_set(): void

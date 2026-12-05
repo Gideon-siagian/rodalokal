@@ -18,6 +18,8 @@ use App\Http\Controllers\Mitra\BookingController as MitraBookingController;
 use App\Http\Controllers\Mitra\ChatController as MitraChatController;
 use App\Http\Controllers\Mitra\ClaimController as MitraClaimController;
 use App\Http\Controllers\Mitra\DashboardController as MitraDashboardController;
+use App\Http\Controllers\Mitra\EarningsController as MitraEarningsController;
+use App\Http\Controllers\Mitra\MoreController as MitraMoreController;
 use App\Http\Controllers\Mitra\NotificationController as MitraNotificationController;
 use App\Http\Controllers\Mitra\ProfileController as MitraProfileController;
 use App\Http\Controllers\Mitra\TrackingController as MitraTrackingController;
@@ -77,6 +79,9 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::middleware(['auth:partner', 'partner.not-suspended'])->group(function () {
         Route::post('/logout', [MitraAuthController::class, 'logout'])->name('logout');
         Route::get('/', [MitraDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/pendapatan', [MitraEarningsController::class, 'index'])->name('earnings');
+        Route::get('/klaim', [MitraClaimController::class, 'index'])->name('claims.index');
+        Route::get('/lainnya', [MitraMoreController::class, 'index'])->name('more');
         Route::get('/notifikasi', [MitraNotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifikasi/baca-semua', [MitraNotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::get('/notifikasi/{id}', [MitraNotificationController::class, 'open'])->name('notifications.open');

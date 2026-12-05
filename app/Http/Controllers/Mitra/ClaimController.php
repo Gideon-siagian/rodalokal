@@ -17,6 +17,11 @@ use Illuminate\View\View;
 
 class ClaimController extends MitraController
 {
+    public function index(\App\Services\PartnerClaims $claims): View
+    {
+        return view('mitra.claims.index', ['claims' => $claims->forPartner($this->partner())]);
+    }
+
     public function create(Booking $booking): View|RedirectResponse
     {
         $this->ensureOwns($booking->partner_id);
@@ -64,6 +69,6 @@ class ClaimController extends MitraController
             throw $e;
         }
 
-        return redirect()->route('mitra.dashboard')->with('success', 'Pengembalian dikonfirmasi dan klaim kerusakan dikirim. Dana sewa dicairkan; deposit ditahan sampai pelanggan menanggapi (paling lama '.(int) config('rodalokal.claim_response_hours').' jam).');
+        return redirect()->route('mitra.claims.index')->with('success', 'Pengembalian dikonfirmasi dan klaim kerusakan dikirim. Dana sewa dicairkan; deposit ditahan sampai pelanggan menanggapi (paling lama '.(int) config('rodalokal.claim_response_hours').' jam).');
     }
 }

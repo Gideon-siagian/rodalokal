@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Mitra;
 
+use App\Enums\BookingStatus;
 use App\Http\Requests\Mitra\VehicleRequest;
 use App\Models\Vehicle;
 use App\Services\PhotoProcessor;
@@ -17,7 +18,14 @@ class VehicleController extends MitraController
     public function index(): View
     {
         return view('mitra.fleet.index', [
-            'vehicles' => $this->partner()->vehicles()->orderBy('id')->get(),
+            'vehicles' => $this->partner()->vehicles()
+                // Hanya sewa yang sedang berlangsung: Dikonfirmasi baru dihitung bila tanggal mulainya sudah tiba.
+                ->with(['bookings' => fn ($q) => $q
+                    ->where(fn ($w) => $w
+                        ->whereIn('status', BookingStatus::inRental())
+                        ->orWhere(fn ($c) => $c->where('status', BookingStatus::Dikonfirmasi)->whereDate('start_date', '<=', today())))
+                    ->orderBy('end_date')])
+                ->orderBy('id')->get(),
         ]);
     }
 

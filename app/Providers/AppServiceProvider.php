@@ -66,6 +66,9 @@ class AppServiceProvider extends ServiceProvider
             $view->with('openAlertCount', $partner
                 ? TrackingAlert::open()->whereHas('vehicle', fn ($q) => $q->where('partner_id', $partner->id))->count()
                 : 0);
+            $view->with('incomingCount', $partner
+                ? $partner->bookings()->where('status', \App\Enums\BookingStatus::MenungguKonfirmasi)->count()
+                : 0);
         });
     }
 }

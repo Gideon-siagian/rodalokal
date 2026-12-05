@@ -44,11 +44,13 @@ php artisan gps:simulate       # posisi GPS palsu untuk sewa berjalan (opsional)
 
 Login mitra ada di `/mitra/login`. Semua nama rental, orang, dan nomor telepon di data contoh adalah fiktif.
 
+Di ponsel, menu mitra ada di tab bawah: Pesanan, Armada, Lacak, Chat, Lainnya. Pendapatan (`/mitra/pendapatan`), Klaim kerusakan (`/mitra/klaim`), Notifikasi, dan Profil ada di **Lainnya**. Di desktop, semua menu ada di sidebar kiri.
+
 ## Mencoba pelacakan
 
 - Kaliurang Motor punya 2 sewa berjalan (Agus Wibowo, Dewi Rahma). Buka `/mitra/lacak`.
 - `php artisan gps:simulate` menggerakkan kendaraan di peta (diperbarui tiap 5 detik).
-- `php artisan gps:simulate --keluar-zona=KODE` membuat satu kendaraan keluar zona. Kode pesanan terlihat di dashboard mitra.
+- `php artisan gps:simulate --keluar-zona=KODE` membuat satu kendaraan keluar zona. Kode pesanan terlihat di kartu pesanan mitra. Hentikan dulu simulator biasa (Ctrl+C), karena simulator yang berjalan bersamaan terus mengembalikan kendaraan ke dalam zona.
 - `php artisan gps:simulate --putus=KODE` menghentikan sinyal satu pesanan. Peringatan "sinyal hilang" muncul setelah 10 menit (ubah lewat `RODALOKAL_SIGNAL_LOSS_MINUTES` di `.env`).
 - Tanpa simulator, kedua sewa berjalan akan memicu peringatan "sinyal hilang" 10 menit setelah seeding. Itu perilaku yang benar.
 - Pesanan "menunggu konfirmasi" dari seeder kedaluwarsa ±46 menit setelah seeding bila `schedule:work` berjalan. Jalankan `php artisan migrate:fresh --seed` untuk mengulang data demo.
@@ -105,7 +107,7 @@ Saat mengonfirmasi pengembalian, mitra bisa memilih **Ada kerusakan** (hanya unt
 
 ## Notifikasi
 
-Kejadian penting dikirim lewat **email** dan muncul di **lonceng** (navbar pelanggan/admin, sidebar mitra): pesanan baru/diterima/ditolak/kedaluwarsa/dibatalkan, pengembalian, KTP disetujui/ditolak, status mitra, peringatan pelacakan, dan klaim kerusakan. Admin menerima kabar KTP baru, mitra baru, dan klaim yang dibantah.
+Kejadian penting dikirim lewat **email** dan muncul di **lonceng** (navbar pelanggan/admin, bar atas panel mitra): pesanan baru/diterima/ditolak/kedaluwarsa/dibatalkan, pengembalian, KTP disetujui/ditolak, status mitra, peringatan pelacakan, dan klaim kerusakan. Admin menerima kabar KTP baru, mitra baru, dan klaim yang dibantah.
 
 - Notifikasi dikirim lewat antrean setelah data tersimpan — jalankan `php artisan queue:work`.
 - **Kotak surat demo**: di lingkungan lokal, semua email yang "terkirim" bisa dibaca di `/dev/surat` (tautan di footer). Halaman ini mati di produksi; atur lewat `RODALOKAL_MAIL_PREVIEW`.
